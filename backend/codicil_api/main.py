@@ -1,7 +1,7 @@
 """Read-only API over the committed data snapshot. GET only; no database writes, no outbound calls.
 
 The data is loaded once from the JSON files in data/ and kept in memory. When the frontend has been
-built (frontend/dist) the same server also serves it, so the browser needs no cross-origin access.
+built (web/dist) the same server also serves it, so the browser needs no cross-origin access.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(os.environ.get("CODICIL_DATA_ROOT", Path(__file__).resolve().parents[2]))
-DIST = Path(os.environ.get("CODICIL_WEB_DIST", ROOT / "frontend" / "dist"))
+DIST = Path(os.environ.get("CODICIL_WEB_DIST", ROOT / "web" / "dist"))
 SIGN_RE = re.compile(r"^\d{2}-\d{3}-\d{2}-\d{1,4}$")
 RATE_LIMIT = int(os.environ.get("CODICIL_RATE_LIMIT", "120"))  # requests per minute and client
 CSP = ("default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "

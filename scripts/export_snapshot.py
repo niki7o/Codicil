@@ -1,5 +1,5 @@
-"""Writes frontend/public/data/snapshot.json: the API data as one file, for when
-the front end is wired to the API (it currently reads frontend/src/data.json). Run it after the data in data/ changes:
+"""Writes web/public/data/snapshot.json: the API data as one file, for when
+the front end is wired to the API (it currently reads web/src/data.json). Run it after the data in data/ changes:
 
     python3 scripts/export_snapshot.py
 """
@@ -19,7 +19,7 @@ snapshot = {
     "signals": records.data["records"],
     "examples": examples,
 }
-out = os.path.join(ROOT, "frontend/public/data/snapshot.json")
+out = os.path.join(ROOT, "web/public/data/snapshot.json")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", encoding="utf-8") as f:
     json.dump(snapshot, f, ensure_ascii=False, separators=(",", ":"))

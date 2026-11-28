@@ -1,15 +1,15 @@
-"""Serves the built React app (frontend/dist) without the API. Standard library only.
+"""Serves the built React app (web/dist) without the API. Standard library only.
 
-    cd frontend && npm run build && cd ..
+    cd web && npm run build && cd ..
     python3 scripts/offline.py            # http://127.0.0.1:8080
 
 Use it when the backend cannot run (for example at the demo). The app reads its data from the
-build (frontend/src/data.json). Page addresses such as /signali are answered with index.html.
+build (web/src/data.json). Page addresses such as /signali are answered with index.html.
 """
 import functools, http.server, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-DIST = os.path.join(ROOT, "frontend", "dist")
+DIST = os.path.join(ROOT, "web", "dist")
 PAGES = {"/", "/signali", "/zakoni", "/kak-raboti", "/sastoyaniya"}
 PREFIXES = ("/zakonoproekt/", "/signal/")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
@@ -30,7 +30,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 if not os.path.isfile(os.path.join(DIST, "index.html")):
-    sys.exit("frontend/dist is missing. Run: cd frontend && npm run build")
+    sys.exit("web/dist is missing. Run: cd web && npm run build")
 server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Handler, directory=DIST))
 print(f"Codicil (saved data) on http://127.0.0.1:{PORT}  Stop with Ctrl+C")
 server.serve_forever()

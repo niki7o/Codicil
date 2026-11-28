@@ -16,7 +16,5 @@ data/text/
 data/out/diff_all.json
 data/out/diff_dev.json
 data/out/report_proposals.json
-web/index.html
-web/sravnenie.html
-frontend/dist/
+web/dist/
 backend/.venv/
