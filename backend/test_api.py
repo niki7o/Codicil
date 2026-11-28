@@ -1,11 +1,11 @@
 """Checks a running API. Standard library only.
 
-    cd backend && python3 -m uvicorn trace_api.main:app --port 5081
-    TRACE_URL=http://127.0.0.1:5081 python3 -m unittest -v test_api      (in another terminal)
+    cd backend && python3 -m uvicorn codicil_api.main:app --port 5081
+    CODICIL_URL=http://127.0.0.1:5081 python3 -m unittest -v test_api      (in another terminal)
 """
 import json, os, unittest, urllib.error, urllib.parse, urllib.request
 
-URL = os.environ.get("TRACE_URL", "http://127.0.0.1:5081")
+URL = os.environ.get("CODICIL_URL", "http://127.0.0.1:5081")
 
 
 def call(path, method="GET", headers=None):
@@ -55,9 +55,9 @@ class GoldenData(unittest.TestCase):
 
     def test_only_the_checked_example_claims_the_state_gazette(self):
         _, data = get_json("/api/examples")
-        gazette = {x["id"]: dict(x["facts"])["Държавен вестник"] for x in data["items"]}
-        self.assertIn("бр. 67", gazette["case-credit"])
-        self.assertNotIn("бр.", gazette["case-foreigners"] + gazette["case-budget"])
+        gazette = {x["id"]: dict(x["facts"])["В „Държавен вестник“"] for x in data["items"]}
+        self.assertIn("брой 67", gazette["case-credit"])
+        self.assertNotIn("брой", gazette["case-foreigners"] + gazette["case-budget"])
 
     def test_paging(self):
         first = search("закон", limit=5)[1]
@@ -95,7 +95,7 @@ class Security(unittest.TestCase):
             self.assertEqual(call(path)[0], 404, path)
 
     def test_zz_rate_limit(self):  # runs last: it uses up the window
-        codes = [call("/api/health")[0] for _ in range(int(os.environ.get("TRACE_RATE_LIMIT", "120")) + 5)]
+        codes = [call("/api/health")[0] for _ in range(int(os.environ.get("CODICIL_RATE_LIMIT", "120")) + 5)]
         self.assertIn(429, codes)
 
 

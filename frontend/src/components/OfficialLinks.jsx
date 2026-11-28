@@ -1,11 +1,15 @@
-import { Fragment } from 'react'
 import { isOfficial } from '../format.js'
+import ExternalLink from './ExternalLink.jsx'
 
-export default function OfficialLinks({ links, separator = ' · ' }) {
-  return links.filter(([, url]) => isOfficial(url)).map(([label, url], index) => (
-    <Fragment key={url}>
-      {index > 0 && separator}
-      <a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
-    </Fragment>
-  ))
+export default function OfficialLinks({ links, label = 'Провери в оригинала' }) {
+  const shown = links.filter(([, url]) => isOfficial(url))
+  if (!shown.length) return null
+  return (
+    <div className="sources">
+      <p className="sources-label">{label}:</p>
+      <ul>
+        {shown.map(([text, url]) => <li key={url}><ExternalLink href={url}>{text}</ExternalLink></li>)}
+      </ul>
+    </div>
+  )
 }

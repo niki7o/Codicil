@@ -1,4 +1,4 @@
-# Stowaway — flag changes between first and second reading
+# Codicil — flag changes between first and second reading
 
 LiberHack Edition 2 (Burgas, 27–29 Nov 2026). Theme: "Technology for people (but punk)".
 **Hard deadline: public repo link submitted by Sunday 29 Nov, 13:00.** Demo: 5 min on screen, no questions; the 5 finalists get 6 more minutes (5 of them jury questions).

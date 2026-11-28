@@ -1,10 +1,10 @@
-// A small History API router: five fixed pages do not need a routing library.
+// A small History API router: a few fixed pages do not need a routing library.
 import { useEffect, useState } from 'react'
 
 const current = () => ({ path: window.location.pathname, search: window.location.search, hash: window.location.hash })
 
-export function navigate(to) {
-  window.history.pushState(null, '', to)
+export function navigate(to, { replace = false } = {}) {
+  window.history[replace ? 'replaceState' : 'pushState'](null, '', to)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 

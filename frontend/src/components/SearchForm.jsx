@@ -1,34 +1,53 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useApi } from '../api.js'
 import { navigate } from '../router.jsx'
 
-const SAMPLES = ['Кодекс за социално осигуряване', 'Закон за хазарта', 'Кодекс на труда', 'Закон за здравето']
+const SAMPLES = ['Кодекс на труда', 'Закон за здравето', 'Закон за хазарта', 'Кодекс за социално осигуряване']
 
-export default function SearchForm({ initial = '', billsWithText }) {
+export function searchPath(law, type) {
+  const params = new URLSearchParams({ q: law.trim() })
+  if (type === 'added') params.set('type', 'added')
+  return `/search?${params}`
+}
+
+export default function SearchForm({ initial = '', type = 'all', autoFocus = false }) {
   const [value, setValue] = useState(initial)
+  const [error, setError] = useState('')
   const laws = useApi('/api/laws')
-  useEffect(() => setValue(initial), [initial])
+  const hintId = useId()
+  const errorId = useId()
+  useEffect(() => { setValue(initial); setError('') }, [initial])
 
-  const go = (law) => navigate(`/search?q=${encodeURIComponent(law)}`)
+  function go(law) {
+    if (law.trim().length < 3) {
+      setError('Напиши поне 3 букви от името на закона.')
+      document.getElementById('q')?.focus()
+      return
+    }
+    setError('')
+    navigate(searchPath(law, type))
+  }
 
   return (
-    <form className="search" role="search" onSubmit={(event) => { event.preventDefault(); go(value) }}>
-      <label htmlFor="q">Кой променя моя закон?</label>
+    <form className="search" role="search" noValidate onSubmit={(event) => { event.preventDefault(); go(value) }}>
+      <label htmlFor="q">Кой закон те интересува?</label>
+      <p className="hint" id={hintId}>Например „Кодекс на труда“. Можеш да напишеш и част от името.</p>
       <div className="field">
-        <input id="q" type="search" autoComplete="off" placeholder="Име на закон" list="lawlist" maxLength={120}
-          value={value} onChange={(event) => setValue(event.target.value)} />
+        <input id="q" type="search" autoComplete="off" list="lawlist" maxLength={120} autoFocus={autoFocus}
+          value={value} onChange={(event) => { setValue(event.target.value); if (error) setError('') }}
+          aria-describedby={error ? `${hintId} ${errorId}` : hintId} aria-invalid={error ? 'true' : undefined} />
         <button type="submit">Търси</button>
       </div>
+      {error && <p className="error" id={errorId} role="alert">{error}</p>}
       <datalist id="lawlist">{laws.data?.map((law) => <option key={law} value={law} />)}</datalist>
-      <div className="chips" aria-label="Примерни търсения">
-        {SAMPLES.map((law) => (
-          <button key={law} type="button" className="chip" onClick={() => { setValue(law); go(law) }}>{law}</button>
-        ))}
+      <div className="samples">
+        <p className="samples-label" id={`${hintId}-s`}>Често търсени:</p>
+        <ul aria-labelledby={`${hintId}-s`}>
+          {SAMPLES.map((law) => (
+            <li key={law}><button type="button" className="chip" onClick={() => { setValue(law); go(law) }}>{law}</button></li>
+          ))}
+        </ul>
       </div>
-      <p className="scope">
-        Търсенето обхваща {billsWithText ?? '…'} законопроекта от 52-рото НС с номер 52-602 и прочетен текст, плюс подкрепените добавки,
-        открити в докладите. Не са всички законопроекти. Липсата на резултат не значи, че законът не се променя.
-      </p>
     </form>
   )
 }

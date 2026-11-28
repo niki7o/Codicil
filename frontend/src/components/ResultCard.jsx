@@ -1,33 +1,33 @@
-import { bgDate } from '../format.js'
+import { forwardRef, useId } from 'react'
+import { STANDING } from '../copy.js'
+import { plainNames } from '../format.js'
+import Excerpt from './Excerpt.jsx'
 import OfficialLinks from './OfficialLinks.jsx'
+import Stages from './Stages.jsx'
 
-export default function ResultCard({ record, standing }) {
+const ResultCard = forwardRef(function ResultCard({ record }, headingRef) {
+  const id = useId()
   return (
-    <article className="res">
-      <div className="side">
-        <b>{record.par ? `§ ${record.par}` : 'добавка'}</b>
-        <div>{record.sign}</div>
-        <div>законопроект от {bgDate(record.date)}</div>
-      </div>
-      <div>
-        <h3>{record.law}</h3>
-        <p className="meta">чрез: {record.title} · (…) = пропуснат списък с броеве на „Държавен вестник“</p>
-        <blockquote>{record.quote}</blockquote>
-        {record.truncated && <p className="meta">Откъсът е съкратен. Пълният параграф е в оригинала.</p>}
-        {record.file?.endsWith('.rtf') && (
-          <p className="meta">При извличане от RTF номерата на точките може да липсват. Сравни с оригинала.</p>
-        )}
-        {record.partial && <p className="meta">Самата промяна не е в извлечения откъс. Прочети я в оригинала.</p>}
-        <p><span className="flag">Автоматичен сигнал – непроверен</span><span className="meta">{record.status}</span></p>
-        <p className="meta"><OfficialLinks links={record.links} /></p>
-        {record.sha256 && (
-          <details className="proof">
-            <summary>Отпечатък на файла (SHA-256)</summary>
-            <code>{record.file} · {record.sha256}</code>
-          </details>
-        )}
-        <p className="meta">{standing}</p>
-      </div>
+    <article className="res" aria-labelledby={id}>
+      <p className="kind">{record.kind === 'added' ? 'Добавено между двете гласувания' : 'Параграф във внесения законопроект'}</p>
+      <h3 id={id} ref={headingRef} tabIndex={-1}>{record.law}</h3>
+      <p className="summary">
+        Променя се {record.par ? `с § ${record.par} ` : ''}от „{record.title}“, № {record.sign}.
+      </p>
+      {record.proposers && <p className="meta"><b>Предложение, подписано от:</b> {plainNames(record.proposers)}</p>}
+      <Stages record={record} />
+      <Excerpt record={record} />
+      <OfficialLinks links={record.links} />
+      {record.sha256 && (
+        <details className="proof">
+          <summary>Отпечатък на файла (SHA-256)</summary>
+          <p className="meta">Сравни го с отпечатъка на файла, който изтеглиш от Народното събрание.</p>
+          <code>{record.file}<br />{record.sha256}</code>
+        </details>
+      )}
+      <p className="standing">{STANDING}</p>
     </article>
   )
-}
+})
+
+export default ResultCard
