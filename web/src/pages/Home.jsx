@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
-import { B, D, Del, Icon, Ins, Vote, billPath, obj } from '../ui.jsx'
+import { B, Chip, D, Del, Icon, Ins, TypeChip, Vote, billPath, obj } from '../ui.jsx'
 
 // The two sheets separate once on load, then tilt gently toward the pointer. Off under reduced motion and on narrow screens.
 function useStack(stageRef, stackRef) {
@@ -82,6 +82,13 @@ function Hero() {
   )
 }
 
+// The three examples a person checked against the committee report (EVIDENCE V). Signs and paragraphs as in the documents.
+const EXAMPLES = [
+  { sign: '52-602-01-13', to: `${billPath('52-602-01-13')}#u102`, title: 'Кредитни институции', what: 'нов § 102 изменя Кодекса за социално осигуряване', type: 'law' },
+  { sign: '52-602-01-29', to: '/signali?q=52-602-01-29', title: 'Чужденци', what: '§ 37 и § 38 изменят Закона за здравното осигуряване и Закона за омбудсмана', type: 'law', linked: true },
+  { sign: '52-602-01-19', to: '/signali?q=52-602-01-19', title: 'Бюджет 2026', what: 'предложение № 52-654-04-63 променя суми в чл. 16', type: 'numbers' },
+]
+
 export default function Home() {
   const added = D.signals.filter((x) => x.type === 'law').length
   return (
@@ -90,8 +97,11 @@ export default function Home() {
 
       <section className="band band--plain" aria-labelledby="b1">
         <div className="band-in">
-          <h2 id="b1">Как се използва Codicil</h2>
-          <ol className="howto">
+          <div className="band-head">
+            <h2 id="b1">Как се използва Codicil</h2>
+            <p className="muted">Четири стъпки: от закона, който следите, до документа в Народното събрание.</p>
+          </div>
+          <ol className="howto howto--panel">
             <li><h3>Напиши закона, който те интересува</h3><p>Например „Кодекс на труда“. Стига и част от името.</p></li>
             <li><h3>Виж докъде е стигнала промяната</h3><p>Всеки резултат показва етапите на законопроекта: стигнал е до етапа, още не, или не сме го проверили.</p></li>
             <li><h3>Прочети самия текст</h3><p>Показваме параграфа, който променя закона. Знакът (…) заменя дългия списък с предишни промени на закона.</p></li>
@@ -100,7 +110,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band band--wash" aria-labelledby="b2">
+      <section className="band band--tint" aria-labelledby="b2">
         <div className="band-in center">
           <h2 id="b2">Промени, добавени между двете гласувания</h2>
           <p>Промени на други закони, които не са били във внесения законопроект. Приложението ги откри в докладите на комисиите и в стенограмите.</p>
@@ -113,18 +123,32 @@ export default function Home() {
       </section>
 
       <section className="band band--plain" aria-labelledby="b3">
-        <div className="band-in right">
-          <h2 id="b3">Три примера, проверени от човек</h2>
-          <p>Сверени са с доклада на комисията преди второто гласуване.</p>
-          <ul className="plainlinks">
-            <li><Link to={`${billPath(B.sign)}#u102`}>Кредитни институции: нов § 102 изменя Кодекса за социално осигуряване</Link></li>
-            <li><Link to="/signali?q=52-602-01-29">Чужденци: § 37 и § 38 изменят Закона за здравното осигуряване и Закона за омбудсмана</Link></li>
-            <li><Link to="/signali?q=52-602-01-19">Бюджет 2026: предложение № 52-654-04-63 променя суми в чл. 16</Link></li>
-          </ul>
+        <div className="band-in split ex-split">
+          <div className="band-text">
+            <h2 id="b3">Три примера, проверени от човек</h2>
+            <p>Сверени са с доклада на комисията преди второто гласуване.</p>
+            <p><Link className="pen-link" to="/signali">Всички сигнали</Link></p>
+          </div>
+          <div className="panel">
+            <p className="panel-head"><span>Проверени примери</span><span className="num">{EXAMPLES.length}</span></p>
+            <ul className="ex-rows">
+              {EXAMPLES.map((x) => (
+                <li key={x.sign}>
+                  <Link to={x.to}>
+                    <span className="tag">{x.sign}</span>
+                    <span className="ex-t">{x.title}</span>
+                    <span className="ex-w">{x.what}</span>
+                    <span className="chips"><TypeChip type={x.type} />{x.linked && <Chip text={S.linked} kind="chip--quiet" />}</span>
+                    <span className="ex-go" aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      <section className="band band--sheet" aria-labelledby="b4">
+      <section className="band band--wash" aria-labelledby="b4">
         <div className="band-in">
           <h2 id="b4">Сигналът е покана да прочетете, не оценка</h2>
           <div className="ledger">
@@ -147,13 +171,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band band--wash band--curve" aria-labelledby="b5">
+      <section className="band band--ink band--curve" aria-labelledby="b5">
         <div className="band-in center">
           <h2 id="b5">Какво можеш да направиш</h2>
           <p>Организации и граждани могат да изпращат писмени становища до Народното събрание.</p>
           <p className="actions">
-            <Link className="btn btn--primary" to="/signali">Вижте сигналите</Link>
-            <Link className="btn" to="/zakoni"><Icon name="rss" />Следете закон</Link>
+            <Link className="btn btn--onink" to="/signali">Вижте сигналите</Link>
+            <Link className="btn btn--ghost" to="/zakoni"><Icon name="rss" />Следете закон</Link>
           </p>
         </div>
       </section>
