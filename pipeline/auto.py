@@ -92,7 +92,7 @@ def main():
         if not p["bill"].startswith("52-"): continue
         d = bills[p["bill"]]; rep = get("stan", p["stan"])
         L = text(rep["A_Cm_Stan_text"]); blk = L[p["line"]:p["line"] + 60]
-        nxt = next((j for j, x in enumerate(blk[1:], 1) if x.startswith("Предложение на")), len(blk))
+        nxt = next((j for j, x in enumerate(blk[1:], 1) if x.startswith(("Предложение на", "Предложение от"))), len(blk))
         blk = blk[:nxt]
         m = next((re.search(r"(?:създаде|създадат)[^§]*§\s*(\d+[а-я]?)", x) for x in blk if re.search(r"(?:създаде|създадат)[^§]*§\s*\d", x)), None)
         par = m.group(1) if m else None

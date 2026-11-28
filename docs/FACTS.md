@@ -36,8 +36,19 @@ Never show a shortened signer list without "and others". Take spellings from the
 ## Other cases
 | Case | Status |
 |---|---|
-| 52-654-04-155 on the Foreigners Act amendment (52-602-01-29) — new § 39 amends the Ombudsman Act | ✅ submitted. The bill passed second vote on 18 Nov 2026; ❌ adoption of § 39 not checked |
+| 52-654-04-155 on the Foreigners Act amendment (52-602-01-29) — new § 39 amends the Ombudsman Act | ✅ submitted. The bill passed second vote on 18 Nov 2026. The proposed § 39 became the committee’s § 38, ✅ **adopted in the plenary** (stenogram `pl-sten/11198`: 131 for, 18 against, 20 abstained; EVIDENCE J). ❌ Promulgated text not checked. The addition is thematically linked to the bill (EVIDENCE V.4) |
 | 52-654-04-182 on the Public Offering of Securities Act amendment (52-602-01-44) — item 3 adds new §§ amending the Government Debt Act | ✅ submitted. 52-654-00-124 (2 Nov 2026) **withdraws only item 3** (the Government Debt Act part); it does not withdraw items 1–2. ❌ The act promulgated in State Gazette No. 104/2026 was not checked |
+
+## Weapons Act amendment: two other laws added between readings (verified by hand; **not found by the pipeline**)
+| Step | Fact | Status |
+|---|---|---|
+| First vote, 26 Aug 2026 | The consolidated text of 52-653-09-11 (§§ 1–25) amends no other law | ✅ https://www.parliament.bg/bills/52/52-653-09-11.pdf |
+| Proposal, 9 Sep 2026 | 52-654-04-143, signed by Александър Иванов, Христо Гаджев, Стефан Мирев: new § 5а in the Spatial Development Act and new art. 85(2) in the Underground Resources Act | ✅ scan + API |
+| Committee report, 12 Oct 2026 | Supports both and proposes them as §§ 33 and 34 (adds "част трета" to the § 5а wording) | ✅ `com-stan/bg/23980` |
+| Plenary, 15 Oct 2026 | Creation of §§ 33 and 34 **adopted** in one block vote that also covered § 32 and the section heading: 156 for, 6 against, 5 abstained | ✅ `pl-sten/11188` |
+| Promulgation | State Gazette No. 99 of 30 Oct 2026: both texts appear in the consolidated laws on lex.bg | 🟡 official gazette text not read |
+
+Both additions concern underground storage of explosives, so they are thematically linked to the bill: say so. This is a "сигнал за проверка"; whether an exception under art. 79(3) applies was not assessed. The case is not in `bills.json` or `auto_cases.json`.
 
 ## Constitutional Court on the 2026 budget
 Decision No. 17 of 20 Oct 2026, case 15/2026, State Gazette No. 99 of 30 Oct 2026: https://www.constcourt.bg/bg/act-10456
