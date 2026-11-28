@@ -146,7 +146,7 @@
       </div>
     </section>
 
-    <section class="band band--wash" aria-labelledby="b2">
+    <section class="band band--tint" aria-labelledby="b2">
       <div class="band-in center">
         <h2 id="b2">Промени, добавени между двете гласувания</h2>
         <p>Промени на други закони, които не са били във внесения законопроект. Приложението ги откри в докладите на комисиите и в стенограмите.</p>
@@ -182,11 +182,11 @@
       </div>
     </section>
 
-    <section class="band band--wash band--curve" aria-labelledby="b5">
+    <section class="band band--ink band--curve" aria-labelledby="b5">
       <div class="band-in center">
         <h2 id="b5">Какво можеш да направиш</h2>
         <p>Организации и граждани могат да изпращат писмени становища до Народното събрание.</p>
-        <p class="actions"><a class="btn btn--primary" href="signali.html">Вижте сигналите</a><a class="btn" href="zakoni.html">${icon("rss")}Следете закон</a></p>
+        <p class="actions"><a class="btn btn--onink" href="signali.html">Вижте сигналите</a><a class="btn btn--ghost" href="zakoni.html">${icon("rss")}Следете закон</a></p>
       </div>
     </section>`;
   }

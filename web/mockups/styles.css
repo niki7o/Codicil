@@ -586,3 +586,45 @@ main:focus { outline: none; }
 /* redline everywhere: struck-out text in rust, inserted text on the highlighter, both keep their line */
 del { color: var(--del); text-decoration-color: var(--del); }
 ins { background: var(--hl); border-bottom-color: var(--pen); color: var(--ink); }
+
+/* hero: ultramarine wash behind the whole first screen, highlighter under the key words */
+.hero3d { max-width: none; margin-bottom: 0; padding-inline: max(var(--s5), calc((100% - 1320px) / 2 + var(--s5))); background: var(--pen-wash); }
+.pen-under { text-decoration: none; background: none; box-shadow: inset 0 -0.32em 0 var(--hl); color: var(--pen); }
+.hero3d .datadate { color: var(--ink-2); }
+.sheet--back { background: var(--tint); border-color: var(--tint-rule); }
+.note b { color: var(--pen); }
+
+/* band 1: numbered steps in ultramarine discs */
+.howto { counter-reset: h; }
+.howto li { counter-increment: h; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--s4); }
+.howto li::before { content: counter(h); grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pen); color: #fff; font: 600 var(--t-m)/1 var(--mono); }
+
+/* band 2: parchment, the document band */
+.band--tint { background: var(--tint); }
+.band--tint .example { border-color: var(--tint-rule); }
+.band--tint a { color: var(--pen); font-weight: 600; }
+
+/* band 3: each example carries its bill sign as a quiet tag */
+.plainlinks a { color: var(--ink); }
+.plainlinks .tag { display: inline-block; margin-left: var(--s2); padding: 1px 7px; border-radius: var(--radius); background: var(--pen-wash); color: var(--pen);
+  font: 600 var(--t-xs)/1.6 var(--mono); text-decoration: none; white-space: nowrap; vertical-align: 2px; }
+
+/* band 4: what we show (green, ✓) next to what we do not claim (neutral, —) */
+.ledger { background: var(--sheet); border-color: var(--rule-2); overflow: hidden; }
+.ledger > div:first-child { background: var(--ok-wash); }
+.ledger > div:first-child h3 { color: var(--ok); }
+.ledger > div:first-child li::before { color: var(--ok); }
+.ledger > div + div { background: var(--sheet); }
+
+/* band 5: deep ultramarine closing band */
+.band--ink { background: var(--deep); border-top-color: var(--deep); }
+.band--ink h2 { color: #fff; }
+.band--ink p { color: var(--deep-2); }
+.band--ink .actions { justify-content: center; }
+.btn--onink { color: var(--deep); }
+
+@media (forced-colors: active) { ins { background: Highlight; color: HighlightText; } .howto li::before { border: 2px solid CanvasText; } }
+@media print { .hero3d, .band--tint, .band--ink, .ledger > div { background: #fff !important; color: #000; } .band--ink h2, .band--ink p { color: #000; } ins { background: none; } }
+body[data-page="home"] main { padding-top: 0; }
+body[data-page="home"] .hero3d { padding-top: var(--s7); }
