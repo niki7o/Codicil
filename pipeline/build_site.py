@@ -1,4 +1,5 @@
-"""Builds web/index.html (static, works offline) from the machine-produced JSON. No hand-written facts."""
+"""Builds web/static.html (static, works offline) from the machine-produced JSON. No hand-written facts.
+web/index.html is the React app's entry page (web/README.md), so this page must not be written there."""
 import glob, json, os, re
 B = os.path.join(os.path.dirname(__file__), "..")
 bills = json.load(open(f"{B}/data/out/bills.json"))
@@ -79,5 +80,5 @@ cmp_rows.sort(key=lambda x: (-x["nAdded"], -x["nChanged"]))
 data["compare"] = cmp_rows
 data["eval"] = json.load(open(f"{B}/data/out/eval.json"))
 html = open(f"{B}/web/template.html").read().replace("/*DATA*/null", json.dumps(data, ensure_ascii=False))
-open(f"{B}/web/index.html", "w").write(html)
+open(f"{B}/web/static.html", "w").write(html)
 print("ok", data["stats"])

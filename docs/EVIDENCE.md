@@ -71,7 +71,7 @@ Parser v2 flagged 12 bills with supported additions. Read in the report text, **
 
 | Bill | Added law | Proposer(s) as printed | Committee | Route |
 |---|---|---|---|---|
-| 52-602-01-19 (budget) | Public Enterprises Act | С. Белчев | подкрепя → § 44–45; **adopted** (section D) | чл. 79, ал. 8, т. 2 ПОДНС |
+| 52-602-01-19 (budget) | Public Enterprises Act | 52-654-04-118 (С. Белчев and 7 other MPs; corrected: Белчев alone only edited the transitional wording) | подкрепя → § 44–45; **adopted** (section D) | registered; edit under чл. 79, ал. 8, т. 2 ПОДНС |
 | 52-602-01-29 (Foreigners Act bill) | Health Insurance Act | Б. Божанов (new § 39); Д. Балев (art. 34 para. 2) | подкрепя → committee § 37 | registered / ал. 8, т. 2 |
 | 52-602-01-29 | Ombudsman Act | П. Тодоров и гр. (new § 39); П. Тодоров (amendment) | подкрепя → committee § 38 | registered / ал. 8, т. 2 |
 | 52-602-01-6 | Act on protection of persons endangered in criminal proceedings | П. Тодоров (new § 35) | подкрепя | чл. 79, ал. 8, т. 2 |
@@ -195,7 +195,7 @@ What this does and does not say:
 - Safe sentence for the demo: "В 51-вото НС при около 1 от 5 законопроекта, стигнали до второ четене, комисията подкрепя предложение, което създава параграф в друг закон (кандидати, не са проверени един по един)." Do not say "всеки пети закон" without the word "кандидати".
 
 ## S. Precision check of the passenger detector (28 Nov 2026) — 30 random records
-Method: random sample (seed 28, `data/raw/open/sample30.json`) of 30 of the 215 passenger records in `data/out/bills.json` (52nd Assembly). For each one the quoted paragraph and the lines after it in the bill text (`data/text/{sign}.txt`) were read: is it "§ N. В <law>", a law different from the bill's main law, after the transitional/final heading, followed by real amending items? Done by one reader (Claude), not by two independent people, so it is a first estimate.
+Method: random sample (seed 28, `data/raw/open/sample30.json`) of 30 of the 215 passenger records in `data/out/bills.json` (52nd Assembly, `602` bills only: 99 of 288, so the sample says nothing about the other bill types). For each one the quoted paragraph and the lines after it in the bill text (`data/text/{sign}.txt`) were read: is it "§ N. В <law>", a law different from the bill's main law, after the transitional/final heading, followed by real amending items? Done by one reader (Claude), not by two independent people, so it is a first estimate.
 **Result: 30 of 30 are correct amendments of another law** (two of them, 52-602-01-47 § 12 and 52-602-01-10 § 32, are the last paragraph before the closing line and amend the named law correctly). No false positive found in the sample; this does not prove 100% (95% upper bound on the error rate for 0 of 30 is about 10%).
 **But relevance is a separate question, and it is the bigger finding:**
 - 14 of the 30 sampled records come from one bill, 52-602-01-3 (a new anti-corruption law, 76 laws listed). Its paragraphs are mostly reference swaps ("думите „Закона за Сметната палата“ се заменят със „Закона за противодействие на корупцията …“"). That is a normal consequential amendment, not something added on the side.
@@ -231,3 +231,28 @@ Not checked: the shift of deadlines in чл. 3, 86, 96 of the budget (typo "се
    - § 37, Health Insurance Act: proposal of Божидар Божанов (new § 39, adds чл. 33, ал. 1, т. 4д: foreign citizens with a long-term residence permit under чл. 24б of the Foreigners Act) and of Димитър Балев (чл. 34, ал. 2, т. 2д, insured "от датата на получаване на разрешение…", made по реда на чл. 79, ал. 8, т. 2). "Комисията подкрепя предложението." → "Комисията предлага да се създаде § 37" with both items.
    - § 38, Ombudsman Act: proposal of Петър Тодоров и гр.н.п. (new § 39; no register number in the report line), then Тодоров's own amendment (по реда на чл. 79, ал. 8, т. 2: "насърчава" → "насърчава защитата на"); both "Комисията подкрепя предложението." → "Комисията предлага да се създаде § 38". Text: new чл. 19, ал. 3 (Ombudsman acts as national monitoring mechanism for fundamental rights in screening and border asylum procedures, per чл. 10 of Regulation (ЕС) 2024/1356), new Chapter 4б чл. 28е–28и (periodic and unannounced on-site checks, access to documents and medical files, reports to the National Assembly, Council of Ministers and the European Commission).
    - Context for wording: both additions are thematically linked to the bill (the screening regulation; the long-term residence permit). They are not unrelated riders. The "сигнал за проверка" is that they are separate laws added by proposal between readings (чл. 79, ал. 3 rule), not that they are off-topic.
+
+## W. The two "2 days" cases: report date vs plenary date (checked 28 Nov 2026 in cached API records)
+
+| Case | Report (API `A_Cm_Stan_date`) | Plenary sitting (`Pl_Sten_date`) | Days | Caveat |
+|---|---|---|---|---|
+| Budget 52-602-01-19, new § 44 (Public Enterprises Act) | 22 Jul 2026, report id 23158 (text opens "Проект!") | 24 Jul 2026, stenogram 11156; § 44–45 vote 112/52/30 (EVIDENCE K) | 2 | No earlier draft report found in the cache; not proven that none exists. Report text says first vote 14 Jul, FACTS.md says 15 Jul: resolve before quoting. § 44 itself is still "under review" (FACTS.md) |
+| Local Taxes and Fees 52-602-01-59, new § 21 (Corporate Income Tax Act) | **Draft 19 Nov 2026 (id 24555)**, final 24 Nov (id 24666) | 26 Nov 2026, stenogram 11202 (370 characters, vote not readable until 3 Dec) | 2 from the final report, **7 from the draft** | The vote on § 21 is not confirmed. "2 days" is true only from the final report |
+
+What this does NOT show: when any draft became visible to the public (API dates only), or that the window is typical (the 8 cases are the passengers found, not a random sample).
+**Wording for the stage:** do not say "2 days" without "from the final report". Safe: "от 7 до 47 дни от първия проект на доклад" is NOT yet verified for all 8; until it is, say "между 2 и 47 дни, в зависимост от случая" with the footnote.
+
+### W.2 All cases: draft report, final report, plenary sitting (cached API, 28 Nov 2026)
+"8 cases" in `auto_cases.json` = 8 added paragraphs in **7 bills** (Foreigners Act has § 37 and § 38 in one report). Days counted by calendar date.
+
+| Bill, paragraph | Earliest draft that contains the added law | Final report | Plenary sitting | Days draft→sitting | Days final→sitting |
+|---|---|---|---|---|---|
+| 52-654-01-44, § 3 | none: draft 2 Jun lacks it | 2 Jun | 3 Jun | — | 1 (vote line not found) |
+| 52-602-01-6, § 35 | none: draft 23 Jun lacks it | 26 Jun | 8 Jul | — | 12 |
+| 52-602-01-22, § 54 | 2 Oct (MP proposal, decision still open) | 21 Oct | 6 Nov | 35 | 16 |
+| 52-602-01-19, § 44 | none found in cache | 22 Jul | 24 Jul | — | 2 |
+| 52-602-01-29, § 37–38 | 2 Oct (MP proposals, decision still open) | 17 Nov | 18 Nov | 47 | 1 |
+| 52-602-01-13, § 102 | none found in cache | 30 Jun | 9 Jul | — | 9 |
+| 52-602-01-59, § 21 | 19 Nov (MP proposal, decision still open) | 24 Nov | 26 Nov | 7 | 2 (vote unconfirmed) |
+
+Final report → sitting: 1, 1, 2, 2, 9, 12, 16 days (median 2). A draft carries MP proposals with placeholders instead of committee decisions, so "draft → sitting" is an upper bound on the time to react. Dates are API report/stenogram dates, not proof of when a document was visible. Not a random sample.
