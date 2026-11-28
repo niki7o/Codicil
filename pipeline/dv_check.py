@@ -4,7 +4,7 @@ import html, json, os, re, sys, time, urllib.request, urllib.error
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "data")
 CACHE = f"{BASE}/raw/dv"; os.makedirs(CACHE, exist_ok=True)
-UA = {"User-Agent": "Stowaway-hackathon-research (public GET, slow)"}
+UA = {"User-Agent": "Codicil-hackathon-research (public GET, slow)"}
 _last = 0.0
 class Blocked(Exception): pass
 

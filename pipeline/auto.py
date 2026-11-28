@@ -5,7 +5,7 @@ Public GET only, 1 request/s, cache in data/raw/."""
 import glob, html, json, os, re, time, urllib.request
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "data")
-UA = {"User-Agent": "Stowaway-hackathon-research (public GET, ~1 req/s)"}
+UA = {"User-Agent": "Codicil-hackathon-research (public GET, ~1 req/s)"}
 API = "https://www.parliament.bg/api/v1"
 _last = [0.0]
 

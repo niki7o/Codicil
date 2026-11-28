@@ -6,11 +6,11 @@ export default function SummaryCard({ example }) {
   const { summary, change, id } = example
   return (
     <article className="card">
-      <div className="top"><b>{summary.kicker}</b><span>{summary.date}</span></div>
+      <p className="top"><b>{summary.kicker}</b><span>{summary.date}</span></p>
       <h3>{summary.heading}</h3>
       {summary.vote ? <VoteBars vote={summary.vote} /> : <Change change={{ before: change.before, after: change.after }} />}
       <p>{summary.text}</p>
-      <Link className="more" to={`/examples#${id}`}>Виж сигнала и източниците →</Link>
+      <Link className="more" to={`/examples#${id}`}>Прочети целия пример<span className="sr-only">: {summary.heading}</span></Link>
     </article>
   )
 }

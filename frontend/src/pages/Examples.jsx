@@ -10,14 +10,17 @@ export default function Examples({ hash }) {
 
   // The cards arrive after the page, so the jump to #case-… happens once they exist.
   useEffect(() => {
-    if (data && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    if (!data || !hash) return
+    const heading = document.getElementById(`${hash.slice(1)}-title`)
+    heading?.scrollIntoView()
+    heading?.focus({ preventScroll: true })
   }, [data, hash])
 
   return (
     <div className="band" style={{ marginTop: 0 }}>
-      <section className="wrap">
-        <h1 className="page-title">Три сигнала, сверени с докладите на комисиите</h1>
-        <p className="sec-intro">Текстът на тези три примера е сверен с доклада за второ гласуване. С обнародвания текст в „Държавен вестник“ е сверена само промяната за социалното осигуряване (§ 102).</p>
+      <section className="wrap" aria-labelledby="examples-title">
+        <h1 id="examples-title" className="page-title" tabIndex={-1}>Три примера, проверени от човек</h1>
+        <p className="sec-intro">Текстът на трите примера е сверен с доклада на комисията преди второто гласуване. С обнародвания текст в „Държавен вестник“ е сверен само първият пример.</p>
         <Status loading={loading} error={error} onRetry={retry} />
         {data && [...data.items]
           .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
