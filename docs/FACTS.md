@@ -2,34 +2,80 @@
 
 Status: ✅ verified in the primary document · 🟡 secondary source only · ❌ not verified, do not use.
 
+Scans of the cited proposals are in `research/samples/pdf/` (source URLs and SHA-256 in `SOURCES.csv`).
+
 ## The gambling case (demo)
 | # | Fact | Status | Source |
 |---|---|---|---|
 | 1 | The 2026 State Budget bill (No. 52-602-01-19) was submitted by the Council of Ministers on 1 Jul 2026; first vote 15 Jul 2026; second vote 23–24 Jul 2026 | ✅ | parliament.bg API `bill` (activity); text of the submitted bill |
-| 2 | The submitted bill amends at least 20 other laws in its transitional/final provisions (incl. Labour Code, Judiciary Act, Radio and Television Act, Personal Data Protection Act, Tax and Social Insurance Procedure Code, Commerce Act, Gambling Act) | ✅ | Text of 52-602-01-19.docx, counted by "§ N. В Закона … (обн." |
+| 2 | The transitional/final provisions amend other laws: **22 paragraphs in the submitted bill, 23 in the promulgated act** (incl. Labour Code, Judiciary Act, Radio and Television Act, Personal Data Protection Act, Tax and Social Insurance Procedure Code, Commerce Act, Gambling Act). "At least 20" holds for both | ✅ | Text of the submitted bill; State Gazette No. 69/2026. Counted paragraphs that open "В <law>" and change it |
 | 3 | § 34 amends the Gambling Act: new item 3 in Art. 1 — "promotion of gambling games by affiliate operators" | ✅ | Bill text; promulgated text, State Gazette No. 69/31 Jul 2026 (dv.parliament.bg idMat=245041) |
-| 4 | Fee: €6,000 per year + 10% of the results-based commission (new Art. 30a) | ✅ | Bill text, § 34, item 17 |
-| 5 | Promulgated in State Gazette No. 69 of 31 Jul 2026; affiliate provisions in force from 1 Aug 2026 | ✅/🟡 | parliament.bg `L_Act_dv_iss`=69; entry into force — kik-info.com, Innovires |
-| 6 | Anyone with an existing promotion contract on 1 Aug 2026 had to apply for a licence by 15 Aug 2026 | ✅ | Promulgated text (lexalert, State Gazette 69; dv.parliament.bg) |
-| 7 | 11 Nov 2026: the Council of Ministers submits Gambling Act amendment bill No. 52-602-01-66: § 1 "Точка 3 се отменя" (item 3 is repealed); § 77 "Издадените лицензи … на афилиейт оператори се прекратяват в сила от 1 януари 2027 г." (issued affiliate licences are terminated as of 1 Jan 2027) | ✅ | Text of 52-602-01-66.rtf |
-| 8 | The three gambling bills passed first vote on 18 Nov 2026 and were merged into consolidated bill No. 52-653-01-51; 6 proposals between readings (20–26 Nov 2026) | ✅ | API `bill` + `proposal_12_list` |
-| 9 | Between the budget readings, V. Sabrutev proposed (52-654-04-122) a new paragraph in the budget's transitional provisions with a full ban on gambling advertising | ✅ submitted / ❌ adoption | OCR of 52-654-04-122 |
-| 10 | Between readings, K. Prodanov et al. (52-654-04-116) proposed changes to § 34 (banks/e-money institutions, NRA data sharing, affiliates) | ✅ submitted | OCR of 52-654-04-116 |
+| 4 | Fee: €6,000 per year + 10% of the results-based commission (new Art. 30a) | ✅ | Bill text and promulgated text, § 34, item 17 |
+| 5 | Promulgated in State Gazette No. 69 of 31 Jul 2026; § 34 items 1–7 and 9–33, and § 35, in force from 1 Aug 2026. **§ 34 item 8 is in force from 1 Jan 2027** — do not say all of § 34 started in August | ✅ | Promulgated text, § 48, items 2 and 5 |
+| 6 | Anyone with an existing promotion contract on 1 Aug 2026 had to apply for a licence by 15 Aug 2026 (the submitted bill used the date of entry into force as the reference date) | ✅ | Promulgated text, § 35; the final wording matches item III of 52-654-04-116 |
+| 7 | 11 Nov 2026: the Council of Ministers submits Gambling Act amendment bill No. 52-602-01-66: § 1 "Точка 3 се отменя" (item 3 is repealed); § 77 "Издадените лицензи … на афилиейт оператори се прекратяват в сила от 1 януари 2027 г." (issued affiliate licences are terminated as of 1 Jan 2027); § 80: general entry into force 1 Jan 2027. **A proposal, not law** | ✅ submitted | Text of 52-602-01-66.rtf |
+| 8 | The three gambling bills (52-654-01-128, 52-654-01-130, 52-602-01-66) passed first vote on 18 Nov 2026 and were merged into consolidated bill No. 52-653-01-51 (dated 19 Nov); 6 proposals between readings (20–26 Nov 2026) | ✅ | API `bill` (`union_list`) + `proposal_12_list`. **❌ Not checked: whether § 77 is in the consolidated text** |
+| 9 | Between the budget readings, V. Sabrutev proposed (52-654-04-122) a new paragraph in the budget's transitional provisions with a broad ban on gambling advertising **with exceptions** (e.g. state lottery draws, limited facade advertising, small marks on sports kits for adults, the operator's official website). Do not call it a "full ban" without saying so | ✅ submitted; opening wording of the ban not found in the promulgated act | Scan of 52-654-04-122 |
+| 10 | Between readings, K. Prodanov et al. (52-654-04-116) proposed changes to § 34 (banks/e-money institutions, NRA data sharing, affiliates) and to § 35 and others | ✅ submitted; the sampled bank/e-money, NRA data and § 35 wording is in the promulgated act (not compared in full) | Scan of 52-654-04-116 |
 | 11 | Ministry of Finance expects ~€100m additional revenue in 2026 | 🟡 | SBC News, 25 Aug 2026 — do not state as fact on stage |
 
-Note: § 34 is in the **original government bill**, i.e. it was not added between readings. Say "hidden in the budget", not "slipped in between readings".
+Notes:
+- § 34 is in the **original government bill**, i.e. it was not added between readings. Say "hidden in the budget", not "slipped in between readings".
+- The end of the affiliate licences is only proposed. Always say **"if adopted"**; do not state that the regime lasts 5 months.
 
-## Other verified cases
+## Signers
+| Document | Signers | Check |
+|---|---|---|
+| 52-654-04-116 | **Conflict.** API `imp_list` lists 7: K. Prodanov, Z. Markov, G. Chakarov, G. Grigorov, S. Vasilev, S. Kodzhabasheva, M. Sakaz. The proposal signature page also shows S. Belchev (8); the explanation page shows 7 | ❌ Resolve before showing the list; until then show "K. Prodanov and others" |
+| 52-654-04-122 | V. Sabrutev | ✅ API + scan |
+| 52-654-04-155 | P. Todorov, D. Georgieva, E. Denkov, Ts. Tsvetanov, K. Ivanov, S. Mitosheva, T. Barbolov, D. Balev (8) | ✅ API + 8 signatures on the scan |
+| 52-654-04-182 | K. Prodanov, S. Kodzhabasheva, G. Grigorov, S. Belchev (4) | ✅ API + scan |
+
+Never show a shortened signer list without "and others". Take spellings from the API, in Bulgarian.
+
+## Other cases
 | Case | Status |
 |---|---|
-| 52-654-04-155 (P. Todorov, D. Georgieva, E. Denkov) on the Foreigners Act amendment — new § 39 amends the Ombudsman Act | ✅ submitted |
-| 52-654-04-182 (K. Prodanov, S. Kodzhabasheva, G. Grigorov) on the Public Offering of Securities Act amendment — new §§ amending the Government Debt Act; withdrawn by 52-654-00-124 on 2 Nov 2026 | ✅ |
+| 52-654-04-155 on the Foreigners Act amendment (52-602-01-29) — new § 39 amends the Ombudsman Act | ✅ submitted. The bill passed second vote on 18 Nov 2026; ❌ adoption of § 39 not checked |
+| 52-654-04-182 on the Public Offering of Securities Act amendment (52-602-01-44) — item 3 adds new §§ amending the Government Debt Act | ✅ submitted. 52-654-00-124 (2 Nov 2026) **withdraws only item 3** (the Government Debt Act part); it does not withdraw items 1–2. ❌ The act promulgated in State Gazette No. 104/2026 was not checked |
+
+## Constitutional Court on the 2026 budget
+Decision No. 17 of 20 Oct 2026, case 15/2026, State Gazette No. 99 of 30 Oct 2026: https://www.constcourt.bg/bg/act-10456
+| Fact | Status |
+|---|---|
+| Rejected the request to declare the whole budget act unconstitutional | ✅ operative part |
+| Declared unconstitutional parts of Art. 355 of the Labour Code, as amended by § 11, items 1–4 of the budget's transitional and final provisions | ✅ operative part |
+| Declared unconstitutional part of Art. 218(2) of the Judiciary System Act, amended by § 21, item 1 | ✅ operative part |
+| Test: a budget act may amend other laws only where the change is directly tied to that year's revenue and expenditure | 🟡 summary only, read the reasoning before quoting |
+
+The word "хазарт" does not appear on the decision page. **Do not suggest the ruling covers § 34.**
+
+## Under review — do not show
+- **§ 44 of the promulgated budget amends the Public Enterprises Act** (incl. board size). The submitted bill mentions that Act but does not amend it. Not yet traced: who proposed it, at what stage, and whether an exception applies. At most a "сигнал за проверка".
+- **52-654-04-219** adds a new paragraph amending the Corporate Income Tax Act; its authors call the proposal legal-technical, incl. editorial corrections. Not yet checked: whether bill 52-602-01-59, as passed at first vote, already amends that Act. Do not use it as a known false positive until a person has checked.
+
+## Coverage (recounted from the API, 28 Nov 2026 — a snapshot, grows daily)
+| Figure | Value | Status |
+|---|---|---|
+| Bills, 52nd National Assembly | **288** (179 `654-01`, 77 `602-01`, 22 `602-02`, 10 consolidated `653`) | ✅ parliament.bg/bg/bills showed 288 results; its rows give 288 unique IDs, all found in the monthly API lists |
+| Bills with proposals between readings | **53** | ✅ all 288 fetched |
+| Proposals (`-04-`) | **240**, numbers 1–240 with no gaps, each under one bill, all PDF | ✅ |
+| Other documents in the same lists | 2 (52-654-00-124, 52-654-00-51) | ✅ |
+| Bills with a State Gazette issue listed | 59 | ✅ API `L_Act_dv_iss` |
+| All bills filed in calendar 2026 | **350** (288 in the 52nd + 62 others) | ✅ monthly API lists, January–28 November |
+| Government legislative programme, July–December 2026 | 55 bills planned | 🟡 BNT, 29 Jul 2026 — planned, not filed |
+| How many proposal PDFs are scans | — | ❌ not rechecked |
+
+- Earlier counts (271 bills; 46 / 217, later 215) were too low: they used committee lists, which miss 17 bills.
+- openparliament.io showed 146 bills for the 52nd Assembly; the reason for the difference is not known.
 
 ## Measured detector quality (OCR with the Russian model)
 - 193 proposals analysed; 12 flagged; of 4 manually checked, 1 was real; 1 known case missed. **Precision is not established** — re-measure with the `bul` model and a manual sample.
+- Consistent with `research/proposals_analysed.csv` (194 rows, 193 unique; 13 rows name another law, one of them the missed case added by hand). The detector was not rerun. That run covered **193 of the current 240** proposals. One "false signal" label (52-654-04-219) is under review.
 
 ## Rule on proposals between readings
-Rules of Procedure of the National Assembly 2024 (State Gazette No. 60/16 Jul 2024): proposals may not concern other legislative acts, except for editorial or legal-technical corrections. **Verify the exact article/paragraph number at parliament.bg/bg/podns** before showing it.
+Rules of Procedure of the National Assembly, State Gazette No. 50 of 2 Jun 2026, amended No. 57 of 23 Jun 2026 (https://www.parliament.bg/bg/podns), **Art. 79(3)** ✅:
+proposals outside the subject scope of the bill as passed at first vote, and proposals concerning legislative acts other than those that bill amends — except editorial or legal-technical corrections — are not considered or voted on in substance; the committee rules them inadmissible by decision.
 
 ## Do not use
 Numbers from the "Contract Autopsy" document (832 amendments, 86 for Kirkovo, etc.) — they do not match the data (729 and 47 for Oct 2026).

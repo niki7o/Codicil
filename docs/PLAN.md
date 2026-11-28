@@ -3,8 +3,8 @@
 ## Roles (for 4 people; with 3, merge roles 2 and 4)
 | Role | Owns | First task (by 14:00) |
 |---|---|---|
-| 1. Backend (.NET) | Solution, EF Core model, ParliamentClient, ingestion, REST API, security | `dotnet new` solution + `ParliamentClient` loads the 271 bills into PostgreSQL |
-| 2. Detector + AI | `LawRefExtractor` in .NET (xUnit golden set), Python FastAPI: OCR bul, summarize, classify | Start OCR of the 217 proposals in the background; detector passes the 52-602-01-19 test |
+| 1. Backend (.NET) | Solution, EF Core model, ParliamentClient, ingestion, REST API, security | `dotnet new` solution + `ParliamentClient` loads all bills (288 on 28 Nov; list them with `archive-period`, see CLAUDE.md) into PostgreSQL |
+| 2. Detector + AI | `LawRefExtractor` in .NET (xUnit golden set), Python FastAPI: OCR bul, summarize, classify | Start OCR of the proposals (240 on 28 Nov) in the background; detector passes the 52-602-01-19 test |
 | 3. Frontend (Angular) | Gambling case page, bill page, ranking, timeline | Gambling page on mock JSON (schema below) |
 | 4. Facts and pitch | Manual verification, FACTS.md, UI copy (Bulgarian), demo script, email to 2–3 journalists/NGOs | Verify the Rules of Procedure article number; re-read 52-654-04-122/116 in the original |
 
@@ -32,13 +32,13 @@
                 "sha256": "..." }],
   "source": "https://www.parliament.bg/bills/52/52-602-01-19.docx" }
 // GET /api/stats
-{ "ns": 52, "bills": 271, "withPassengers": 0, "proposals": 217, "flagged": 0, "generatedAt": "..." }
+{ "ns": 52, "bills": 288, "withPassengers": 0, "proposals": 240, "flagged": 0, "generatedAt": "..." }
 ```
 
 ## Demo (5 min)
 1. (30 s) Screen: "2026 State Budget Act". "How many laws do you think the budget changes?" → counter climbs past 20.
 2. (60 s) Click "Gambling Act": quote from § 34 — a new licensed business for advertising gambling.
-3. (45 s) Timeline: 1 Jul submitted → 31 Jul State Gazette → 1 Aug in force → 15 Aug licence deadline → 11 Nov government submits repeal → 1 Jan 2027 end.
+3. (45 s) Timeline: 1 Jul submitted → 31 Jul State Gazette → 1 Aug in force → 15 Aug licence deadline → 11 Nov government submits repeal (a proposal) → 1 Jan 2027 proposed end ("if adopted").
 4. (60 s) "Not a one-off": ranking of bills with passengers + proposals between readings (Ombudsman Act, Government Debt Act).
 5. (45 s) How accurate we are (manual sample) and what we do not claim.
 6. (40 s) "Ask" button → ready inquiry. Close with the event slogan: "Системата разчита на мълчанието ти. Вдигни шум!" ("The system relies on your silence. Make noise!")
