@@ -190,13 +190,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band band--wash band--curve" aria-labelledby="b5">
+      <section className="band band--ink band--curve" aria-labelledby="b5">
         <div className="band-in center">
           <h2 id="b5">Какво можеш да направиш</h2>
           <p>Организации и граждани могат да изпращат писмени становища до Народното събрание.</p>
           <p className="actions">
-            <Link className="btn btn--primary" to="/signali">Вижте сигналите</Link>
-            <Link className="btn" to="/zakoni"><Icon name="rss" />Следете закон</Link>
+            <Link className="btn btn--onink" to="/signali">Вижте сигналите</Link>
+            <Link className="btn btn--ghost" to="/zakoni"><Icon name="rss" />Следете закон</Link>
           </p>
         </div>
       </section>

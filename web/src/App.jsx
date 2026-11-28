@@ -29,6 +29,7 @@ export default function App() {
 
   useEffect(() => {
     document.title = TITLES[key] ?? (key === 'bill' ? `${B.sign}, ${B.title} · Codicil` : `§ 102 (нов), ${B.s102.law} · Codicil`)
+    document.body.dataset.page = key // page-specific styles (home bands, inner-page head band)
   }, [key])
 
   // After a navigation (not on first load or refresh): go to the anchor if there is one,
