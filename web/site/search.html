@@ -225,6 +225,9 @@ section{scroll-margin-top:72px}.case{scroll-margin-top:72px}
 main{min-height:60vh}
 @media (max-width:960px){.panel{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.page-head .field{border-radius:14px}.page-head .field input,.page-head .field button{border-radius:10px}}
+.gap{margin-top:40px;border:1px solid #D8DDEE;border-radius:16px;padding:20px}
+.gap p{margin-top:12px}.gap a{display:inline-block;padding:4px 0}
+.gap blockquote{margin:12px 0 0;padding:12px 16px;background:var(--wash);border-radius:10px;font:1rem/1.55 var(--doc)}
 </style>
 </head>
 <body>
@@ -322,7 +325,7 @@ DATA.laws.forEach(l => { const o = el("option"); o.value = l; $("#lawlist").appe
   b.addEventListener("click", () => { $("#q").value = name; find(name); });
   $("#chips").append(b);
 });
-$("#scope").textContent = "Търсенето обхваща " + DATA.billsWithText + " законопроекта от 52-рото НС с прочетен текст и подкрепените добавки, открити в докладите. Не са всички законопроекти. Липсата на резултат не значи, че законът не се променя.";
+$("#scope").textContent = "Търсенето обхваща " + DATA.billsWithText + " законопроекта от 52-рото НС с номер 52-602 и прочетен текст, плюс подкрепените добавки, открити в докладите. Не са всички законопроекти. Липсата на резултат не значи, че законът не се променя.";
 $("#search").addEventListener("submit", e => { e.preventDefault(); find($("#q").value); });
 }
 
