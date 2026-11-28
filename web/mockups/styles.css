@@ -628,3 +628,48 @@ ins { background: var(--hl); border-bottom-color: var(--pen); color: var(--ink);
 @media print { .hero3d, .band--tint, .band--ink, .ledger > div { background: #fff !important; color: #000; } .band--ink h2, .band--ink p { color: #000; } ins { background: none; } }
 body[data-page="home"] main { padding-top: 0; }
 body[data-page="home"] .hero3d { padding-top: var(--s7); }
+
+/* ---------- home: the white bands get structure (one panel each, hairline rows) ---------- */
+.band-head { display: grid; gap: var(--s2); }
+.band-head p { max-width: 60ch; font-size: 1.0625rem; }
+
+/* band 1: the four steps in one white panel, 2 x 2, hairline dividers */
+.howto--panel { max-width: none; gap: 0; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; }
+.howto--panel li { padding: var(--s5) var(--s6); border-top: 1px solid var(--rule); }
+.howto--panel li:nth-child(-n+2) { border-top: 0; }
+.howto--panel li:nth-child(even) { border-left: 1px solid var(--rule); }
+.howto--panel li:hover { background: var(--pen-wash); }
+@media (max-width: 760px) {
+  .howto--panel li { padding: var(--s4); }
+  .howto--panel li:nth-child(2) { border-top: 1px solid var(--rule); }
+  .howto--panel li:nth-child(even) { border-left: 0; }
+}
+
+/* band 3: examples as rows in one panel with a blue header */
+.ex-split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; }
+.pen-link { color: var(--pen); font-weight: 600; }
+.panel { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; padding: var(--s3) var(--s5);
+  background: var(--pen); color: #fff; font: 600 var(--t-s)/1.4 var(--sans); }
+.panel-head .num { font-family: var(--mono); color: var(--deep-2); }
+.ex-rows { list-style: none; margin: 0; padding: 0; }
+.ex-rows li + li { border-top: 1px solid var(--rule); }
+.ex-rows a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s4); padding: var(--s4) var(--s5); text-decoration: none; color: var(--ink); }
+.ex-rows a > :not(.ex-go) { grid-column: 1; }
+.ex-rows .tag { justify-self: start; padding: 1px 7px; border-radius: var(--radius); background: var(--pen-wash); color: var(--pen); font: 600 var(--t-xs)/1.6 var(--mono); }
+.ex-t { font: 400 var(--t-l)/1.25 var(--serif); }
+.ex-w { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 0.18em; }
+.ex-go { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--rule-2); color: var(--pen); font-size: 1.1rem; }
+.ex-rows a:hover { background: var(--pen-wash); }
+.ex-rows a:hover .ex-w { color: var(--ink); text-decoration-color: var(--pen); }
+.ex-rows a:hover .ex-go { background: var(--pen); border-color: var(--pen); color: #fff; }
+.ex-rows a:focus-visible { outline-offset: -3px; }
+@media (max-width: 900px) { .ex-split { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .ex-rows a { padding: var(--s4); } .ex-go { display: none !important; } }
+
+/* band 4 sits on the wash; the ledger panel stays white */
+.band--wash .ledger { background: var(--sheet); }
+
+@media print { .panel-head { background: #fff; color: #000; border-bottom: 1px solid #000; } .ex-go { display: none; } }
+@media (forced-colors: active) { .panel-head { border-bottom: 1px solid CanvasText; } }
