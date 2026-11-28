@@ -12,7 +12,7 @@ Stowaway compares the bill as submitted with the text the committee proposes, **
 It has two purposes: **prevention** (an early flag for people who follow a law: NGOs and trade organisations, journalists, administration experts) and **public information** (anyone can see what changed, with sources). The software flags; a person decides. It does not judge legality or intent; every flag reads "сигнал за проверка".
 
 ## What is evidenced, and what is not
-- Verified in primary documents (committee reports, stenograms, State Gazette, Rules of Procedure): `docs/EVIDENCE.md` (sections A–V), `docs/FACTS.md`. Three examples were checked verbatim against the report text (EVIDENCE V).
+- Verified in primary documents (committee reports, stenograms, State Gazette, Rules of Procedure): `docs/EVIDENCE.md` (sections A–V), `docs/FACTS.md`. Hand-checked examples with sources: `docs/EXAMPLES.md`. Three examples were checked verbatim against the report text (EVIDENCE V).
 - **Not evidenced:** harm to people, that the practice is growing, that it is improper. Many additions are thematically linked to their bill, and the product says so. No real user has been asked yet.
 - Measured parser quality (rules written on 2026 reports, tested on 2025 reports): structurally consistent rewritten paragraphs 89% / 75%. One rule fix followed the first 2025 run, so the 2025 figure is not fully independent. No manual random sample yet. The "decision lines placed" percentage was removed: its numerator (parsed units + proposals) is not a subset of its denominator (decision lines), so `data/out/eval.json` gives 5945 / 5878 = 101.1% for 2026. It is not an accuracy figure for either year. Details: `docs/CONCEPT.md` section 6.
 

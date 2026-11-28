@@ -71,7 +71,7 @@ Parser v2 flagged 12 bills with supported additions. Read in the report text, **
 
 | Bill | Added law | Proposer(s) as printed | Committee | Route |
 |---|---|---|---|---|
-| 52-602-01-19 (budget) | Public Enterprises Act | С. Белчев | подкрепя → § 44–45; **adopted** (section D) | чл. 79, ал. 8, т. 2 ПОДНС |
+| 52-602-01-19 (budget) | Public Enterprises Act | 52-654-04-118 (С. Белчев and 7 other MPs; corrected: Белчев alone only edited the transitional wording) | подкрепя → § 44–45; **adopted** (section D) | registered; edit under чл. 79, ал. 8, т. 2 ПОДНС |
 | 52-602-01-29 (Foreigners Act bill) | Health Insurance Act | Б. Божанов (new § 39); Д. Балев (art. 34 para. 2) | подкрепя → committee § 37 | registered / ал. 8, т. 2 |
 | 52-602-01-29 | Ombudsman Act | П. Тодоров и гр. (new § 39); П. Тодоров (amendment) | подкрепя → committee § 38 | registered / ал. 8, т. 2 |
 | 52-602-01-6 | Act on protection of persons endangered in criminal proceedings | П. Тодоров (new § 35) | подкрепя | чл. 79, ал. 8, т. 2 |

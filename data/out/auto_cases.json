@@ -66,7 +66,7 @@
   "addedLaws": [
    "Закон за публичните предприятия"
   ],
-  "proposers": "н.п. Стефан Александров Белчев, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposers": "Предложение 52-654-04-118: Стефан Белчев, Мариям Сакъз, Светла Коджабашева, Слави Василев, Георги Григоров, Георги Чакъров, Здравко Марков, Константин Проданов; редакция по чл. 79, ал. 8, т. 2: Стефан Белчев",
   "proposal": null,
   "committeeParagraph": "44",
   "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/23158",
@@ -80,7 +80,7 @@
    "abstained": 30
   },
   "blockVote": false,
-  "automatic": true
+  "automatic": false
  },
  {
   "bill": "52-602-01-29",
@@ -88,7 +88,7 @@
   "addedLaws": [
    "Закон за здравното осигуряване"
   ],
-  "proposers": "н.п. Димитър Балев, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposers": "н.п. Божидар Божанов; н.п. Димитър Балев, по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
   "proposal": null,
   "committeeParagraph": "37",
   "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/24451",
@@ -102,7 +102,7 @@
    "abstained": 23
   },
   "blockVote": false,
-  "automatic": true
+  "automatic": false
  },
  {
   "bill": "52-602-01-29",
@@ -110,7 +110,7 @@
   "addedLaws": [
    "Закон за омбудсмана"
   ],
-  "proposers": "н.п. Петър Тодоров, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposers": "н.п. Петър Тодоров и гр.н.п.; редакция по чл. 79, ал. 8, т. 2: Петър Тодоров",
   "proposal": null,
   "committeeParagraph": "38",
   "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/24451",
@@ -124,7 +124,7 @@
    "abstained": 20
   },
   "blockVote": false,
-  "automatic": true
+  "automatic": false
  },
  {
   "bill": "52-602-01-13",
