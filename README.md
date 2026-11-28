@@ -12,17 +12,20 @@ Stowaway compares the bill as submitted with the text the committee proposes, **
 It has two purposes: **prevention** (an early flag for people who follow a law: NGOs and trade organisations, journalists, administration experts) and **public information** (anyone can see what changed, with sources). The software flags; a person decides. It does not judge legality or intent; every flag reads "сигнал за проверка".
 
 ## What is evidenced, and what is not
-- Verified in primary documents (committee reports, stenograms, State Gazette, Rules of Procedure): `docs/EVIDENCE.md` (sections A–V), `docs/FACTS.md`. Three examples were checked verbatim against the report text (EVIDENCE V).
+- Verified in primary documents (committee reports, stenograms, State Gazette, Rules of Procedure): `docs/EVIDENCE.md` (sections A–V), `docs/FACTS.md`. Hand-checked examples with sources: `docs/EXAMPLES.md`. Three examples were checked verbatim against the report text (EVIDENCE V).
 - **Not evidenced:** harm to people, that the practice is growing, that it is improper. Many additions are thematically linked to their bill, and the product says so. No real user has been asked yet.
-- Measured parser quality (rules written on 2026 reports, tested on 2025 reports): decision lines placed 97% / 91%; structurally consistent rewritten paragraphs 89% / 75%. One rule fix followed the first 2025 run, so the 2025 figure is not fully independent. No manual random sample yet. Details: `docs/CONCEPT.md` section 6.
+- Measured parser quality (rules written on 2026 reports, tested on 2025 reports): structurally consistent rewritten paragraphs 89% / 75%. One rule fix followed the first 2025 run, so the 2025 figure is not fully independent. No manual random sample yet. The "decision lines placed" percentage was removed: its numerator (parsed units + proposals) is not a subset of its denominator (decision lines), so `data/out/eval.json` gives 5945 / 5878 = 101.1% for 2026. It is not an accuracy figure for either year. Details: `docs/CONCEPT.md` section 6.
 
 ## Status (28 Nov 2026)
 Built: data fetchers (public GET, ~1 req/s, cached), bill-text extraction (docx/rtf), detector for paragraphs amending other laws, committee-report parser and diff, held-out evaluation, plenary-vote lookup, static page generator.
 Not built yet: read-only API server, SQLite load, per-law RSS, signal classification, AI summary (DeepSeek), OCR for scanned PDFs (Gemini), manual accuracy checks. See `docs/PLAN.md`.
 
+## Coverage limit
+`data/out/bills.json` holds only bills whose sign type is `602` (`pipeline/detect.py` filters on it): 99 of the 288 bills of the 52nd Assembly. The 179 `654` and 10 consolidated `653` bills are not in it. Counts and the 30-record sample based on that file apply to those bills only.
+
 ## Run what exists
 ```
-python3 pipeline/fetch_all.py && python3 pipeline/extract.py   # download bills and reports, extract docx/rtf
+python3 pipeline/fetch_all.py 166934 167669 && python3 pipeline/extract.py   # first and last bill id (52nd Assembly on 28 Nov 2026; raise the last id for newer bills); download, extract docx/rtf
 python3 pipeline/detect.py && python3 pipeline/reports.py      # paragraphs amending other laws; proposals in reports
 python3 pipeline/auto.py                                       # plenary vote lines from stenograms
 python3 pipeline/diffreport.py --all                           # report → units + diffs

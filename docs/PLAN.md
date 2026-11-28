@@ -35,7 +35,7 @@ If time runs out, cut in this order: 8, 7, 6 (keep the static snapshot page), 4.
 6. (45 s) How accurate (held-out numbers and the 30-paragraph check) and what we do not claim: no harm, no illegality, no implicit effects.
 
 ## Risks
-- Parser accuracy outside the 2026 reports is 75–91% depending on the measure: show "не успяхме да сравним" with a link instead of guessing.
+- Factual accuracy of the parser is not measured (75% structural consistency on the 2025 reports is a format check only): show "не успяхме да сравним" with a link instead of guessing.
 - "Prevention" depends on a draft report being public early; when it becomes public is not measured: claim "earlier and checkable", not "days of warning".
 - DeepSeek and Gemini quality on Bulgarian legal text is unmeasured: nothing AI-made is shown without the gate and the label.
 - Venue network: demo from the committed snapshot; backup recording.
