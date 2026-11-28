@@ -26,7 +26,6 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 ROOT = Path(os.environ.get("CODICIL_DATA_ROOT", Path(__file__).resolve().parents[2]))
 DIST = Path(os.environ.get("CODICIL_WEB_DIST", ROOT / "frontend" / "dist"))
 SIGN_RE = re.compile(r"^\d{2}-\d{3}-\d{2}-\d{1,4}$")
-APP_ROUTES = ("/", "/search", "/examples", "/guide", "/how", "/limits")  # /how and /limits redirect in the app
 RATE_LIMIT = int(os.environ.get("CODICIL_RATE_LIMIT", "120"))  # requests per minute and client
 CSP = ("default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "
        "form-action 'self'; frame-ancestors 'none'")
@@ -177,6 +176,8 @@ def export_snapshot() -> dict:
 
 
 # ---- the built frontend, if present ----
+# Page addresses are answered with index.html; the React app shows its own 404 for unknown pages.
+APP_ROUTES = ("/", "/signali", "/zakoni", "/kak-raboti", "/sastoyaniya", "/zakonoproekt/{sign}", "/signal/{signal_id}")
 if (DIST / "index.html").is_file():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 

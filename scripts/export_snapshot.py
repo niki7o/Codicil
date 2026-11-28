@@ -1,7 +1,5 @@
-"""Writes frontend/public/data/snapshot.json: everything the React app shows, as one file.
-
-The app uses it automatically when the API cannot be reached, so the same interface also works
-without the backend (see scripts/offline.py). Run it after the data in data/ changes:
+"""Writes frontend/public/data/snapshot.json: the API data as one file, for when
+the front end is wired to the API (it currently reads frontend/src/data.json). Run it after the data in data/ changes:
 
     python3 scripts/export_snapshot.py
 """

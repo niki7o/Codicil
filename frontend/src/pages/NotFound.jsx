@@ -2,10 +2,10 @@ import { Link } from '../router.jsx'
 
 export default function NotFound() {
   return (
-    <section className="wrap page-head">
-      <h1 className="page-title" tabIndex={-1}>Тази страница не съществува</h1>
-      <p>Може адресът да е въведен грешно.</p>
-      <p><Link to="/">Към началната страница</Link> · <Link to="/search">Към търсенето</Link></p>
-    </section>
+    <div className="wrap"><div className="read page-head">
+      <h1 tabIndex={-1}>Няма такава страница</h1>
+      <p className="lead">Адресът може да е сгрешен или законопроектът да няма доклад за второ гласуване.</p>
+      <p className="actions"><Link className="btn btn--primary" to="/signali">Към сигналите</Link><Link className="btn" to="/">Начална страница</Link></p>
+    </div></div>
   )
 }

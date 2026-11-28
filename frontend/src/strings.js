@@ -1,0 +1,47 @@
+// All UI strings in one place (reviewed with the ui-wording skill).
+export const S = {
+  brand: 'Codicil',
+  nav: [['/signali', 'Сигнали'], ['/zakoni', 'Закони'], ['/kak-raboti', 'Как работи']],
+  dataDate: 'данни към',
+  skip: 'Към съдържанието',
+  mockTitle: 'Макет',
+  mockNote: 'Данните са от разчетените доклади. Класификацията на сигналите е предварителна.',
+  standing: 'Автоматичен сигнал за преглед от човек. Не е оценка на законосъобразността.',
+  type: { law: 'изменя друг закон', numbers: 'числа и дати', rewrite: 'преработен текст' },
+  status: {
+    committee: 'подкрепено от комисията',
+    adopted_plenary: 'прието в пленарна зала',
+    stenogram_not_published: 'подкрепено от комисията',
+    vote_line_not_found: 'подкрепено от комисията',
+    promulgated: 'обнародвано',
+  },
+  statusNote: {
+    stenogram_not_published: 'Стенограмата от заседанието още не е публикувана; гласуването не е проверено.',
+    vote_line_not_found: 'Гласуването по този параграф не е открито в стенограмата; не е проверено.',
+    committee: 'Предложение. Не е проверено дали е прието в пленарна зала.',
+  },
+  linked: 'тематично свързано със законопроекта',
+  proposedBy: 'Предложение, подписано от',
+  decision: 'Решение на комисията',
+  statusL: 'Статус',
+  document: 'Документ',
+  report: 'доклад за второ гласуване',
+  sha: 'SHA-256',
+  permalink: 'постоянна връзка',
+  copy: 'Копирай цитата',
+  copied: 'Цитатът е копиран.',
+  print: 'Печат',
+  del: 'изтрито: ',
+  ins: 'добавено: ',
+  billText: 'Внесен текст',
+  comText: 'Текст на комисията',
+}
+
+export const TITLES = {
+  home: 'Codicil: виж кои други закони се променят вътре',
+  signals: 'Сигнали за проверка · Codicil',
+  laws: 'Следете закон · Codicil',
+  how: 'Как работи и какво не твърдим · Codicil',
+  states: 'Състояния и общи елементи · Codicil',
+  notfound: 'Няма такава страница · Codicil',
+}

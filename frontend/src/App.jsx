@@ -1,50 +1,47 @@
 import { useEffect, useRef } from 'react'
-import { useSnapshotMode } from './api.js'
-import Footer from './components/Footer.jsx'
-import Header from './components/Header.jsx'
-import { SNAPSHOT_DATE } from './format.js'
-import Examples from './pages/Examples.jsx'
-import Guide from './pages/Guide.jsx'
+import { Footer, Header } from './layout.jsx'
+import Bill from './pages/Bill.jsx'
 import Home from './pages/Home.jsx'
+import How from './pages/How.jsx'
+import Laws from './pages/Laws.jsx'
 import NotFound from './pages/NotFound.jsx'
-import Search from './pages/Search.jsx'
-import { navigate, useLocation } from './router.jsx'
+import Signal from './pages/Signal.jsx'
+import Signals from './pages/Signals.jsx'
+import States from './pages/States.jsx'
+import { useLocation } from './router.jsx'
+import { S, TITLES } from './strings.js'
+import { B } from './ui.jsx'
 
-const TITLES = {
-  '/': 'Codicil: виж кои други закони се променят вътре',
-  '/search': 'Търси закон · Codicil',
-  '/examples': 'Три проверени примера · Codicil',
-  '/guide': 'Как да четем резултата · Codicil',
+function route(path) {
+  if (path === '/') return ['home', <Home />]
+  if (path === '/signali') return ['signals', <Signals />]
+  if (path === '/zakoni') return ['laws', <Laws />]
+  if (path === '/kak-raboti') return ['how', <How />]
+  if (path === '/sastoyaniya') return ['states', <States />]
+  if (path === `/zakonoproekt/${B.sign}`) return ['bill', <Bill />]
+  if (path === `/signal/${B.sign}-p102`) return ['signal', <Signal />]
+  return ['notfound', <NotFound />]
 }
-// Earlier addresses keep working.
-const MOVED = { '/how': '/guide#what', '/limits': '/guide#limits' }
 
 export default function App() {
   const { path, search, hash } = useLocation()
-  const saved = useSnapshotMode()
   const first = useRef(true)
+  const [key, page] = route(path)
 
   useEffect(() => {
-    if (MOVED[path]) navigate(MOVED[path], { replace: true })
-  }, [path])
+    document.title = TITLES[key] ?? (key === 'bill' ? `${B.sign}, ${B.title} · Codicil` : `§ 102 (нов), ${B.s102.law} · Codicil`)
+  }, [key])
 
-  // On every page change after the first: start at the top and move focus to the page heading,
-  // so screen reader and keyboard users hear and continue from the new page.
+  // After every page change: go to the anchor if there is one, otherwise to the top and focus the heading.
   useEffect(() => {
-    document.title = TITLES[path] ?? 'Страницата не е намерена · Codicil'
+    if (hash) {
+      requestAnimationFrame(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView())
+      return
+    }
     if (first.current) { first.current = false; return }
-    if (hash) return
     window.scrollTo({ top: 0, behavior: 'instant' })
     document.querySelector('main h1')?.focus({ preventScroll: true })
   }, [path, search, hash])
-
-  const params = new URLSearchParams(search)
-  let page = <NotFound />
-  if (path === '/') page = <Home />
-  else if (path === '/search') page = <Search query={params.get('q') ?? ''} type={params.get('type') === 'added' ? 'added' : 'all'} />
-  else if (path === '/examples') page = <Examples hash={hash} />
-  else if (path === '/guide') page = <Guide hash={hash} />
-  else if (MOVED[path]) page = null
 
   function skip(event) {
     event.preventDefault()
@@ -55,14 +52,9 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#main" onClick={skip}>Към основното съдържание</a>
+      <a className="skip" href="#main" onClick={skip}>{S.skip}</a>
       <Header path={path} />
-      {saved && (
-        <p className="saved-note wrap" role="status">
-          Сървърът не отговаря. Показваме запазеното копие на данните към {SNAPSHOT_DATE} Търсенето и примерите работят.
-        </p>
-      )}
-      <main id="main" tabIndex={-1}>{page}</main>
+      <main id="main" tabIndex={-1} key={path}>{page}</main>
       <Footer />
     </>
   )
