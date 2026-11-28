@@ -25,20 +25,25 @@ function route(path) {
 
 export default function App() {
   const { path, search, hash } = useLocation()
-  const first = useRef(true)
   const [key, page] = route(path)
 
   useEffect(() => {
     document.title = TITLES[key] ?? (key === 'bill' ? `${B.sign}, ${B.title} · Codicil` : `§ 102 (нов), ${B.s102.law} · Codicil`)
   }, [key])
 
-  // After every page change: go to the anchor if there is one, otherwise to the top and focus the heading.
+  // After a navigation (not on first load or refresh): go to the anchor if there is one,
+  // otherwise to the top, and move focus to the heading for screen-reader and keyboard users.
+  const last = useRef(null)
   useEffect(() => {
+    const here = path + search + hash
+    const firstLoad = last.current === null
+    if (last.current === here) return
+    last.current = here
     if (hash) {
       requestAnimationFrame(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView())
       return
     }
-    if (first.current) { first.current = false; return }
+    if (firstLoad) return
     window.scrollTo({ top: 0, behavior: 'instant' })
     document.querySelector('main h1')?.focus({ preventScroll: true })
   }, [path, search, hash])

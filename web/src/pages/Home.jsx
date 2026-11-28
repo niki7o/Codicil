@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
-import { B, D, Del, Icon, Ins, Vote, billPath, obj } from '../ui.jsx'
+import { B, D, Icon, StatusChip, TypeChip, Vote, obj } from '../ui.jsx'
 
 // The two sheets separate once on load, then tilt gently toward the pointer. Off under reduced motion and on narrow screens.
 function useStack(stageRef, stackRef) {
@@ -75,54 +75,97 @@ function Hero() {
             <p className="sh-sha mono">SHA-256 {B.report.sha.slice(0, 12)}…</p>
           </div>
           <p className="note n1"><b>изменя друг закон</b> {u.law}</p>
-          <p className="note n3">прието в пленарна зала: за <span className="num">{u.vote.for}</span>, против <span className="num">{u.vote.against}</span></p>
         </div>
       </div>
     </section>
   )
 }
 
+
+// "За кого е": four audiences, what they need and what they get.
+const AUD = [
+  { id: 'ngo', who: 'Организации', sub: 'неправителствени и браншови', need: 'Ранен сигнал, че законът, който следят, се променя, докато още има време за становище.', gets: 'абонамент за закон' },
+  { id: 'press', who: 'Журналисти', sub: 'и редакции', need: 'Цитат, номер на документ, дата и кой е подписал предложението.', gets: 'цитат с източник' },
+  { id: 'admin', who: 'Експерти', sub: 'в администрацията', need: 'Точно какво се променя спрямо внесения текст, дума по дума.', gets: 'двата текста един до друг' },
+  { id: 'public', who: 'Граждани', sub: 'всеки, който иска да разбере', need: 'Едно изречение на разбираем език и докъде е стигнала промяната.', gets: 'изречение и статус' },
+]
+
+function Audiences() {
+  return (
+    <section className="band band--plain" aria-labelledby="p3">
+      <div className="band-in">
+        <div className="aud-head">
+          <h2 id="p3">За кого е</h2>
+          <p>За хората, които трябва да знаят навреме и да могат да докажат какво пише в документа.</p>
+        </div>
+        <ul className="aud-grid">
+          {AUD.map((a) => (
+            <li key={a.id}>
+              <h3>{a.who}<span>{a.sub}</span></h3>
+              <p>{a.need}</p>
+              <p className="aud-gets"><span>Получават</span>{a.gets}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
-  const added = D.signals.filter((x) => x.type === 'law').length
   return (
     <>
       <Hero />
 
-      <section className="band band--plain" aria-labelledby="b1">
+      <section className="band band--plain" aria-labelledby="p1">
+        <div className="band-in split">
+          <div className="band-text">
+            <h2 id="p1">Законът, който следиш, може да се промени в чужд законопроект</h2>
+            <p>Между първо и второ гласуване комисията пише нов текст. В него могат да се появят параграфи, които изменят други закони. Те стоят в доклад, който повтаря целия законопроект и малко хора четат до края. Времето да реагираш често е няколко дни.</p>
+          </div>
+          <dl className="facts-big">
+            <div><dt>законопроекта в 52-рото Народно събрание</dt><dd className="num">288</dd></div>
+            <div><dt>изменения на други закони, добавени между двете гласувания</dt><dd className="num">8</dd></div>
+            <div><dt>дни (медиана) от окончателния доклад до гласуването в зала</dt><dd className="num">2</dd></div>
+            <p className="facts-note">По публичните данни на Народното събрание към {D.dataDate}. Осемте случая са в 7 законопроекта и не са случайна извадка; дните са по датите на документите.</p>
+          </dl>
+        </div>
+      </section>
+
+      <section className="band band--wash" aria-labelledby="p2">
         <div className="band-in">
-          <h2 id="b1">Как се използва Codicil</h2>
-          <ol className="howto">
-            <li><h3>Напиши закона, който те интересува</h3><p>Например „Кодекс на труда“. Стига и част от името.</p></li>
-            <li><h3>Виж докъде е стигнала промяната</h3><p>Всеки резултат показва етапите на законопроекта: стигнал е до етапа, още не, или не сме го проверили.</p></li>
-            <li><h3>Прочети самия текст</h3><p>Показваме параграфа, който променя закона. Знакът (…) заменя дългия списък с предишни промени на закона.</p></li>
-            <li><h3>Провери в оригинала и действай</h3><p>Връзките водят към документа в Народното събрание. Можеш да копираш фактите и източниците и да добавиш своята позиция.</p></li>
-          </ol>
+          <h2 id="p2">Какво прави Codicil</h2>
+          <div className="does">
+            <div>
+              <svg className="does-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path d="M14 10h17l7 7v25H14z" /><path d="M31 10v7h7" /><path d="M10 14v32h22" /><path d="M19 22h12M19 28h14M19 34h9" />
+              </svg>
+              <h3>Чете</h3>
+              <p>Публичните документи на Народното събрание: внесения законопроект, доклада на комисията, стенограмата. Без регистрация и без данни за теб.</p>
+            </div>
+            <div>
+              <svg className="does-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <rect x="4" y="8" width="18" height="32" rx="2" /><rect x="26" y="8" width="18" height="32" rx="2" />
+                <path d="M8 15h10M8 21h10M30 15h10M30 21h10M8 33h8M30 33h10" />
+                <path d="M7 27h12" className="di-del" /><path d="M30 29h10" className="di-ins" /><path d="M30 26.5h10" />
+              </svg>
+              <h3>Сравнява</h3>
+              <p>Внесения текст с текста на комисията, параграф по параграф и дума по дума. Каквото не може да подреди, показва като връзка към оригинала.</p>
+            </div>
+            <div>
+              <svg className="does-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path d="M10 8h20l8 8v24H10z" /><path d="M30 8v8h8" /><path d="M16 20h16M16 32h10" />
+                <rect x="13" y="23.5" width="22" height="5" rx="1" className="di-mark" />
+                <path d="M33 34l4 4 8-9" />
+              </svg>
+              <h3>Отбелязва</h3>
+              <p>Параграф, който изменя друг закон, променени суми и срокове, преработен текст. Всеки сигнал е с цитат, дата, връзка и отпечатък на документа.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="band band--wash" aria-labelledby="b2">
-        <div className="band-in center">
-          <h2 id="b2">Промени, добавени между двете гласувания</h2>
-          <p>Промени на други закони, които не са били във внесения законопроект. Приложението ги откри в докладите на комисиите и в стенограмите.</p>
-          <p className="example">
-            В Кодекса за социално осигуряване, чл. 123а, ал. 2, т. 5: <Del>„<span className="num">16 или 24</span>“</Del> <Ins>„<span className="num">16 или 28</span>“</Ins>
-            <span className="mono muted">{B.sign}, § 102</span>
-          </p>
-          <p><Link to="/signali?type=law">Всички {added} добавени промени</Link></p>
-        </div>
-      </section>
-
-      <section className="band band--plain" aria-labelledby="b3">
-        <div className="band-in right">
-          <h2 id="b3">Три примера, проверени от човек</h2>
-          <p>Сверени са с доклада на комисията преди второто гласуване.</p>
-          <ul className="plainlinks">
-            <li><Link to={`${billPath(B.sign)}#u102`}>Кредитни институции: нов § 102 изменя Кодекса за социално осигуряване</Link></li>
-            <li><Link to="/signali?q=52-602-01-29">Чужденци: § 37 и § 38 изменят Закона за здравното осигуряване и Закона за омбудсмана</Link></li>
-            <li><Link to="/signali?q=52-602-01-19">Бюджет 2026: предложение № 52-654-04-63 променя суми в чл. 16</Link></li>
-          </ul>
-        </div>
-      </section>
+      <Audiences />
 
       <section className="band band--sheet" aria-labelledby="b4">
         <div className="band-in">
