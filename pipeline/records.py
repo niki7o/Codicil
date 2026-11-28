@@ -1,4 +1,4 @@
-"""Search records built from the committed JSON. Shared by pipeline/build_home.py and the API in backend/.
+"""Search records built from the committed JSON. Shared by the API in backend/ and scripts/export_snapshot.py.
 
 The records hold only machine-extracted text; nothing here is written by hand.
 """
@@ -73,6 +73,8 @@ for b in bills:
             "law": p["law"], "par": "" if p["par"].startswith("(") else p["par"].replace("§", "").strip(), "sign": b["sign"], "date": b["date"],
             "title": b["title"], **quote_fields(b["sign"], p), "status": "Внесен текст: " + status,
             "links": [["Текст на законопроекта", b["source"]]],
+            # Structured fields for the interface. "stage" and "dv" describe the whole bill, not this paragraph.
+            "kind": "bill_text", "stage": b["stage"], "dv": b.get("dv"),
         })
 
 STATUS = {
@@ -95,6 +97,9 @@ for a in auto:
         "date": by_sign[a["bill"]]["date"], "title": a["billTitle"], "quote": "… " + clean(a["quote"], 400) + " …", "partial": False, "truncated": False,
         "status": "Добавка между четенията. " + status,
         "links": [["Доклад на комисията", a["reportUrl"]], ["Стенограма", a["stenogramUrl"]]],
+        "kind": "added", "stage": by_sign[a["bill"]]["stage"], "dv": by_sign[a["bill"]].get("dv"),
+        "plenary": a["status"], "vote": a.get("vote"), "blockVote": bool(a.get("blockVote")),
+        "proposers": a.get("proposers") or "",
     })
 
 data = {
@@ -102,3 +107,17 @@ data = {
     "laws": sorted({r["law"] for r in records}),
     "records": records,
 }
+
+
+def stats():
+    """Figures shown on the home page. Bills here are the 52-602 bills (submitted by the Council of Ministers)."""
+    rows = data["records"]
+    return {
+        "assembly": 52,
+        "billsWithText": data["billsWithText"],
+        "billTextRecords": sum(r["kind"] == "bill_text" for r in rows),
+        "addedWithVote": sum(r["kind"] == "added" and r["plenary"] == "adopted_plenary" for r in rows),
+        "records": len(rows),
+        "snapshotDate": "2026-11-28",
+    }
+

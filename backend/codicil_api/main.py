@@ -23,21 +23,21 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-ROOT = Path(os.environ.get("TRACE_DATA_ROOT", Path(__file__).resolve().parents[2]))
-DIST = Path(os.environ.get("TRACE_WEB_DIST", ROOT / "frontend" / "dist"))
+ROOT = Path(os.environ.get("CODICIL_DATA_ROOT", Path(__file__).resolve().parents[2]))
+DIST = Path(os.environ.get("CODICIL_WEB_DIST", ROOT / "frontend" / "dist"))
 SIGN_RE = re.compile(r"^\d{2}-\d{3}-\d{2}-\d{1,4}$")
-APP_ROUTES = ("/", "/search", "/examples", "/how", "/limits")
-RATE_LIMIT = int(os.environ.get("TRACE_RATE_LIMIT", "120"))  # requests per minute and client
+APP_ROUTES = ("/", "/search", "/examples", "/guide", "/how", "/limits")  # /how and /limits redirect in the app
+RATE_LIMIT = int(os.environ.get("CODICIL_RATE_LIMIT", "120"))  # requests per minute and client
 CSP = ("default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "
        "form-action 'self'; frame-ancestors 'none'")
 
 sys.path.insert(0, str(ROOT / "pipeline"))
 import records  # noqa: E402  (the same record builder the static pages use)
 
-app = FastAPI(title="Trace API", version="0.2.0", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Codicil API", version="0.2.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=os.environ.get("TRACE_ALLOWED_HOSTS", "localhost,127.0.0.1").split(","),
+    allowed_hosts=os.environ.get("CODICIL_ALLOWED_HOSTS", "localhost,127.0.0.1").split(","),
 )
 
 
@@ -100,7 +100,7 @@ def normalise(text: str) -> str:
 
 
 def is_added(record: dict) -> bool:
-    return record["status"].startswith("Добавка")
+    return record["kind"] == "added"
 
 
 @app.get("/api/health")
@@ -110,15 +110,7 @@ def health() -> dict:
 
 @app.get("/api/stats")
 def stats() -> dict:
-    rows = signals()
-    return {
-        "assembly": 52,
-        "billsWithText": records.data["billsWithText"],
-        "records": len(rows),
-        "lawNames": len(records.data["laws"]),
-        "addedWithVote": sum(is_added(r) and "Приет в пленарна зала" in r["status"] for r in rows),
-        "snapshotDate": "2026-11-28",
-    }
+    return records.stats()
 
 
 @app.get("/api/laws")
@@ -176,7 +168,7 @@ def export_csv() -> Response:
             r["sign"], r["title"], r["date"], r["par"], r["law"], r["status"], r["quote"],
             r["links"][0][1] if r["links"] else "", r.get("sha256", ""))])
     return Response("﻿" + output.getvalue(), media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": "attachment; filename=trace-signals.csv"})
+                    headers={"Content-Disposition": "attachment; filename=codicil-signals.csv"})
 
 
 @app.get("/api/export/snapshot")

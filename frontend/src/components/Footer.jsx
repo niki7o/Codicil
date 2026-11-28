@@ -1,8 +1,13 @@
+import { useSnapshotMode } from '../api.js'
+import { SNAPSHOT_DATE } from '../format.js'
+
 export default function Footer() {
+  const saved = useSnapshotMode()
   return (
     <footer className="wrap">
-      Trace · източник на данните: публичните документи на Народното събрание · снимка на данните към 28.11.2026 г. ·
-      без профили, без бисквитки, без външни скриптове. · <a href="/api/export.csv">Свали записите (CSV)</a>
+      <p>Codicil показва публични документи на Народното събрание и „Държавен вестник“. Данни към {SNAPSHOT_DATE}</p>
+      <p>Без профили, без бисквитки и без външни скриптове.</p>
+      {!saved && <p><a href="/api/export.csv" download>Изтегли всички записи като таблица (CSV)</a></p>}
     </footer>
   )
 }
