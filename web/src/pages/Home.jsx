@@ -191,6 +191,7 @@ export default function Home() {
       </section>
 
       <section className="band band--ink band--curve" aria-labelledby="b5">
+        <span className="giant-par" aria-hidden="true">§</span>
         <div className="band-in center">
           <h2 id="b5">Какво можеш да направиш</h2>
           <p>Организации и граждани могат да изпращат писмени становища до Народното събрание.</p>
