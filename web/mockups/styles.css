@@ -17,6 +17,19 @@
   --pen-fill: #d8ddee;         /* mark */
   --focus: #2b3f8c;
 
+  /* colour accents (home and redline). Each colour means one thing:
+     pen = the tool's own marks and actions; del = struck-out text; hl = the highlighter on what changed;
+     tint = the "document" band; ok = what we show (paired with ✓ and a word); deep = the closing band. */
+  --pen-wash: #eef1fb;         /* ultramarine tint for the hero; pen on it 8.6:1 */
+  --del: #9a3412;              /* rust, struck-out text only; 7.3:1 on white, 6.2:1 on tint */
+  --hl: #d8ddee;               /* blue highlighter behind inserted text and the headline; ink 15:1, pen 7.4:1 on it */
+  --tint: #e9edf9;             /* blue document band; ink-2 on it 8.0:1, pen 8.3:1 */
+  --tint-rule: #d3daf0;
+  --ok: #1f6b45;               /* deep green, the "показваме" column; 6.0:1 on ok-wash */
+  --ok-wash: #eaf4ee;
+  --deep: #1d2c66;             /* closing band; white on it 13.4:1 */
+  --deep-2: #c9d1f2;           /* secondary text on deep; 9.6:1 */
+
   /* type */
   --serif: "PT Serif", Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
@@ -568,3 +581,8 @@ main:focus { outline: none; }
   .al-eq > div + div { display: none; }
   .al-eq > div:first-child::before { content: "Без промяна"; }
 }
+
+/* ---------- colour pass (home): tokens only, colour never alone ---------- */
+/* redline everywhere: struck-out text in rust, inserted text on the highlighter, both keep their line */
+del { color: var(--del); text-decoration-color: var(--del); }
+ins { background: var(--hl); border-bottom-color: var(--pen); color: var(--ink); }
