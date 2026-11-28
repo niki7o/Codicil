@@ -1,0 +1,169 @@
+[
+ {
+  "bill": "52-602-01-6",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за Министерството на вътрешните работи",
+  "addedLaws": [
+   "Закон за защита на лица, застрашени във връзка с наказателно производство"
+  ],
+  "proposers": "н.п. Петър Тодоров, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposal": null,
+  "committeeParagraph": "35",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/22755",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11148",
+  "status": "adopted_plenary",
+  "quote": "мисията; § 34 по текст на вносител, подкрепен от Комисията; създаването на § 35 по предложение на Комисията. Гласуваме анблок. … Гласували 165 народни представители: за 155, против 1, въздържали се 9 Предложението е прието",
+  "vote": {
+   "present": 165,
+   "for": 155,
+   "against": 1,
+   "abstained": 9
+  },
+  "blockVote": true,
+  "automatic": true
+ },
+ {
+  "bill": "52-654-01-44",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за събирането на приходи и извършването на разходи през 2026 г. до приемането на Закона за държавния бюджет на Република България за 2026 г., Закона за бюджета на държавното обществено осигуряване за 2026 г. и Закона за бюджета на Националната здравноосигурителна каса за 2026 г.",
+  "addedLaws": [
+   "Кодекс за социално осигуряване"
+  ],
+  "proposers": "н. п. Константин Проданов и група народни представители",
+  "proposal": "52-654-04-23",
+  "committeeParagraph": "3",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/22532",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11133",
+  "status": "vote_line_not_found",
+  "quote": null,
+  "vote": null,
+  "blockVote": null,
+  "automatic": true
+ },
+ {
+  "bill": "52-602-01-22",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за енергията от възобновяеми източници",
+  "addedLaws": [
+   "Закон за ограничаване изменението на климата",
+   "Закон за ограничаване на изменението на климата"
+  ],
+  "proposers": "н.п. Румяна Петрова и гр.н.п.",
+  "proposal": null,
+  "committeeParagraph": "54",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/24062",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11194",
+  "status": "adopted_plenary",
+  "quote": "Подлагам на гласуване предложението за създаване на нов § 54 в редакция на Комисията. … Гласували 165 народни представители: за 134, против 11, въздържали се 20 Предложението е прието",
+  "vote": {
+   "present": 165,
+   "for": 134,
+   "against": 11,
+   "abstained": 20
+  },
+  "blockVote": false,
+  "automatic": true
+ },
+ {
+  "bill": "52-602-01-19",
+  "billTitle": "Законопроект за държавния бюджет на Република България за 2026 г.",
+  "addedLaws": [
+   "Закон за публичните предприятия"
+  ],
+  "proposers": "н.п. Стефан Александров Белчев, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposal": null,
+  "committeeParagraph": "44",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/23158",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11156",
+  "status": "adopted_plenary",
+  "quote": "Уважаеми колеги, преминаваме към предложение за създаване на нов § 44 и § 45 по предложение на Комисията. … Гласували 204 народни представители: за 112, против 52, въздържали се 30 Предложението е прието",
+  "vote": {
+   "present": 204,
+   "for": 112,
+   "against": 52,
+   "abstained": 30
+  },
+  "blockVote": false,
+  "automatic": true
+ },
+ {
+  "bill": "52-602-01-29",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за чужденците в Република България",
+  "addedLaws": [
+   "Закон за здравното осигуряване"
+  ],
+  "proposers": "н.п. Димитър Балев, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposal": null,
+  "committeeParagraph": "37",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/24451",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11198",
+  "status": "adopted_plenary",
+  "quote": "Подлагам на гласуване предложението за създаване на нов § 37 по предложение на Комисията. … Гласували 173 народни представители: за 140, против 10, въздържали се 23 Предложението е прието",
+  "vote": {
+   "present": 173,
+   "for": 140,
+   "against": 10,
+   "abstained": 23
+  },
+  "blockVote": false,
+  "automatic": true
+ },
+ {
+  "bill": "52-602-01-29",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за чужденците в Република България",
+  "addedLaws": [
+   "Закон за омбудсмана"
+  ],
+  "proposers": "н.п. Петър Тодоров, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposal": null,
+  "committeeParagraph": "38",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/24451",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11198",
+  "status": "adopted_plenary",
+  "quote": "Подлагам на гласуване предложението за създаване на нов § 38 по предложение на Комисията. … Гласували 169 народни представители: за 131, против 18, въздържали се 20 Предложението е прието",
+  "vote": {
+   "present": 169,
+   "for": 131,
+   "against": 18,
+   "abstained": 20
+  },
+  "blockVote": false,
+  "automatic": true
+ },
+ {
+  "bill": "52-602-01-13",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за кредитните институции",
+  "addedLaws": [
+   "Кодекс за социално осигуряване"
+  ],
+  "proposers": "н.п. Константин Проданов, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposal": null,
+  "committeeParagraph": "102",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/22815",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11149",
+  "status": "adopted_plenary",
+  "quote": "а вносител заедно с редакционното предложение на Комисията; създаването на нов § 102 по предложение на Комисията; и § 102, който става § 103 в редакция  … Гласували 173 народни представители: за 165, против 8, въздържали се няма Предложенията са приети",
+  "vote": {
+   "present": 173,
+   "for": 165,
+   "against": 8,
+   "abstained": 0
+  },
+  "blockVote": true,
+  "automatic": true
+ },
+ {
+  "bill": "52-602-01-59",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за местните данъци и такси",
+  "addedLaws": [
+   "Закон за корпоративното подоходно облагане"
+  ],
+  "proposers": "н.п. Константин Проданов и Стефан Белчев",
+  "proposal": null,
+  "committeeParagraph": "21",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/24666",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11202",
+  "status": "stenogram_not_published",
+  "quote": null,
+  "vote": null,
+  "blockVote": null,
+  "automatic": true
+ }
+]

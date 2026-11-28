@@ -1,49 +1,42 @@
-# Plan and work split (Sat 12:00 → Sun 13:00)
+# Plan until the deadline (Sat 28 Nov evening → Sun 29 Nov 13:00)
+Replaces the earlier .NET/Angular plan. Decisions are in `docs/CONCEPT.md` (stack A: Python ingestion + read-only FastAPI server + SQLite + vanilla JS; DeepSeek for summaries; Gemini for OCR). Owners are left blank for the team to fill in.
 
-## Roles (for 4 people; with 3, merge roles 2 and 4)
-| Role | Owns | First task (by 14:00) |
-|---|---|---|
-| 1. Backend (.NET) | Solution, EF Core model, ParliamentClient, ingestion, REST API, security | `dotnet new` solution + `ParliamentClient` loads the 271 bills into PostgreSQL |
-| 2. Detector + AI | `LawRefExtractor` in .NET (xUnit golden set), Python FastAPI: OCR bul, summarize, classify | Start OCR of the 217 proposals in the background; detector passes the 52-602-01-19 test |
-| 3. Frontend (Angular) | Gambling case page, bill page, ranking, timeline | Gambling page on mock JSON (schema below) |
-| 4. Facts and pitch | Manual verification, FACTS.md, UI copy (Bulgarian), demo script, email to 2–3 journalists/NGOs | Verify the Rules of Procedure article number; re-read 52-654-04-122/116 in the original |
+## Priorities
+| # | Task | Done when | Owner |
+|---|---|---|---|
+| 1 | **Look at the compare page in a browser** (the preview server did not start; serve `web/` with any static server) | page loads, 3 verified examples render, no console errors | |
+| 2 | Signal card screen: quote, diff, proposer, committee decision, status, links, SHA-256, rule note, standing disclaimer | the three verified examples render as cards in the wording of CLAUDE.md | |
+| 3 | Number/date layer at word level, fix the thousand-separator split ("10 346,7") | budget example shows 10 346,7 → 10 397,8 | |
+| 4 | Classify units: other law added / numbers changed / rewritten / editorial (collapsed) / thematically linked note | counts per type over the 2026 reports; rules written down | |
+| 5 | Manual check: 30 random paragraphs from 2025 compared by eye with the report; record the result in CONCEPT 6 | "X of 30 correct" in the docs | |
+| 6 | Read-only API (FastAPI, GET only) over SQLite, per-law RSS, rate limit, security headers, snapshot fallback | endpoints in CLAUDE.md respond; `pip-audit` clean | |
+| 7 | AI summary (DeepSeek) with the programmatic gate; 20 summaries checked by hand | gate rejects unknown numbers/laws; result recorded in CONCEPT 7a | |
+| 8 | OCR (Gemini) of scanned PDFs, at least the 6 bills with no text; 10-document check against report text | OCR text shown only with label and link; accuracy recorded in CONCEPT 5 | |
+| 9 | Talk to one journalist / NGO / lawyer: "What would you do with this flag?" | answer written in CONCEPT 10 | |
+| 10 | Docs final pass: README, CLAUDE.md, CONCEPT, EVIDENCE up to date; run the commands from a clean clone | clean clone builds | |
+
+If time runs out, cut in this order: 8, 7, 6 (keep the static snapshot page), 4. Never cut 1, 2, 3, 5, 10.
 
 ## Milestones
 | By | Done when |
 |---|---|
-| Sat 14:00 | Gambling page works on mock JSON; `ParliamentClient` fills PostgreSQL; detector passes 2 golden tests |
-| Sat 18:00 | `/api/bills`, `/api/cases/hazart`, `/api/stats` return real data; Angular wired to the API |
-| Sat 22:00 | OCR (bul) of proposals in the DB; AI summaries cached; manual sample of 30 proposals labelled by two people |
-| Sun 09:00 | UI polish, "Ask" button (FOI request / committee inquiry template), CSV export, security headers and rate limiting |
-| Sun 11:00 | README, license, `docker compose up` works from a clean clone, snapshot JSON, backup video |
+| Sat 23:00 | Tasks 1–3 done; compare page viewed in a browser |
+| Sun 06:00 | Tasks 4–5 done; numbers for the quality panel are final |
+| Sun 10:00 | Tasks 6–8 done or cut; README, license, clean-clone run |
+| Sun 11:30 | Demo rehearsed twice; backup screen recording |
 | **Sun 13:00** | **Repo link submitted** |
-| Sun afternoon | Rehearse ×3 |
 
-## API response schema
-```json
-// GET /api/bills/{sign}
-{ "sign": "52-602-01-19", "title": "...", "date": "2026-07-01",
-  "stage": "promulgated", "dv": "69/2026",
-  "main": "Закон за държавния бюджет...",
-  "passengers": [{ "law": "Закон за хазарта", "par": "§ 34", "quote": "...", "aiSummary": "...", "verified": true }],
-  "between": [{ "doc": "52-654-04-122", "date": "2026-07-20", "by": ["Венко Сабрутев"],
-                "laws": ["Закон за хазарта"], "class": "Passenger|AddedBetweenReadings",
-                "status": "Submitted|Withdrawn|Adopted", "url": "https://www.parliament.bg/bills/52/52-654-04-122.pdf",
-                "sha256": "..." }],
-  "source": "https://www.parliament.bg/bills/52/52-602-01-19.docx" }
-// GET /api/stats
-{ "ns": 52, "bills": 271, "withPassengers": 0, "proposals": 217, "flagged": 0, "generatedAt": "..." }
-```
-
-## Demo (5 min)
-1. (30 s) Screen: "2026 State Budget Act". "How many laws do you think the budget changes?" → counter climbs past 20.
-2. (60 s) Click "Gambling Act": quote from § 34 — a new licensed business for advertising gambling.
-3. (45 s) Timeline: 1 Jul submitted → 31 Jul State Gazette → 1 Aug in force → 15 Aug licence deadline → 11 Nov government submits repeal → 1 Jan 2027 end.
-4. (60 s) "Not a one-off": ranking of bills with passengers + proposals between readings (Ombudsman Act, Government Debt Act).
-5. (45 s) How accurate we are (manual sample) and what we do not claim.
-6. (40 s) "Ask" button → ready inquiry. Close with the event slogan: "Системата разчита на мълчанието ти. Вдигни шум!" ("The system relies on your silence. Make noise!")
+## Demo (5 minutes, no live calls to parliament.bg or AI)
+1. (30 s) The problem: the second-reading report repeats the text but does not show what changed. Show one report page.
+2. (75 s) Credit Institutions: card for new § 102 (Social Security Code), quote, proposer, committee decision, the Rules of Procedure article for reference.
+3. (60 s) Budget 2026: +51,1 хил. евро in four rows and one new row, found by the numbers layer, with source.
+4. (45 s) Foreigners Act: Ombudsman and Health Insurance additions, **thematically linked**; we show that honestly. Fines rounded by under 1 euro are not a flag.
+5. (45 s) Two purposes: early flag for people who follow a law, plain-language information for the public; what a person can do (Rules of Procedure art. 31(2), 73(8)).
+6. (45 s) How accurate (held-out numbers and the 30-paragraph check) and what we do not claim: no harm, no illegality, no implicit effects.
 
 ## Risks
-- OCR with the `bul` model is untested by us → start immediately; fallback `rus+eng` (tested, readable).
-- Detector precision → show only manually verified cases as "confirmed".
-- Venue network → API runs locally from a pre-filled DB; snapshot JSON and backup video as fallbacks.
+- Parser accuracy outside the 2026 reports is 75–91% depending on the measure: show "не успяхме да сравним" with a link instead of guessing.
+- "Prevention" depends on a draft report being public early; when it becomes public is not measured: claim "earlier and checkable", not "days of warning".
+- DeepSeek and Gemini quality on Bulgarian legal text is unmeasured: nothing AI-made is shown without the gate and the label.
+- Venue network: demo from the committed snapshot; backup recording.
+- No real user has been asked yet (task 9).

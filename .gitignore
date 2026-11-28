@@ -6,3 +6,14 @@ obj/
 .env
 ai/.env
 node_modules/
+.DS_Store
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
+# generated and large; rebuild with the commands in CLAUDE.md
+data/text/
+data/out/diff_all.json
+data/out/diff_dev.json
+data/out/report_proposals.json
+web/index.html

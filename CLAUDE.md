@@ -1,132 +1,75 @@
-# Stowaway — "The stowaways in Bulgarian laws"
+# Stowaway — flag changes between first and second reading
 
 LiberHack Edition 2 (Burgas, 27–29 Nov 2026). Theme: "Technology for people (but punk)".
 **Hard deadline: public repo link submitted by Sunday 29 Nov, 13:00.** Demo: 5 min on screen, no questions; the 5 finalists get 6 more minutes (5 of them jury questions).
 
-**Language rule:** code, comments, docs and commits are in English. **The UI is in Bulgarian** (the audience is Bulgarian citizens). Bulgarian legal strings that the detector matches (e.g. "се правят следните изменения") stay in Bulgarian in code and tests.
+**Language rule:** code, comments, docs and commits are in English. **The UI is in Bulgarian.** Bulgarian legal strings that the parser matches (e.g. "Комисията подкрепя текста на вносителя") stay in Bulgarian in code and tests.
 
-## What the product does (one sentence)
-It shows which laws are changed **through a different law** — hidden in the transitional and final provisions ("passengers") or added **between the first and second reading** — with the proposers, the document, the date, and a link to the original.
+Read first: `docs/CONCEPT.md` (what and why, decisions, open questions), `docs/EVIDENCE.md` (every verified fact, with source; sections A–V), `docs/FACTS.md`, `docs/HANDOFF.md`.
 
-## Demo story (verified — see docs/FACTS.md)
-The 2026 State Budget Act amends at least 20 other laws. One of them is the Gambling Act: § 34 of the transitional and final provisions creates a new licensed business — **affiliate operators who advertise gambling** (fee: €6,000 per year + 10% of their commission). In force from 1 Aug 2026. On 11 Nov 2026 the Council of Ministers submits a bill that **terminates** these licences from 1 Jan 2027 (§ 77). A whole regime, slipped in through the budget, lives for 5 months.
+## What the product does
+For a bill in progress it compares the text as submitted with the text the committee proposes for second reading, **flags** what a human should look at (another law is amended or added, numbers/dates change, a paragraph is rewritten), and shows the quote, the change and the source. Two purposes: **prevention** (an early flag for people who follow a law: NGOs/trade organisations, journalists, administration experts) and **public information** (plain-language summary with sources for any citizen). The software flags; a person decides. It never judges legality.
 
 ## Non-negotiable rules
-1. **Verified facts only.** Every claim in the UI carries: document number, date, link to parliament.bg / dv.parliament.bg, quote. No LLM-generated facts, no invented numbers. If it is not in `docs/FACTS.md` or in the ingested data, don't write it.
-2. **Wording (UI is Bulgarian):** use "сигнал за проверка" (flag for review), "изменя друг закон" (amends another law), "предложение, подписано от" (proposal signed by). **Never** "нарушение" (violation), "незаконно" (illegal), "корупция" (corruption), "измама" (fraud). Passengers in a budget act are not prohibited — the critique is about transparency, not legality.
-3. Proposal ≠ adopted text. Always show status: submitted / withdrawn / adopted (adopted only if checked against the promulgated text).
-4. Ingestion uses public GET requests only, ~1 req/s, an identifiable User-Agent, and a cache. **No calls to parliament.bg and no AI calls during the demo** — the API serves data already in the database; a static JSON snapshot is the fallback.
-5. No user accounts, no write endpoints in the public API, no personal data except the names of MPs in their capacity as proposers.
+1. **Verified facts only.** Every claim in the UI carries: document number, date, link to parliament.bg / dv.parliament.bg, quote. Numbers, dates, names, law names and article numbers come from the documents, never from an AI. If it is not in `docs/EVIDENCE.md` or the ingested data, do not write it.
+2. **Wording (UI, Bulgarian):** "сигнал за проверка", "изменя друг закон", "предложение, подписано от", "подкрепено от комисията". **Never** "нарушение", "незаконно", "корупция", "измама", "скрит/скрити закони", "прокарано". Always say when an addition is thematically linked to the bill (e.g. Foreigners Act bill → Ombudsman Act, EVIDENCE V.4). Standing line on every card: "Автоматичен сигнал за преглед от човек. Не е оценка на законосъобразността."
+3. Proposal ≠ adopted text. Show status; "adopted in the plenary" ≠ "in force"; "adopted" only if checked against the stenogram / promulgated text.
+4. Ingestion uses public GET requests only, ~1 req/s, an identifiable User-Agent, and a cache. **No calls to parliament.bg and no AI calls during the demo**; the server serves data already in the database; a static JSON snapshot is the fallback.
+5. No user accounts, no write endpoints, no personal data except the names of MPs as proposers.
+6. Private information about the team or the user never goes into requests to outside services (headers, URLs, payloads).
 
-## Architecture
-```
-                 ┌──────────────── api/ (ASP.NET Core 9) ────────────────┐
-parliament.bg ─► │ Ingestion (BackgroundService, triggered manually)     │
- API + files     │  fetch → cache (SHA-256) → extract → segment → detect │
-                 │  → classify → persist to PostgreSQL (EF Core)         │
-                 │ REST API (GET only, read-only):                       │
-                 │  /api/bills, /api/bills/{sign}, /api/cases/hazart,    │
-                 │  /api/stats, /api/export.csv                          │
-                 └───────┬──────────────────────────────▲────────────────┘
-                         │ HTTP (internal)               │ JSON
-                 ┌───────▼──────── ai/ (Python FastAPI) ─┴──┐
-                 │ POST /ocr        scanned PDF → text (tesseract bul)   │
-                 │ POST /summarize  quote → plain-language summary (LLM) │
-                 │ POST /classify   paragraph → editorial/substantive    │
-                 └───────────────────────────────────────────┘
-web/ (Angular) ─► api/  ·  pages: /, /bill/:sign, /case/hazart, /ranking
-```
-- Text extraction from docx/rtf: headless LibreOffice called from .NET (`Process`), or DocumentFormat.OpenXml for docx.
-- The detector (regex + dictionary) lives **in .NET**, is deterministic, and is covered by xUnit tests. AI does not extract facts.
-- **AI runs only during ingestion**; results are cached in the database.
-- Fallback: `GET /api/export/snapshot` writes everything as static JSON into `web/src/assets/data/`; Angular can run on it alone (feature flag `useSnapshot`) if the API goes down.
-
-## AI — what it does and what it does NOT do
-- `summarize`: 2–3 plain-language sentences on what a paragraph changes. Input is **only a verified quote**; output is shown with the label "AI резюме — провери в оригинала" (AI summary — check the original) and a link. Prompt: add no facts beyond the quote, make no legality judgement.
-- `classify`: suggested class (editorial/legal-technical vs. substantive) with a confidence score; shown as "unverified" until a human confirms it (`VerifiedBy`).
-- `ocr`: tesseract with `bul` (fallback `rus+eng`), 200 dpi.
-- AI **never** produces numbers, dates, names or document numbers. Those come only from the parliament API and the document text.
-- The LLM key lives in `ai/.env` (gitignored) — never in the repo or the frontend.
+## AI: what it does and does not do
+- **Summary (DeepSeek, at ingestion only, cached):** 1–2 Bulgarian sentences on what a *rewritten paragraph* changes. Input is only the bill text and the committee text of that paragraph. Output must pass a programmatic gate: every number, date, law name and article in the summary occurs in the input, otherwise it is discarded. Shown with the label "AI резюме — провери в оригинала" next to the quote and the diff, never alone. No legality judgement. 20 summaries are checked by hand before launch (CONCEPT 7a).
+- **OCR (Gemini, at ingestion only):** scanned PDFs (all 186 PDFs in `data/raw/files` have no text layer). Stored with `source=ocr`, shown with "прочетено автоматично от сканиран документ — провери в оригинала" and a link to the PDF. OCR numbers/law names are confirmed against the report text once it exists (the report is the ground truth). Accuracy unmeasured until the 10-document check is done. Tesseract `bul` is the offline fallback.
+- Both models are called through an env-configured adapter (`AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`, `OCR_API_KEY`, `OCR_MODEL`); model names come from the providers' documentation, not from memory. Keys live only in an untracked `.env`. Only public documents are sent.
+- AI never produces facts, and never decides whether a change is "implicit" or "hidden" (CONCEPT 4a).
 
 ## Data sources (verified 28 Nov 2026)
-Base: `https://www.parliament.bg/api/v1/` — JSON, no authentication.
-- `coll-list/bg/3` — standing committees (`A_ns_C_id`, `A_ns_CL_value`).
-- `com-acts/bg/{committee_id}/1` — a committee's bills (`L_Act_id`, `L_Act_sign`, `L_ActL_title`, `L_Act_date`).
-- `bill/{L_Act_id}` — details. Key fields:
-  - `file_list[].FILENAME` — bill text → `https://www.parliament.bg/bills/{NS}/{FILENAME}` (NS = first segment of the sign, e.g. 52). Formats: .docx/.rtf/.pdf.
-  - `proposal_12_list[]` — **proposals between first and second vote**: `RN_DOC`, `DAT_DOC`, `imp_list` (proposers), `act_files[].FILENAME` (PDF — almost always **scanned**, needs OCR).
-  - `activity[]` — stages (`L_Act_St2_name`: "зала първо гласуване" = plenary first vote, "зала второ гласуване" = plenary second vote…, `L_Act_St_date`).
-  - `imp_list` — bill sponsors; `dist_list` — committees (lead/participating).
-  - `L_Act_dv_iss`, `L_Act_dv_year`, `L_ActL_final` — State Gazette promulgation, if adopted.
-- Coverage, 52nd National Assembly: 271 bills, 46 with proposals between readings, 217 proposals (216 scanned).
+Base `https://www.parliament.bg/api/v1/`, JSON, no authentication.
+- `bill/{L_Act_id}`: details, `file_list[]`, `proposal_12_list[]` (proposals between readings, PDFs, scanned), `activity[]`, `stan_list2[]`, `imp_list`, DV fields.
+- `com-stan/bg/{stan_id}`: committee report text (HTML in `A_Cm_Stan_text`). **For the final comparison the report is the source of truth: it repeats the bill text paragraph by paragraph, then the committee decision, the committee text and every MP proposal with its decision.** Drafts have placeholders ("подкрепя / не подкрепя") instead of decisions.
+- `pl-sten/{id}`: plenary stenograms (published within 7 days; votes are read from them).
+- Rules of Procedure: `https://www.parliament.bg/bg/podns`, edition ДВ 50/2026, изм. ДВ 57/2026. The page is JS-rendered: read it in a browser, a plain fetch returns an empty shell. Relevant: art. 79(1–3, 7, 8), 80(2), 30–31, 35, 73(8–9) (EVIDENCE O, U). The old "ДВ 60/2024" is wrong; do not cite it.
 
-## Amending constructions (detector)
-Count only: `§ N. В (Закона за …|… кодекс) (обн., ДВ …) се правят следните изменения/допълнения`, `… се изменя така`, `… се отменя`. Do not count mere references ("по реда на Закона за…" = "under the procedure of the Act on…") — they produce false flags. Normalise: grammatical case (Закона/Законът/Закон), OCR errors (ь↔ъ, Latin letters inside Cyrillic: o/о, p/р, 6/б in "бр."). Canonical name dictionary: `api/Stowaway.Core/laws_canon.json`.
+## Report parser (pipeline/diffreport.py)
+Splits a second-reading report into units (§ / чл.): bill text → decision line (`подкрепя текста на вносителя`, `…и предлага следната редакция на`, `предлага да се създаде нов §`, `не подкрепя`, `предлага § N да бъде отхвърлен`, draft template) → committee text; MP proposals (`Предложение на/от н.п. …`) with decisions. Diff at paragraph level, then laws named (`§ N. В Закона за … (обн., ДВ …)`), then numbers/dates at word level (known flaw to fix: numbers with thousand separators are split, "10 346,7" → "346,7"). Anything it cannot place goes to `unparsed` and is counted; the UI shows a link instead of a guess.
+Measured (rules written on 2026 reports, 2025 reports are the test; `pipeline/eval_diff.py` → `data/out/eval.json`): decision lines placed 2026 ≈ 97%, 2025 ≈ 91%; "structurally consistent" rewritten units 2026 89%, 2025 75%. One rule fix was made after the first 2025 run, so 2025 is not fully independent. No manual random sample yet (planned: 30 paragraphs).
+Count only real amendments (`§ N. В <закон> … се правят следните изменения / се изменя така / се отменя`), never mere references ("по реда на Закона за…"). Normalise grammatical case (Закона/Закон), OCR errors (ь↔ъ, Latin letters inside Cyrillic). Passenger detector accuracy: 30/30 on a random sample (EVIDENCE S).
 
-## Classes
-- `Main` — the law named in the bill title.
-- `Passenger` — another law amended in the transitional/final provisions of the original bill.
-- `AddedBetweenReadings` — another law that appears only in a proposal between readings (flag for review; rule: Rules of Procedure of the National Assembly 2024, State Gazette 60/2024 — exception for editorial / legal-technical corrections; verify the exact article number at parliament.bg/bg/podns before displaying it).
-- `Noise` — a mention, not an amendment.
+## Stack (decision, see CONCEPT 7)
+- **Ingestion CLI (offline, not reachable from the server):** Python 3 standard library (`urllib`, `re`, `difflib`, `sqlite3`), cache in `data/raw/` (gitignored), outputs JSON in `data/out/` and SQLite.
+- **Server (planned):** Python FastAPI + uvicorn, **GET only, read-only**, SQLite opened read-only. Endpoints: `/api/bills`, `/api/bills/{sign}`, `/api/signals?law=&type=`, `/api/laws`, `/api/feed/{law}.xml`, `/api/stats`, `/api/snapshot`. Input validation: `sign` against `^\d{2}-\d{3}-\d{2}-\d{1,4}$`; per-IP rate limit; CORS limited to the page's origin; headers CSP, X-Content-Type-Options, Referrer-Policy.
+- **Web:** vanilla JS served by the same server, Bulgarian UI, no build step, no third-party scripts, no cookies. Falls back to the static snapshot (`web/index.html` built by `pipeline/build_site.py`, works offline).
+- **Tests:** `pytest` for the golden set and held-out evaluation. **Security (30% of the score):** `pip-audit` before submission; every document shown with its source URL and SHA-256.
+- Dropped from the earlier plan: Angular, .NET, PostgreSQL, a separate AI service, the "rating by number of amended laws" (misleading, EVIDENCE S), the phrase "hidden laws".
 
-## Stack
-- **Backend:** .NET 9, ASP.NET Core Web API (minimal APIs), EF Core + Npgsql (PostgreSQL 17), migrations via `dotnet ef`, `HttpClientFactory` with Polly (retry, ~1 req/s rate limit), source-generated `Regex`, Serilog, xUnit + FluentAssertions. OpenAPI/Swagger in Development only.
-- **AI service:** Python 3.12, FastAPI, `pytesseract` + `tesseract-ocr-bul`, `pdf2image`, LLM via the Anthropic API (Claude), `pydantic` for strict JSON output.
-- **Frontend:** Angular 19 (standalone components, signals, `HttpClient`), SCSS, no UI library.
-- **Infra:** `docker-compose.yml` (db, api, ai, web). License: MIT.
+## Status (28 Nov 2026)
+Built: fetchers (`fetch*.py`, throttled, cached), `extract.py` (docx/rtf), `detect.py`, `reports.py`, `auto.py`, `dv_check.py`, `diffreport.py`, `eval_diff.py`, `build_site.py` + `web/template.html` (static page with a compare section; **not yet viewed in a browser**, the preview server failed to start from `.claude/launch.json` because of the working directory).
+Not built: FastAPI server, SQLite load, per-law RSS, signal classification into types, thousand-separator fix, AI summary, OCR, 30-paragraph manual check, 10-document OCR check.
 
-## Security (30% of the score)
-- The API is read-only: GET only; the only user input is `sign`, validated with `^\d{2}-\d{3}-\d{2}-\d{1,4}$`.
-- CORS restricted to the frontend origin; rate limiting middleware (`AddRateLimiter`); security headers (CSP, X-Content-Type-Options, Referrer-Policy).
-- The AI service is not public — it listens only on the internal Docker network; ingestion endpoints are disabled in Production.
-- Every document is stored with its SHA-256, shown in the UI so anyone can verify the text was not altered.
-- Secrets only in env / user-secrets; run `dotnet list package --vulnerable` and `npm audit` before submission.
+## Verified examples to use in the demo (EVIDENCE V)
+1. Budget 2026 (52-602-01-19), proposal 52-654-04-63: +51,1 хил. евро in four table rows plus a new row "Научен институт „Западни покрайнини"".
+2. Credit Institutions (52-602-01-13), new § 102 amends the Social Security Code (чл. 123а, ал. 2, т. 5: "16 или 24" → "16 или 28"), proposal of MP К. Проданов under чл. 79, ал. 8, т. 2, supported by the committee.
+3. Foreigners Act (52-602-01-29), new § 37 (Health Insurance Act) and § 38 (Ombudsman Act): thematically linked; the honest counter-example. Rounding of fines (differences under 1 euro) is not a flag.
+Gambling chain (budget § 34 → ДВ 69/2026 → repeal bill 52-602-01-66 § 77): EVIDENCE A–F.
 
-## Structure
-```
-api/
-  Stowaway.Api/             Program.cs, Endpoints/, appsettings.json
-  Stowaway.Core/            Domain (Bill, Proposal, AmendedLaw, Evidence), Detection/ (LawRefExtractor, Normalizer, Classifier), laws_canon.json
-  Stowaway.Ingestion/       ParliamentClient, FileFetcher, TextExtractor, IngestionService
-  Stowaway.Infrastructure/  AppDbContext, Migrations
-  Stowaway.Tests/           xUnit: golden set + normalisation
-ai/                         main.py (FastAPI), ocr.py, llm.py, prompts/, requirements.txt
-web/                        Angular app
-data/raw/                   cache of downloaded files (gitignored)
-docs/                       FACTS.md PLAN.md
-research/                   scripts and CSV from the 28 Nov feasibility check (Python, reference only)
-```
-
-## Environment: macOS on Apple Silicon (arm64)
-- Install: `brew install --cask dotnet-sdk libreoffice`, `brew install node@22 tesseract tesseract-lang poppler`, Docker Desktop for Apple Silicon.
-- PostgreSQL: `docker compose up -d db` (`postgres:17-alpine`, arm64 available) or `brew install postgresql@17`. Connection string in user-secrets: `dotnet user-secrets set ConnectionStrings:Db "Host=localhost;Port=5432;Database=stowaway;Username=stowaway;Password=<from .env>" --project api/Stowaway.Api`.
-- All images in `docker-compose.yml` must be multi-arch (`postgres:17-alpine`, `python:3.12-slim`, `mcr.microsoft.com/dotnet/aspnet:9.0`). Do not set `platform: linux/amd64` — Rosetta emulation makes OCR very slow.
-- tesseract in the ai container: `apt-get install -y tesseract-ocr tesseract-ocr-bul poppler-utils`. Locally on Mac, `bul` ships with `tesseract-lang`; check with `tesseract --list-langs | grep bul`.
-- LibreOffice on Mac: `/Applications/LibreOffice.app/Contents/MacOS/soffice` — set in `appsettings.Development.json` (`TextExtraction:SofficePath`); in Linux containers it is `soffice`.
-- Text columns (OcrText, Quote) use type `text`; index `LawCanonical`; optionally `pg_trgm` for fuzzy law-name search.
+## Project skills and hooks (`.claude/`, committed)
+Skills (`.claude/skills/<name>/SKILL.md`): `verify-fact` (check a claim against the primary document, record in EVIDENCE), `add-case` (new verified example → signal card), `ui-wording` (Bulgarian text rules and disclaimers), `report-parser` (dev/test discipline for `diffreport.py`), `evaluate-parser` (held-out numbers and the 30-paragraph manual check), `ai-summary-gate` (DeepSeek summary gate, Gemini OCR, keys), `rules-of-procedure` (how to read and cite ПОДНС; verified articles), `pre-submit` (checklist before commit/submission), `docs-sync` (keep README/CLAUDE/CONCEPT/PLAN/EVIDENCE consistent). `brainstorm-ideas` is an older, unrelated skill.
+Hooks (`.claude/settings.json`, scripts in `.claude/hooks/`):
+- `guard_bash.py` (PreToolUse, Bash): blocks `curl`/`wget` to parliament.bg (use the throttled `pipeline/` fetchers), blocks `git add` of `.env` and `git add -f`, and blocks `git commit` when the staged diff looks like it contains an API key.
+- `check_wording.py` (PostToolUse, Edit|Write): warns when `web/*.html|js|css` (not the generated `index.html`) contains нарушение, незаконно, корупция, измама, скрит*.
+- Permissions: `Read` of `.env` files is denied.
+Local-only files stay ignored (`.claude/launch.json`, `settings.local.json`). Hooks load when a session starts: after pulling this repo, start a new session.
 
 ## Commands
 ```
-docker compose up -d db ai                                 # Postgres + OCR/AI on :8000 (internal)
-dotnet run --project api/Stowaway.Api -- ingest --ns 52    # download, extract, detect, write to PostgreSQL
-dotnet run --project api/Stowaway.Api                      # API on :5080
-dotnet test api/Stowaway.Tests                             # golden set, see docs/FACTS.md
-cd web && npm ci && npm start                              # :4200
-curl localhost:5080/api/export/snapshot                    # fallback static JSON
+python3 pipeline/fetch_all.py && python3 pipeline/extract.py   # download bills and reports, extract docx/rtf
+python3 pipeline/detect.py && python3 pipeline/reports.py      # passengers; proposals in reports
+python3 pipeline/auto.py                                       # plenary vote lines (stenograms)
+python3 pipeline/diffreport.py --all                           # report → units + diffs (data/out/diff_all.json)
+python3 pipeline/eval_diff.py                                  # held-out evaluation (2026 dev / 2025 test)
+python3 pipeline/build_site.py                                 # writes web/index.html
 ```
 
-## Data model (EF Core)
-- `Bill` (Sign PK, Title, SubmittedAt, Stage, DvIssue, MainLaw, SourceUrl, Sha256)
-- `Proposal` (DocNumber PK, BillSign FK, Date, Status: Submitted/Withdrawn/Adopted, Url, Sha256, OcrText)
-- `Person` (MpId, Name) ↔ `ProposalAuthor`
-- `AmendedLaw` (Id, BillSign/DocNumber, LawCanonical, Paragraph, Class: Main/Passenger/AddedBetweenReadings/Noise, Quote, AiSummary?, AiClass?, AiConfidence?, VerifiedBy?)
-
-## Golden set (tests must pass)
-- 52-602-01-19 (2026 budget): Passenger includes "Закон за хазарта" (Gambling Act, § 34) and at least 20 laws in total.
-- 52-602-01-66 (Gambling Act amendment, Council of Ministers, 11 Nov 2026): Main = Gambling Act; contains "Точка 3 се отменя" (item 3 is repealed) and § 77 (licences terminated from 1 Jan 2027).
-- Proposal 52-654-04-155 on 52-602-01-29 (Foreigners Act): AddedBetweenReadings = "Закон за омбудсмана" (Ombudsman Act).
-- Proposal 52-654-04-182 on 52-602-01-44 (Public Offering of Securities Act): AddedBetweenReadings = "Закон за държавния дълг" (Government Debt Act); status Withdrawn (52-654-00-124, 2 Nov 2026).
-- 52-654-04-149, 52-654-04-204, 52-654-04-219 must **not** produce AddedBetweenReadings (known false positives).
-
 ## Don't
-Public procurement / contract amendments, OCR in the browser, LLM fact extraction (numbers, dates, names, document numbers), AI or parliament.bg calls during the demo, LLM key in the frontend, POST/PUT/DELETE in the public API, the word "нарушение" (violation).
+Public-procurement or contract amendments; claims of harm, intent or illegality; "implicit change" detection by AI; AI or parliament.bg calls during the demo; keys in the repo or the frontend; POST/PUT/DELETE in the public API; the words "нарушение", "скрит", "незаконно".

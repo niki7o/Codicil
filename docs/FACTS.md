@@ -1,6 +1,6 @@
 # Verified facts (28 Nov 2026)
 
-Status: ✅ verified in the primary document · 🟡 secondary source only · ❌ not verified, do not use.
+Updated 28 Nov 2026. Status: ✅ verified in the primary document · 🟡 secondary source only · ❌ not verified, do not use.
 
 ## The gambling case (demo)
 | # | Fact | Status | Source |
@@ -29,7 +29,21 @@ Note: § 34 is in the **original government bill**, i.e. it was not added betwee
 - 193 proposals analysed; 12 flagged; of 4 manually checked, 1 was real; 1 known case missed. **Precision is not established** — re-measure with the `bul` model and a manual sample.
 
 ## Rule on proposals between readings
-Rules of Procedure of the National Assembly 2024 (State Gazette No. 60/16 Jul 2024): proposals may not concern other legislative acts, except for editorial or legal-technical corrections. **Verify the exact article/paragraph number at parliament.bg/bg/podns** before showing it.
+Rules of Procedure of the National Assembly, edition on parliament.bg on 28 Nov 2026: **State Gazette No. 50 of 2 Jun 2026, amended No. 57 of 23 Jun 2026** (not "No. 60/2024"). Read verbatim at https://www.parliament.bg/bg/podns — see `docs/EVIDENCE.md` section O.
+- Art. 79(3): proposals outside the scope of the bill adopted at first reading, and proposals that concern other legislative acts than those the bill amends, are not considered or voted on the merits, except editorial or legal-technical corrections; the committee rules on inadmissibility by a decision.
+- Art. 79(8)(2): the committee report contains the committee's own proposals, including those it accepts on a proposal of one of its members made during the sittings. This is the route, not an exception from (3).
+- Art. 80(2): at second reading, editorial and legal-technical corrections are admissible; proposals contrary to the principles and scope of the bill are not discussed and voted by decision of the National Assembly.
+- The pensions proposal (1 Jun 2026) predates the 2026 edition; do not apply this text to it without checking the transition.
+
+## Baseline (EVIDENCE.md section R)
+| | Bills with a final 2nd-reading report | Bills with ≥1 committee-supported proposal creating a § in another law |
+|---|---|---|
+| 51st Assembly | 93 | 17 (18%) — candidates, not individually checked |
+| 52nd Assembly, to 28 Nov 2026 | 49 | 5 (10%) — still in session |
+Status ✅ for the counts; ❌ for any claim that the practice grew, shrank or is improper.
+
+## Automatically confirmed (EVIDENCE.md section Q)
+Plenary second-reading votes found by `pipeline/auto.py`: 52-602-01-6 § 35 (155/1/9, block vote), -13 § 102 (165/8/0, block vote), -19 § 44 (112/52/30), -22 § 54 (134/11/20), -29 § 37 (140/10/23) and § 38 (131/18/20). "Adopted in the plenary" ≠ "in force".
 
 ## Do not use
 Numbers from the "Contract Autopsy" document (832 amendments, 86 for Kirkovo, etc.) — they do not match the data (729 and 47 for Oct 2026).
