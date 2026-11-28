@@ -673,3 +673,90 @@ body[data-page="home"] .hero3d { padding-top: var(--s7); }
 
 @media print { .panel-head { background: #fff; color: #000; border-bottom: 1px solid #000; } .ex-go { display: none; } }
 @media (forced-colors: active) { .panel-head { border-bottom: 1px solid CanvasText; } }
+
+/* ---------- inner pages: same colour language as home ----------
+   blue head band, white panels with hairline rows on the off-white page, blue panel headers. Tokens only. */
+body { overflow-x: clip; }
+body:not([data-page="home"]) main { padding-top: 0; isolation: isolate; }
+
+/* 1. page head: a full-width ultramarine wash band */
+body:not([data-page="home"]) .page-head { position: relative; padding-block: var(--s6); margin-bottom: var(--s6); }
+body:not([data-page="home"]) .page-head::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax; background: var(--pen-wash); border-bottom: 1px solid var(--tint-rule); }
+.page-head h1 { color: var(--ink); }
+.page-head .datadate, .page-head .idline { color: var(--ink-2); }
+.page-head .idline .mono { color: var(--pen); font-weight: 600; }
+/* back link above a head sits on the band too */
+body[data-page="signal"] .read > p.small:first-child { position: relative; margin: 0; padding-top: var(--s5); }
+body[data-page="signal"] .read > p.small:first-child::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vmax; background: var(--pen-wash); }
+body[data-page="signal"] .read > p.small:first-child a { color: var(--pen); }
+
+/* 2. filters: one white panel with a blue top rule */
+.filters { background: var(--sheet); border: 1px solid var(--rule-2); border-top: 3px solid var(--pen); border-radius: var(--radius); padding: var(--s4) var(--s5) var(--s5); margin-bottom: var(--s4); }
+.activebar strong, #count strong { color: var(--pen); }
+
+/* 3. lists of rows (signals, laws): one white panel, hairline rows, blue on hover */
+.rows { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; }
+.rows > li { padding-inline: var(--s5); }
+.rows > li:last-child { border-bottom: 0; }
+.rows > li:hover { background: var(--pen-wash); }
+.row-title h3 a, .law-row h3, .law-row h3 a { color: var(--pen); }
+.law-row .feed code { background: var(--pen-wash); color: var(--pen); }
+@media (max-width: 480px) { .rows > li { padding-inline: var(--s4); } }
+
+/* 4. sections: heading gets a short blue rule instead of a full-width line */
+body:not([data-page="home"]) .section { border-top: 0; }
+body:not([data-page="home"]) .section > h2, body:not([data-page="home"]) .section-head h2 { position: relative; padding-top: var(--s3); }
+body:not([data-page="home"]) .section > h2::before, body:not([data-page="home"]) .section-head h2::before { content: ""; position: absolute; top: 0; left: 0; width: 48px; border-top: 3px solid var(--pen); }
+
+/* 5. bill page side column: panels with blue headers */
+.bill-grid aside { gap: var(--s5); padding-top: var(--s6); }
+.bill-grid aside > section { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; padding: 0 var(--s4) var(--s4); }
+.bill-grid aside > section > h2 { margin: 0 calc(-1 * var(--s4)) var(--s4); padding: var(--s2) var(--s4); background: var(--pen); color: #fff; }
+.bill-grid aside a { color: var(--pen); }
+.done .dot { background: var(--pen); border-color: var(--pen); }
+.cur .dot { border-color: var(--pen); box-shadow: inset 0 0 0 3px var(--sheet), inset 0 0 0 9px var(--pen); }
+.dot { background: var(--sheet); }
+.progress li::before { border-left-color: var(--tint-rule); }
+
+/* 6. comparison units and one signal: quote and facts in panels */
+.unit { border-top: 0; }
+.unit-head h3 { color: var(--ink); }
+.unit-head h3 .law { color: var(--pen); }
+.quote, .redline { background: var(--sheet); border: 1px solid var(--tint-rule); }
+.facts { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s4) var(--s5); }
+.facts dt { color: var(--ink-2); font-weight: 600; }
+.viewswitch button[aria-pressed="true"] { background: var(--pen); }
+.viewswitch, .viewswitch button + button { border-color: var(--pen); }
+caption { color: var(--pen); }
+th { border-bottom-color: var(--pen); }
+.tablewrap { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+.tablewrap th:last-child, .tablewrap td:last-child { padding-right: 0; }
+
+/* 7. how it works: contents on a blue tint, measured numbers as white panels */
+.toc { background: var(--tint); border: 1px solid var(--tint-rule); border-radius: var(--radius); padding: var(--s4) var(--s5) var(--s4) calc(var(--s5) + 1.2em); }
+.toc a { color: var(--pen); }
+.measure > div { background: var(--sheet); border: 1px solid var(--rule-2); border-top: 3px solid var(--pen); border-radius: var(--radius); padding: var(--s4) var(--s5); }
+.measure .big { color: var(--pen); }
+
+/* 8. messages and stand-alone boxes */
+.msg { background: var(--sheet); border-color: var(--rule-2); }
+.msg--dashed { background: var(--paper); }
+.msg h3 { color: var(--pen); }
+.standing { border-top-color: var(--tint-rule); }
+
+/* 9. footer on a quiet wash, so the page never ends in plain white */
+.site-foot { background: var(--paper-2); border-top-color: var(--tint-rule); }
+.site-foot h2 { color: var(--pen); }
+
+@media (max-width: 980px) { .bill-grid aside { padding-top: var(--s5); border-top: 0; } }
+@media print {
+  body:not([data-page="home"]) .page-head::before, body[data-page="signal"] .read > p.small:first-child::before { display: none; }
+  .bill-grid aside > section > h2 { background: #fff; color: #000; border-bottom: 1px solid #000; }
+  .rows, .filters, .facts, .measure > div, .toc, .tablewrap, .site-foot { background: #fff !important; }
+}
+@media (forced-colors: active) { .bill-grid aside > section > h2 { border-bottom: 1px solid CanvasText; } }
+
+/* 10. states page: each section's examples sit in one white panel */
+.section > .stack { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s4); }
+@media (max-width: 480px) { .section > .stack { padding: var(--s4); } }
+@media print { .section > .stack { background: #fff; } }
