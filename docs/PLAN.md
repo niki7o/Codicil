@@ -4,7 +4,7 @@ Replaces the earlier .NET/Angular plan. Decisions are in `docs/CONCEPT.md` (stac
 ## Priorities
 | # | Task | Done when | Owner |
 |---|---|---|---|
-| 1 | **Look at the compare page in a browser** (the preview server did not start; serve `web/` with any static server) | page loads, 3 verified examples render, no console errors | |
+| 1 | **Look at the compare page in a browser** | **Done 28 Nov:** loads, four verified signal rows render, no console errors, 375px has no sideways scroll. Still to check: print, Windows fonts, keyboard-only | |
 | 2 | Signal card screen: quote, diff, proposer, committee decision, status, links, SHA-256, rule note, standing disclaimer | the three verified examples render as cards in the wording of CLAUDE.md | |
 | 3 | Number/date layer at word level, fix the thousand-separator split ("10 346,7") | budget example shows 10 346,7 → 10 397,8 | |
 | 4 | Classify units: other law added / numbers changed / rewritten / editorial (collapsed) / thematically linked note | counts per type over the 2026 reports; rules written down | |

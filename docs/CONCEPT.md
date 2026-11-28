@@ -1,4 +1,4 @@
-# Concept: Stowaway — flag changes between first and second reading (DRAFT FOR REVIEW)
+# Concept: Codicil — flag changes between first and second reading (DRAFT FOR REVIEW)
 Status: draft written 28 Nov 2026 for the team to review. Nothing here is published. Facts marked **[verified]** are in `docs/EVIDENCE.md` (section letters in brackets); everything else is a proposal or an open question.
 **Language rule:** this document, code, comments and commits are in English. The product UI is in Bulgarian.
 

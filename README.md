@@ -1,10 +1,10 @@
-# Stowaway — flag changes between first and second reading
+# Codicil — flag changes between first and second reading
 
 LiberHack Edition 2 (Burgas, 27–29 Nov 2026). The user interface is in Bulgarian; code and documentation are in English.
 
 Between the first and the second plenary vote, MPs may propose changes and the committee writes the second-reading report. That report repeats the bill text paragraph by paragraph and records the committee's decision, but it does not show **what exactly differs from the submitted text**, and a paragraph that amends *another* law is easy to miss.
 
-Stowaway compares the bill as submitted with the text the committee proposes, **flags** what a person should look at, and shows the quote, the change and the source:
+Codicil compares the bill as submitted with the text the committee proposes, **flags** what a person should look at, and shows the quote, the change and the source:
 - another law is amended or added (e.g. a new paragraph in the Social Security Code inside a Credit Institutions bill);
 - numbers, amounts or deadlines change (e.g. +51,1 хил. евро in four rows of the 2026 budget);
 - a paragraph is rewritten (word-level diff, plus a labelled AI summary in plain language).
@@ -27,7 +27,7 @@ python3 pipeline/detect.py && python3 pipeline/reports.py      # paragraphs amen
 python3 pipeline/auto.py                                       # plenary vote lines from stenograms
 python3 pipeline/diffreport.py --all                           # report → units + diffs
 python3 pipeline/eval_diff.py                                  # held-out evaluation
-python3 pipeline/build_site.py                                 # writes web/index.html (static, offline)
+python3 pipeline/build_site.py                                 # writes web/index.html (home) and web/sravnenie.html (tool), static, offline
 ```
 Python 3 standard library only. Raw downloads go to `data/raw/` (not committed).
 
@@ -41,7 +41,7 @@ Python 3 standard library only. Raw downloads go to `data/raw/` (not committed).
 | `docs/CHECKLIST.md` | Manual verification checklist |
 | `docs/PLAN.md` | Work plan until the deadline and the demo script |
 | `docs/HANDOFF.md` | Earlier handoff; superseded by CONCEPT.md, kept for the measured findings |
-| `.claude/skills/`, `.claude/settings.json`, `.claude/hooks/` | Project skills (verify a fact, add a case, wording, parser discipline, evaluation, AI gate, Rules of Procedure, pre-submit, docs sync) and hooks (block direct parliament.bg downloads and committing keys; warn on forbidden UI words). Described in `CLAUDE.md` |
+| `.claude/skills/`, `.claude/settings.json`, `.claude/hooks/` | Project skills (verify a fact, add a case, wording, UI design brief, parser discipline, evaluation, AI gate, Rules of Procedure, pre-submit, docs sync) and hooks (block direct parliament.bg downloads and committing keys; warn on forbidden UI words). Described in `CLAUDE.md` |
 
 ## Data and AI use
 Source: public JSON of the National Assembly (`parliament.bg/api/v1`), public GET requests only, identifiable User-Agent, cache. No personal data except MPs' names as proposers. AI is used only at ingestion, never for facts: a summary of rewritten paragraphs (checked by a program against the source text, labelled) and OCR of scanned PDFs (labelled, checked against the report text). No AI or parliament.bg calls at demo time. Keys are kept in an untracked `.env`.
