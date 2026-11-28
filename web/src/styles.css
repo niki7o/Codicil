@@ -83,11 +83,6 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- skip link, mockup bar ---------- */
 .skip { position: absolute; left: var(--s4); top: -100px; background: var(--paper); padding: var(--s2) var(--s3); border: 1px solid var(--ink); z-index: 10; }
 .skip:focus { top: var(--s2); }
-.mockbar { border-bottom: 1px solid var(--rule); background: var(--paper-2); font-size: var(--t-xs); color: var(--ink-2); }
-.mockbar .wrap { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); padding-block: 6px; align-items: baseline; }
-.mockbar strong { color: var(--ink); font-weight: 600; }
-.mockbar nav { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
-.mockbar a[aria-current="page"] { color: var(--ink); text-decoration-thickness: 2px; }
 
 /* ---------- layout ---------- */
 .wrap { max-width: var(--wide); margin-inline: auto; padding-inline: var(--s5); }
@@ -343,7 +338,7 @@ details > .body { padding: 0 0 var(--s4) calc(1ch + var(--s2)); font-size: var(-
 @media print {
   :root { --paper: #fff; --paper-2: #fff; --ink: #000; --ink-2: #333; --rule: #999; --pen: #000; --pen-fill: transparent; }
   body { font-size: 10.5pt; }
-  .mockbar, .site-nav, .skip, .actions, .viewswitch, .filters, .activebar, .pager, .no-print, .fold, .bill-grid aside .no-print { display: none !important; }
+  .site-nav, .skip, .actions, .viewswitch, .filters, .activebar, .pager, .no-print, .fold, .bill-grid aside .no-print { display: none !important; }
   .site-head .wrap { padding-block: 0 6pt; }
   .site-foot { display: none; }
   main { padding-top: 12pt; }
@@ -538,15 +533,12 @@ main:focus { outline: none; }
 .site-nav a { padding-block: 20px; font-size: var(--t-s); font-weight: 600; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; }
 .site-nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--rule-2); }
 .site-nav a[aria-current="page"] { color: var(--pen); text-decoration: none; border-bottom-color: var(--pen); }
-.head-date { white-space: nowrap; padding-left: var(--s5); border-left: 1px solid var(--rule); }
-.mockbar .wrap { max-width: 1320px; }
 @media (max-width: 760px) {
   .site-head .wrap { flex-wrap: wrap; gap: 0 var(--s4); min-height: 0; padding-top: var(--s3); }
-  .head-date { display: none; }
   .site-nav { width: 100%; overflow-x: auto; }
   .site-nav a { padding-block: 12px; }
 }
-@media print { .site-head { position: static; background: #fff; } .head-date { border: 0; } }
+@media print { .site-head { position: static; background: #fff; } }
 
 /* home, cleaned: no ruled paper, no slant, no rules between bands */
 .band { border-top: 0 !important; }
@@ -848,3 +840,19 @@ th { border-bottom-color: var(--pen); }
 .section > .stack { width: auto; aspect-ratio: auto; transform: none; transform-style: flat; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s4); }
 @media (max-width: 480px) { .section > .stack { padding: var(--s4); } }
 @media print { .section > .stack { background: #fff; } }
+
+/* the large outlined section sign in the closing band of the home page; the band keeps its own shape and height */
+.band--ink[aria-labelledby="b5"] { position: relative; overflow: hidden; }
+.band--ink[aria-labelledby="b5"] .band-in { position: relative; z-index: 1; }
+.giant-par { position: absolute; right: 3%; top: 54%; translate: 0 -50%; font: italic 400 clamp(220px, 24vw, 390px)/1 var(--serif); color: transparent; -webkit-text-stroke: 1px rgba(201, 209, 242, .32); pointer-events: none; user-select: none; }
+@media (max-width: 700px) { .giant-par { opacity: .5; right: -4%; } }
+@media print { .giant-par { display: none; } }
+
+/* eight pages in one menu: it sits at the right, and moves to its own scrollable row when space runs out */
+.site-head .site-nav { margin-left: auto; }
+.site-head .site-nav ul { flex-wrap: nowrap; gap: 0 var(--s4); white-space: nowrap; }
+@media (max-width: 1180px) {
+  .site-head .wrap { flex-wrap: wrap; gap: 0 var(--s4); min-height: 0; padding-top: var(--s3); }
+  .site-head .site-nav { width: 100%; margin-left: 0; overflow-x: auto; }
+  .site-head .site-nav a { padding-block: 12px; }
+}
