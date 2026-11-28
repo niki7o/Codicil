@@ -136,8 +136,11 @@
     return `
     <section class="band band--plain" aria-labelledby="b1">
       <div class="band-in">
-        <h2 id="b1">Как се използва Codicil</h2>
-        <ol class="howto">
+        <div class="band-head">
+          <h2 id="b1">Как се използва Codicil</h2>
+          <p class="muted">Четири стъпки: от закона, който следите, до документа в Народното събрание.</p>
+        </div>
+        <ol class="howto howto--panel">
           <li><h3>Напиши закона, който те интересува</h3><p>Например „Кодекс на труда“. Стига и част от името.</p></li>
           <li><h3>Виж докъде е стигнала промяната</h3><p>Всеки резултат показва етапите на законопроекта: стигнал е до етапа, още не, или не сме го проверили.</p></li>
           <li><h3>Прочети самия текст</h3><p>Показваме параграфа, който променя закона. Знакът (…) заменя дългия списък с предишни промени на закона.</p></li>
@@ -146,7 +149,7 @@
       </div>
     </section>
 
-    <section class="band band--wash" aria-labelledby="b2">
+    <section class="band band--tint" aria-labelledby="b2">
       <div class="band-in center">
         <h2 id="b2">Промени, добавени между двете гласувания</h2>
         <p>Промени на други закони, които не са били във внесения законопроект. Приложението ги откри в докладите на комисиите и в стенограмите.</p>
@@ -156,18 +159,39 @@
     </section>
 
     <section class="band band--plain" aria-labelledby="b3">
-      <div class="band-in right">
-        <h2 id="b3">Три примера, проверени от човек</h2>
-        <p>Сверени са с доклада на комисията преди второто гласуване.</p>
-        <ul class="plainlinks">
-          <li><a href="zakonoproekt.html#u102">Кредитни институции: нов § 102 изменя Кодекса за социално осигуряване</a></li>
-          <li><a href="signali.html?q=52-602-01-29">Чужденци: § 37 и § 38 изменят Закона за здравното осигуряване и Закона за омбудсмана</a></li>
-          <li><a href="signali.html?q=52-602-01-19">Бюджет 2026: предложение № 52-654-04-63 променя суми в чл. 16</a></li>
-        </ul>
+      <div class="band-in split ex-split">
+        <div class="band-text">
+          <h2 id="b3">Три примера, проверени от човек</h2>
+          <p>Сверени са с доклада на комисията преди второто гласуване.</p>
+          <p><a class="pen-link" href="signali.html">Всички сигнали</a></p>
+        </div>
+        <div class="panel">
+          <p class="panel-head"><span>Проверени примери</span><span class="num">3</span></p>
+          <ul class="ex-rows">
+            <li><a href="zakonoproekt.html#u102">
+              <span class="tag">52-602-01-13</span>
+              <span class="ex-t">Кредитни институции</span>
+              <span class="ex-w">нов § 102 изменя Кодекса за социално осигуряване</span>
+              <span class="chips">${typeChip("law")}</span>
+              <span class="ex-go" aria-hidden="true">→</span></a></li>
+            <li><a href="signali.html?q=52-602-01-29">
+              <span class="tag">52-602-01-29</span>
+              <span class="ex-t">Чужденци</span>
+              <span class="ex-w">§ 37 и § 38 изменят Закона за здравното осигуряване и Закона за омбудсмана</span>
+              <span class="chips">${typeChip("law")}${chip(S.linked, "chip--quiet")}</span>
+              <span class="ex-go" aria-hidden="true">→</span></a></li>
+            <li><a href="signali.html?q=52-602-01-19">
+              <span class="tag">52-602-01-19</span>
+              <span class="ex-t">Бюджет 2026</span>
+              <span class="ex-w">предложение № 52-654-04-63 променя суми в чл. 16</span>
+              <span class="chips">${typeChip("numbers")}</span>
+              <span class="ex-go" aria-hidden="true">→</span></a></li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section class="band band--sheet" aria-labelledby="b4">
+    <section class="band band--wash" aria-labelledby="b4">
       <div class="band-in">
         <h2 id="b4">Сигналът е покана да прочетете, не оценка</h2>
         <div class="ledger">
@@ -182,11 +206,11 @@
       </div>
     </section>
 
-    <section class="band band--wash band--curve" aria-labelledby="b5">
+    <section class="band band--ink band--curve" aria-labelledby="b5">
       <div class="band-in center">
         <h2 id="b5">Какво можеш да направиш</h2>
         <p>Организации и граждани могат да изпращат писмени становища до Народното събрание.</p>
-        <p class="actions"><a class="btn btn--primary" href="signali.html">Вижте сигналите</a><a class="btn" href="zakoni.html">${icon("rss")}Следете закон</a></p>
+        <p class="actions"><a class="btn btn--onink" href="signali.html">Вижте сигналите</a><a class="btn btn--ghost" href="zakoni.html">${icon("rss")}Следете закон</a></p>
       </div>
     </section>`;
   }

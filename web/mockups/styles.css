@@ -17,6 +17,19 @@
   --pen-fill: #d8ddee;         /* mark */
   --focus: #2b3f8c;
 
+  /* colour accents (home and redline). Each colour means one thing:
+     pen = the tool's own marks and actions; del = struck-out text; hl = the highlighter on what changed;
+     tint = the "document" band; ok = what we show (paired with ✓ and a word); deep = the closing band. */
+  --pen-wash: #eef1fb;         /* ultramarine tint for the hero; pen on it 8.6:1 */
+  --del: #9a3412;              /* rust, struck-out text only; 7.3:1 on white, 6.2:1 on tint */
+  --hl: #d8ddee;               /* blue highlighter behind inserted text and the headline; ink 15:1, pen 7.4:1 on it */
+  --tint: #e9edf9;             /* blue document band; ink-2 on it 8.0:1, pen 8.3:1 */
+  --tint-rule: #d3daf0;
+  --ok: #1f6b45;               /* deep green, the "показваме" column; 6.0:1 on ok-wash */
+  --ok-wash: #eaf4ee;
+  --deep: #1d2c66;             /* closing band; white on it 13.4:1 */
+  --deep-2: #c9d1f2;           /* secondary text on deep; 9.6:1 */
+
   /* type */
   --serif: "PT Serif", Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
@@ -568,3 +581,182 @@ main:focus { outline: none; }
   .al-eq > div + div { display: none; }
   .al-eq > div:first-child::before { content: "Без промяна"; }
 }
+
+/* ---------- colour pass (home): tokens only, colour never alone ---------- */
+/* redline everywhere: struck-out text in rust, inserted text on the highlighter, both keep their line */
+del { color: var(--del); text-decoration-color: var(--del); }
+ins { background: var(--hl); border-bottom-color: var(--pen); color: var(--ink); }
+
+/* hero: ultramarine wash behind the whole first screen, highlighter under the key words */
+.hero3d { max-width: none; margin-bottom: 0; padding-inline: max(var(--s5), calc((100% - 1320px) / 2 + var(--s5))); background: var(--pen-wash); }
+.pen-under { text-decoration: none; background: none; box-shadow: inset 0 -0.32em 0 var(--hl); color: var(--pen); }
+.hero3d .datadate { color: var(--ink-2); }
+.sheet--back { background: var(--tint); border-color: var(--tint-rule); }
+.note b { color: var(--pen); }
+
+/* band 1: numbered steps in ultramarine discs */
+.howto { counter-reset: h; }
+.howto li { counter-increment: h; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--s4); }
+.howto li::before { content: counter(h); grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pen); color: #fff; font: 600 var(--t-m)/1 var(--mono); }
+
+/* band 2: parchment, the document band */
+.band--tint { background: var(--tint); }
+.band--tint .example { border-color: var(--tint-rule); }
+.band--tint a { color: var(--pen); font-weight: 600; }
+
+/* band 3: each example carries its bill sign as a quiet tag */
+.plainlinks a { color: var(--ink); }
+.plainlinks .tag { display: inline-block; margin-left: var(--s2); padding: 1px 7px; border-radius: var(--radius); background: var(--pen-wash); color: var(--pen);
+  font: 600 var(--t-xs)/1.6 var(--mono); text-decoration: none; white-space: nowrap; vertical-align: 2px; }
+
+/* band 4: what we show (green, ✓) next to what we do not claim (neutral, —) */
+.ledger { background: var(--sheet); border-color: var(--rule-2); overflow: hidden; }
+.ledger > div:first-child { background: var(--ok-wash); }
+.ledger > div:first-child h3 { color: var(--ok); }
+.ledger > div:first-child li::before { color: var(--ok); }
+.ledger > div + div { background: var(--sheet); }
+
+/* band 5: deep ultramarine closing band */
+.band--ink { background: var(--deep); border-top-color: var(--deep); }
+.band--ink h2 { color: #fff; }
+.band--ink p { color: var(--deep-2); }
+.band--ink .actions { justify-content: center; }
+.btn--onink { color: var(--deep); }
+
+@media (forced-colors: active) { ins { background: Highlight; color: HighlightText; } .howto li::before { border: 2px solid CanvasText; } }
+@media print { .hero3d, .band--tint, .band--ink, .ledger > div { background: #fff !important; color: #000; } .band--ink h2, .band--ink p { color: #000; } ins { background: none; } }
+body[data-page="home"] main { padding-top: 0; }
+body[data-page="home"] .hero3d { padding-top: var(--s7); }
+
+/* ---------- home: the white bands get structure (one panel each, hairline rows) ---------- */
+.band-head { display: grid; gap: var(--s2); }
+.band-head p { max-width: 60ch; font-size: 1.0625rem; }
+
+/* band 1: the four steps in one white panel, 2 x 2, hairline dividers */
+.howto--panel { max-width: none; gap: 0; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; }
+.howto--panel li { padding: var(--s5) var(--s6); border-top: 1px solid var(--rule); }
+.howto--panel li:nth-child(-n+2) { border-top: 0; }
+.howto--panel li:nth-child(even) { border-left: 1px solid var(--rule); }
+.howto--panel li:hover { background: var(--pen-wash); }
+@media (max-width: 760px) {
+  .howto--panel li { padding: var(--s4); }
+  .howto--panel li:nth-child(2) { border-top: 1px solid var(--rule); }
+  .howto--panel li:nth-child(even) { border-left: 0; }
+}
+
+/* band 3: examples as rows in one panel with a blue header */
+.ex-split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; }
+.pen-link { color: var(--pen); font-weight: 600; }
+.panel { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; padding: var(--s3) var(--s5);
+  background: var(--pen); color: #fff; font: 600 var(--t-s)/1.4 var(--sans); }
+.panel-head .num { font-family: var(--mono); color: var(--deep-2); }
+.ex-rows { list-style: none; margin: 0; padding: 0; }
+.ex-rows li + li { border-top: 1px solid var(--rule); }
+.ex-rows a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s4); padding: var(--s4) var(--s5); text-decoration: none; color: var(--ink); }
+.ex-rows a > :not(.ex-go) { grid-column: 1; }
+.ex-rows .tag { justify-self: start; padding: 1px 7px; border-radius: var(--radius); background: var(--pen-wash); color: var(--pen); font: 600 var(--t-xs)/1.6 var(--mono); }
+.ex-t { font: 400 var(--t-l)/1.25 var(--serif); }
+.ex-w { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 0.18em; }
+.ex-go { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--rule-2); color: var(--pen); font-size: 1.1rem; }
+.ex-rows a:hover { background: var(--pen-wash); }
+.ex-rows a:hover .ex-w { color: var(--ink); text-decoration-color: var(--pen); }
+.ex-rows a:hover .ex-go { background: var(--pen); border-color: var(--pen); color: #fff; }
+.ex-rows a:focus-visible { outline-offset: -3px; }
+@media (max-width: 900px) { .ex-split { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .ex-rows a { padding: var(--s4); } .ex-go { display: none !important; } }
+
+/* band 4 sits on the wash; the ledger panel stays white */
+.band--wash .ledger { background: var(--sheet); }
+
+@media print { .panel-head { background: #fff; color: #000; border-bottom: 1px solid #000; } .ex-go { display: none; } }
+@media (forced-colors: active) { .panel-head { border-bottom: 1px solid CanvasText; } }
+
+/* ---------- inner pages: same colour language as home ----------
+   blue head band, white panels with hairline rows on the off-white page, blue panel headers. Tokens only. */
+body { overflow-x: clip; }
+body:not([data-page="home"]) main { padding-top: 0; isolation: isolate; }
+
+/* 1. page head: a full-width ultramarine wash band */
+body:not([data-page="home"]) .page-head { position: relative; padding-block: var(--s6); margin-bottom: var(--s6); }
+body:not([data-page="home"]) .page-head::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax; background: var(--pen-wash); border-bottom: 1px solid var(--tint-rule); }
+.page-head h1 { color: var(--ink); }
+.page-head .datadate, .page-head .idline { color: var(--ink-2); }
+.page-head .idline .mono { color: var(--pen); font-weight: 600; }
+/* back link above a head sits on the band too */
+body[data-page="signal"] .read > p.small:first-child { position: relative; margin: 0; padding-top: var(--s5); }
+body[data-page="signal"] .read > p.small:first-child::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vmax; background: var(--pen-wash); }
+body[data-page="signal"] .read > p.small:first-child a { color: var(--pen); }
+
+/* 2. filters: one white panel with a blue top rule */
+.filters { background: var(--sheet); border: 1px solid var(--rule-2); border-top: 3px solid var(--pen); border-radius: var(--radius); padding: var(--s4) var(--s5) var(--s5); margin-bottom: var(--s4); }
+.activebar strong, #count strong { color: var(--pen); }
+
+/* 3. lists of rows (signals, laws): one white panel, hairline rows, blue on hover */
+.rows { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; }
+.rows > li { padding-inline: var(--s5); }
+.rows > li:last-child { border-bottom: 0; }
+.rows > li:hover { background: var(--pen-wash); }
+.row-title h3 a, .law-row h3, .law-row h3 a { color: var(--pen); }
+.law-row .feed code { background: var(--pen-wash); color: var(--pen); }
+@media (max-width: 480px) { .rows > li { padding-inline: var(--s4); } }
+
+/* 4. sections: heading gets a short blue rule instead of a full-width line */
+body:not([data-page="home"]) .section { border-top: 0; }
+body:not([data-page="home"]) .section > h2, body:not([data-page="home"]) .section-head h2 { position: relative; padding-top: var(--s3); }
+body:not([data-page="home"]) .section > h2::before, body:not([data-page="home"]) .section-head h2::before { content: ""; position: absolute; top: 0; left: 0; width: 48px; border-top: 3px solid var(--pen); }
+
+/* 5. bill page side column: panels with blue headers */
+.bill-grid aside { gap: var(--s5); padding-top: var(--s6); }
+.bill-grid aside > section { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; padding: 0 var(--s4) var(--s4); }
+.bill-grid aside > section > h2 { margin: 0 calc(-1 * var(--s4)) var(--s4); padding: var(--s2) var(--s4); background: var(--pen); color: #fff; }
+.bill-grid aside a { color: var(--pen); }
+.done .dot { background: var(--pen); border-color: var(--pen); }
+.cur .dot { border-color: var(--pen); box-shadow: inset 0 0 0 3px var(--sheet), inset 0 0 0 9px var(--pen); }
+.dot { background: var(--sheet); }
+.progress li::before { border-left-color: var(--tint-rule); }
+
+/* 6. comparison units and one signal: quote and facts in panels */
+.unit { border-top: 0; }
+.unit-head h3 { color: var(--ink); }
+.unit-head h3 .law { color: var(--pen); }
+.quote, .redline { background: var(--sheet); border: 1px solid var(--tint-rule); }
+.facts { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s4) var(--s5); }
+.facts dt { color: var(--ink-2); font-weight: 600; }
+.viewswitch button[aria-pressed="true"] { background: var(--pen); }
+.viewswitch, .viewswitch button + button { border-color: var(--pen); }
+caption { color: var(--pen); }
+th { border-bottom-color: var(--pen); }
+.tablewrap { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+.tablewrap th:last-child, .tablewrap td:last-child { padding-right: 0; }
+
+/* 7. how it works: contents on a blue tint, measured numbers as white panels */
+.toc { background: var(--tint); border: 1px solid var(--tint-rule); border-radius: var(--radius); padding: var(--s4) var(--s5) var(--s4) calc(var(--s5) + 1.2em); }
+.toc a { color: var(--pen); }
+.measure > div { background: var(--sheet); border: 1px solid var(--rule-2); border-top: 3px solid var(--pen); border-radius: var(--radius); padding: var(--s4) var(--s5); }
+.measure .big { color: var(--pen); }
+
+/* 8. messages and stand-alone boxes */
+.msg { background: var(--sheet); border-color: var(--rule-2); }
+.msg--dashed { background: var(--paper); }
+.msg h3 { color: var(--pen); }
+.standing { border-top-color: var(--tint-rule); }
+
+/* 9. footer on a quiet wash, so the page never ends in plain white */
+.site-foot { background: var(--paper-2); border-top-color: var(--tint-rule); }
+.site-foot h2 { color: var(--pen); }
+
+@media (max-width: 980px) { .bill-grid aside { padding-top: var(--s5); border-top: 0; } }
+@media print {
+  body:not([data-page="home"]) .page-head::before, body[data-page="signal"] .read > p.small:first-child::before { display: none; }
+  .bill-grid aside > section > h2 { background: #fff; color: #000; border-bottom: 1px solid #000; }
+  .rows, .filters, .facts, .measure > div, .toc, .tablewrap, .site-foot { background: #fff !important; }
+}
+@media (forced-colors: active) { .bill-grid aside > section > h2 { border-bottom: 1px solid CanvasText; } }
+
+/* 10. states page: each section's examples sit in one white panel */
+.section > .stack { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s4); }
+@media (max-width: 480px) { .section > .stack { padding: var(--s4); } }
+@media print { .section > .stack { background: #fff; } }
