@@ -225,6 +225,9 @@ section{scroll-margin-top:72px}.case{scroll-margin-top:72px}
 main{min-height:60vh}
 @media (max-width:960px){.panel{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.page-head .field{border-radius:14px}.page-head .field input,.page-head .field button{border-radius:10px}}
+.gap{margin-top:40px;border:1px solid #D8DDEE;border-radius:16px;padding:20px}
+.gap p{margin-top:12px}.gap a{display:inline-block;padding:4px 0}
+.gap blockquote{margin:12px 0 0;padding:12px 16px;background:var(--wash);border-radius:10px;font:1rem/1.55 var(--doc)}
 </style>
 </head>
 <body>
@@ -249,13 +252,13 @@ main{min-height:60vh}
 <div class="band" style="margin-top:0">
 <section class="wrap" id="examples">
   <h1 style="font-size:clamp(2rem,4.4vw,3.2rem);font-weight:800;line-height:1.1">Три сигнала, сверени с докладите на комисиите</h1>
-  <p class="sec-intro">Текстът на тези три примера е сверен с доклада за второ гласуване. Обнародваният текст в „Държавен вестник“ не е сверяван.</p>
+  <p class="sec-intro">Текстът на тези три примера е сверен с доклада за второ гласуване. С обнародвания текст в „Държавен вестник“ е сверена само промяната за социалното осигуряване (§ 102).</p>
 
   <article class="case" id="case-credit">
     <div class="case-side">
       <div class="big">§ 102</div>
       <h3>Социално осигуряване в законопроект за кредитните институции</h3>
-      <span class="docno">Законопроект № 52-602-01-13<br>Внесен: 09.06.2026 г.<br>Гласуване: 09.07.2026 г.</span>
+      <span class="docno">Законопроект № 52-602-01-13<br>Внесен: 09.06.2026 г.<br>Гласуване: 09.07.2026 г.<br>Обнародван: ДВ бр. 67/2026</span>
     </div>
     <div class="case-body" data-copy="credit">
       <p class="change"><del>„16 или 24“</del> → <ins>„16 или 28“</ins></p>
@@ -265,11 +268,13 @@ main{min-height:60vh}
         <dt>Предложение на</dt><dd>н.п. Константин Проданов, по реда на чл. 79, ал. 8, т. 2 от Правилника (без отделен входящ номер)</dd>
         <dt>Комисия</dt><dd>подкрепено от комисията</dd>
         <dt>Пленарна зала</dt><dd>приет в пленарна зала с блоково гласуване на §§ 1–103: 165 за, 8 против, 0 въздържали се. Това не е отделен вот само за § 102.</dd>
+        <dt>Държавен вестник</dt><dd>обнародван в „Държавен вестник“, бр. 67 от 24.07.2026 г.; замяната „16 или 24“ с „16 или 28“ е в обнародвания текст. Прилагането ѝ не сме проверявали.</dd>
       </dl>
       <div class="actions">
         <button class="btn" type="button">Копирай фактите</button>
         <a href="https://www.parliament.bg/api/v1/com-stan/bg/22815" rel="noopener noreferrer" target="_blank">Доклад на комисията</a>
         <a href="https://www.parliament.bg/api/v1/pl-sten/11149" rel="noopener noreferrer" target="_blank">Стенограма от 09.07.2026 г.</a>
+        <a href="https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=244694" rel="noopener noreferrer" target="_blank">Държавен вестник, бр. 67/2026</a>
       </div>
       <p class="standing">Автоматичен сигнал за преглед от човек. Не е оценка на законосъобразността.</p>
     </div>
@@ -289,6 +294,7 @@ main{min-height:60vh}
         <dt>Предложение, подписано от</dt><dd>Константин Проданов, Ангел Янчев, Ангел Георгиев, Елисавета Белобрадова, Красимир Вълчев, Ивайло Шотев, Фатима Йълдъс</dd>
         <dt>Комисия</dt><dd>подкрепено от комисията</dd>
         <dt>Пленарна зала</dt><dd>гласуването за тази промяна не е проверено</dd>
+        <dt>Държавен вестник</dt><dd>тази промяна не е сверена с обнародвания текст</dd>
       </dl>
       <div class="actions">
         <button class="btn" type="button">Копирай фактите</button>
@@ -313,6 +319,7 @@ main{min-height:60vh}
         <dt>Предложение на</dt><dd>н.п. Петър Тодоров и група народни представители, с последваща редакция на Петър Тодоров по чл. 79, ал. 8, т. 2</dd>
         <dt>Комисия</dt><dd>подкрепено от комисията</dd>
         <dt>Пленарна зала</dt><dd>приет в пленарна зала: 131 за, 18 против, 20 въздържали се</dd>
+        <dt>Държавен вестник</dt><dd>обнародването не е проверено</dd>
       </dl>
       <p class="note">Тематично свързано със законопроекта: свързано е с Регламент (ЕС) 2024/1356 за скрининга. Показваме го, защото се променя отделен закон.</p>
       <div class="actions">
@@ -382,7 +389,7 @@ DATA.laws.forEach(l => { const o = el("option"); o.value = l; $("#lawlist").appe
   b.addEventListener("click", () => { $("#q").value = name; find(name); });
   $("#chips").append(b);
 });
-$("#scope").textContent = "Търсенето обхваща " + DATA.billsWithText + " законопроекта от 52-рото НС с прочетен текст и подкрепените добавки, открити в докладите. Не са всички законопроекти. Липсата на резултат не значи, че законът не се променя.";
+$("#scope").textContent = "Търсенето обхваща " + DATA.billsWithText + " законопроекта от 52-рото НС с номер 52-602 и прочетен текст, плюс подкрепените добавки, открити в докладите. Не са всички законопроекти. Липсата на резултат не значи, че законът не се променя.";
 $("#search").addEventListener("submit", e => { e.preventDefault(); find($("#q").value); });
 }
 

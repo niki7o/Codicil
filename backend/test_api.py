@@ -53,6 +53,12 @@ class GoldenData(unittest.TestCase):
         _, stats = get_json("/api/stats")
         self.assertEqual(stats["records"], search("", limit=1)[1]["total"])
 
+    def test_only_the_checked_example_claims_the_state_gazette(self):
+        _, data = get_json("/api/examples")
+        gazette = {x["id"]: dict(x["facts"])["Държавен вестник"] for x in data["items"]}
+        self.assertIn("бр. 67", gazette["case-credit"])
+        self.assertNotIn("бр.", gazette["case-foreigners"] + gazette["case-budget"])
+
     def test_paging(self):
         first = search("закон", limit=5)[1]
         second = search("закон", limit=5, offset=5)[1]

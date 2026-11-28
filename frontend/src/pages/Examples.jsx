@@ -17,7 +17,7 @@ export default function Examples({ hash }) {
     <div className="band" style={{ marginTop: 0 }}>
       <section className="wrap">
         <h1 className="page-title">Три сигнала, сверени с докладите на комисиите</h1>
-        <p className="sec-intro">Текстът на тези три примера е сверен с доклада за второ гласуване. Обнародваният текст в „Държавен вестник“ не е сверяван.</p>
+        <p className="sec-intro">Текстът на тези три примера е сверен с доклада за второ гласуване. С обнародвания текст в „Държавен вестник“ е сверена само промяната за социалното осигуряване (§ 102).</p>
         <Status loading={loading} error={error} onRetry={retry} />
         {data && [...data.items]
           .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))

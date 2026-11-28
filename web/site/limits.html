@@ -225,6 +225,9 @@ section{scroll-margin-top:72px}.case{scroll-margin-top:72px}
 main{min-height:60vh}
 @media (max-width:960px){.panel{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.page-head .field{border-radius:14px}.page-head .field input,.page-head .field button{border-radius:10px}}
+.gap{margin-top:40px;border:1px solid #D8DDEE;border-radius:16px;padding:20px}
+.gap p{margin-top:12px}.gap a{display:inline-block;padding:4px 0}
+.gap blockquote{margin:12px 0 0;padding:12px 16px;background:var(--wash);border-radius:10px;font:1rem/1.55 var(--doc)}
 </style>
 </head>
 <body>
@@ -255,6 +258,7 @@ main{min-height:60vh}
       <h3>Проверено засега</h3>
       <ul>
         <li>В случайна извадка от 30 намерени параграфа всичките 30 изменят друг закон.</li>
+        <li>Извадката е само от законопроектите с номер 52-602 (99 от 288 към 28.11.2026 г.). Тя не казва нищо за останалите видове, а търсенето също обхваща само номера 52-602.</li>
         <li>Проверката е от един проверяващ (AI асистентът Claude), а не от двама независими хора. 14 от записите са от един законопроект.</li>
         <li>Това не измерва пропуснатите случаи и не значи 100% точност.</li>
       </ul>
@@ -269,6 +273,14 @@ main{min-height:60vh}
       </ul>
     </div>
   </div>
+<div class="gap">
+  <h3>Известен пропуск: две промени, които търсенето не показва</h3>
+  <p>Законопроект № 52-653-09-11 за Закона за оръжията не е в обхванатите данни. С предложение № 52-654-04-143 от 09.09.2026 г., подписано от Александър Иванов, Христо Гаджев и Стефан Мирев, се добавят изменения на Закона за устройство на територията (§ 33) и на Закона за подземните богатства (§ 34). Темата им, подземни складове за взривни вещества, е свързана със законопроекта.</p>
+  <blockquote>„(2) С наредбата по ал. 1 се определят минималните изисквания за съхранение на взривни вещества в подземни складове, които технологично обслужват процеса на добив на подземни богатства.“</blockquote>
+  <p>Комисията подкрепя предложението. Приети в пленарна зала на 15.10.2026 г. с блоково гласуване, което обхваща и § 32 и заглавието на раздела: 167 гласували, 156 за, 6 против, 5 въздържали се. Обнародвани в „Държавен вестник“, бр. 99 от 30.10.2026 г.</p>
+  <p><a href="https://www.parliament.bg/bills/52/52-654-04-143.pdf" target="_blank" rel="noopener noreferrer">Предложението</a> · <a href="https://www.parliament.bg/api/v1/com-stan/bg/23980" target="_blank" rel="noopener noreferrer">Доклад на комисията</a> · <a href="https://www.parliament.bg/api/v1/pl-sten/11188" target="_blank" rel="noopener noreferrer">Стенограма</a> · <a href="https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=246672" target="_blank" rel="noopener noreferrer">Държавен вестник, бр. 99/2026</a></p>
+  <p>Сигнал за проверка, намерен при ръчен преглед на екипа, а не от приложението. Не е оценка на законосъобразността.</p>
+</div>
 </section>
 
 
@@ -325,7 +337,7 @@ DATA.laws.forEach(l => { const o = el("option"); o.value = l; $("#lawlist").appe
   b.addEventListener("click", () => { $("#q").value = name; find(name); });
   $("#chips").append(b);
 });
-$("#scope").textContent = "Търсенето обхваща " + DATA.billsWithText + " законопроекта от 52-рото НС с прочетен текст и подкрепените добавки, открити в докладите. Не са всички законопроекти. Липсата на резултат не значи, че законът не се променя.";
+$("#scope").textContent = "Търсенето обхваща " + DATA.billsWithText + " законопроекта от 52-рото НС с номер 52-602 и прочетен текст, плюс подкрепените добавки, открити в докладите. Не са всички законопроекти. Липсата на резултат не значи, че законът не се променя.";
 $("#search").addEventListener("submit", e => { e.preventDefault(); find($("#q").value); });
 }
 
