@@ -14,7 +14,7 @@ Scans of the cited proposals are in `research/samples/pdf/` (source URLs and SHA
 | 5 | Promulgated in State Gazette No. 69 of 31 Jul 2026; § 34 items 1–7 and 9–33, and § 35, in force from 1 Aug 2026. **§ 34 item 8 is in force from 1 Jan 2027** — do not say all of § 34 started in August | ✅ | Promulgated text, § 48, items 2 and 5 |
 | 6 | Anyone with an existing promotion contract on 1 Aug 2026 had to apply for a licence by 15 Aug 2026 (the submitted bill used the date of entry into force as the reference date) | ✅ | Promulgated text, § 35; the final wording matches item III of 52-654-04-116 |
 | 7 | 11 Nov 2026: the Council of Ministers submits Gambling Act amendment bill No. 52-602-01-66: § 1 "Точка 3 се отменя" (item 3 is repealed); § 77 "Издадените лицензи … на афилиейт оператори се прекратяват в сила от 1 януари 2027 г." (issued affiliate licences are terminated as of 1 Jan 2027); § 80: general entry into force 1 Jan 2027. **A proposal, not law** | ✅ submitted | Text of 52-602-01-66.rtf |
-| 8 | The three gambling bills (52-654-01-128, 52-654-01-130, 52-602-01-66) passed first vote on 18 Nov 2026 and were merged into consolidated bill No. 52-653-01-51 (dated 19 Nov); 6 proposals between readings (20–26 Nov 2026) | ✅ | API `bill` (`union_list`) + `proposal_12_list`. **❌ Not checked: whether § 77 is in the consolidated text** |
+| 8 | The three gambling bills (52-654-01-128, 52-654-01-130, 52-602-01-66) passed first vote on 18 Nov 2026 and were merged into consolidated bill No. 52-653-01-51 (dated 19 Nov); 6 proposals between readings (20–26 Nov 2026) | ✅ | API `bill` (`union_list`) + `proposal_12_list`. ✅ Checked by eye: the same licence-termination text is in the consolidated draft as **§ 78** (not § 77); its general entry into force is § 81 (see EXAMPLES.md) |
 | 9 | Between the budget readings, V. Sabrutev proposed (52-654-04-122) a new paragraph in the budget's transitional provisions with a broad ban on gambling advertising **with exceptions** (e.g. state lottery draws, limited facade advertising, small marks on sports kits for adults, the operator's official website). Do not call it a "full ban" without saying so | ✅ submitted; opening wording of the ban not found in the promulgated act | Scan of 52-654-04-122 |
 | 10 | Between readings, K. Prodanov et al. (52-654-04-116) proposed changes to § 34 (banks/e-money institutions, NRA data sharing, affiliates) and to § 35 and others | ✅ submitted; the sampled bank/e-money, NRA data and § 35 wording is in the promulgated act (not compared in full) | Scan of 52-654-04-116 |
 | 11 | Ministry of Finance expects ~€100m additional revenue in 2026 | 🟡 | SBC News, 25 Aug 2026 — do not state as fact on stage |
@@ -36,8 +36,19 @@ Never show a shortened signer list without "and others". Take spellings from the
 ## Other cases
 | Case | Status |
 |---|---|
-| 52-654-04-155 on the Foreigners Act amendment (52-602-01-29) — new § 39 amends the Ombudsman Act | ✅ submitted. The bill passed second vote on 18 Nov 2026; ❌ adoption of § 39 not checked |
+| 52-654-04-155 on the Foreigners Act amendment (52-602-01-29) — new § 39 amends the Ombudsman Act | ✅ submitted. The bill passed second vote on 18 Nov 2026. The proposed § 39 became the committee’s § 38, ✅ **adopted in the plenary** (stenogram `pl-sten/11198`: 131 for, 18 against, 20 abstained; EVIDENCE J). ❌ Promulgated text not checked. The addition is thematically linked to the bill (EVIDENCE V.4) |
 | 52-654-04-182 on the Public Offering of Securities Act amendment (52-602-01-44) — item 3 adds new §§ amending the Government Debt Act | ✅ submitted. 52-654-00-124 (2 Nov 2026) **withdraws only item 3** (the Government Debt Act part); it does not withdraw items 1–2. ❌ The act promulgated in State Gazette No. 104/2026 was not checked |
+
+## Weapons Act amendment: two other laws added between readings (verified by hand; **not found by the pipeline**)
+| Step | Fact | Status |
+|---|---|---|
+| First vote, 26 Aug 2026 | The consolidated text of 52-653-09-11 (§§ 1–25) amends no other law | ✅ https://www.parliament.bg/bills/52/52-653-09-11.pdf |
+| Proposal, 9 Sep 2026 | 52-654-04-143, signed by Александър Иванов, Христо Гаджев, Стефан Мирев: new § 5а in the Spatial Development Act and new art. 85(2) in the Underground Resources Act | ✅ scan + API |
+| Committee report, 12 Oct 2026 | Supports both and proposes them as §§ 33 and 34 (adds "част трета" to the § 5а wording) | ✅ `com-stan/bg/23980` |
+| Plenary, 15 Oct 2026 | Creation of §§ 33 and 34 **adopted** in one block vote that also covered § 32 and the section heading: 156 for, 6 against, 5 abstained | ✅ `pl-sten/11188` |
+| Promulgation | State Gazette No. 99 of 30 Oct 2026: both texts appear in the consolidated laws on lex.bg | 🟡 official gazette text not read |
+
+Both additions concern underground storage of explosives, so they are thematically linked to the bill: say so. This is a "сигнал за проверка"; whether an exception under art. 79(3) applies was not assessed. The case is not in `bills.json` or `auto_cases.json`.
 
 ## Constitutional Court on the 2026 budget
 Decision No. 17 of 20 Oct 2026, case 15/2026, State Gazette No. 99 of 30 Oct 2026: https://www.constcourt.bg/bg/act-10456

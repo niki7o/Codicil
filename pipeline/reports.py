@@ -4,7 +4,7 @@ import glob, html, json, os, re
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "data")
 LAW = re.compile(r"^[„\"“]?\s*§\s*[\w.…\- ]{0,12}?\.?\s*(?:\([^)]*\)\s*)?В\s+((?:Закона|Закон|Кодекса|Кодекс|[А-Я][\w-]+ (?:закон|кодекс))[^(:]{2,200}?)\s*(?:\(|се\s|:)")
-PROP = re.compile(r"^Предложение на\b(.*?)(?:\(№\s*([\d-]+)\))?\s*:?\s*$")
+PROP = re.compile(r"^Предложение (?:на|от)\b(.*?)(?:\(№\s*([\d-]+)\))?\s*:?\s*$")
 
 def clean(t):
     t = html.unescape(re.sub(r"<br\s*/?>", "\n", t)); t = re.sub(r"<[^>]+>", "", t)
@@ -41,7 +41,7 @@ out = []
 for f in glob.glob(f"{BASE}/raw/stan/*.json"):
     sid = int(os.path.basename(f)[:-5]); d = json.load(open(f))
     L = clean(d.get("A_Cm_Stan_text") or "")
-    heads = [i for i, l in enumerate(L) if l.startswith("Предложение на")]
+    heads = [i for i, l in enumerate(L) if l.startswith(("Предложение на", "Предложение от"))]
     for k, h in enumerate(heads):
         end = heads[k + 1] if k + 1 < len(heads) else len(L)
         block = L[h:end]

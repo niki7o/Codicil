@@ -71,7 +71,7 @@ Parser v2 flagged 12 bills with supported additions. Read in the report text, **
 
 | Bill | Added law | Proposer(s) as printed | Committee | Route |
 |---|---|---|---|---|
-| 52-602-01-19 (budget) | Public Enterprises Act | С. Белчев | подкрепя → § 44–45; **adopted** (section D) | чл. 79, ал. 8, т. 2 ПОДНС |
+| 52-602-01-19 (budget) | Public Enterprises Act | 52-654-04-118 (С. Белчев and 7 other MPs; corrected: Белчев alone only edited the transitional wording) | подкрепя → § 44–45; **adopted** (section D) | registered; edit under чл. 79, ал. 8, т. 2 ПОДНС |
 | 52-602-01-29 (Foreigners Act bill) | Health Insurance Act | Б. Божанов (new § 39); Д. Балев (art. 34 para. 2) | подкрепя → committee § 37 | registered / ал. 8, т. 2 |
 | 52-602-01-29 | Ombudsman Act | П. Тодоров и гр. (new § 39); П. Тодоров (amendment) | подкрепя → committee § 38 | registered / ал. 8, т. 2 |
 | 52-602-01-6 | Act on protection of persons endangered in criminal proceedings | П. Тодоров (new § 35) | подкрепя | чл. 79, ал. 8, т. 2 |
@@ -195,7 +195,7 @@ What this does and does not say:
 - Safe sentence for the demo: "В 51-вото НС при около 1 от 5 законопроекта, стигнали до второ четене, комисията подкрепя предложение, което създава параграф в друг закон (кандидати, не са проверени един по един)." Do not say "всеки пети закон" without the word "кандидати".
 
 ## S. Precision check of the passenger detector (28 Nov 2026) — 30 random records
-Method: random sample (seed 28, `data/raw/open/sample30.json`) of 30 of the 215 passenger records in `data/out/bills.json` (52nd Assembly). For each one the quoted paragraph and the lines after it in the bill text (`data/text/{sign}.txt`) were read: is it "§ N. В <law>", a law different from the bill's main law, after the transitional/final heading, followed by real amending items? Done by one reader (Claude), not by two independent people, so it is a first estimate.
+Method: random sample (seed 28, `data/raw/open/sample30.json`) of 30 of the 215 passenger records in `data/out/bills.json` (52nd Assembly, `602` bills only: 99 of 288, so the sample says nothing about the other bill types). For each one the quoted paragraph and the lines after it in the bill text (`data/text/{sign}.txt`) were read: is it "§ N. В <law>", a law different from the bill's main law, after the transitional/final heading, followed by real amending items? Done by one reader (Claude), not by two independent people, so it is a first estimate.
 **Result: 30 of 30 are correct amendments of another law** (two of them, 52-602-01-47 § 12 and 52-602-01-10 § 32, are the last paragraph before the closing line and amend the named law correctly). No false positive found in the sample; this does not prove 100% (95% upper bound on the error rate for 0 of 30 is about 10%).
 **But relevance is a separate question, and it is the bigger finding:**
 - 14 of the 30 sampled records come from one bill, 52-602-01-3 (a new anti-corruption law, 76 laws listed). Its paragraphs are mostly reference swaps ("думите „Закона за Сметната палата“ се заменят със „Закона за противодействие на корупцията …“"). That is a normal consequential amendment, not something added on the side.

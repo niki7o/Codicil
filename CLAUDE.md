@@ -35,7 +35,7 @@ Base `https://www.parliament.bg/api/v1/`, JSON, no authentication.
 
 ## Report parser (pipeline/diffreport.py)
 Splits a second-reading report into units (§ / чл.): bill text → decision line (`подкрепя текста на вносителя`, `…и предлага следната редакция на`, `предлага да се създаде нов §`, `не подкрепя`, `предлага § N да бъде отхвърлен`, draft template) → committee text; MP proposals (`Предложение на/от н.п. …`) with decisions. Diff at paragraph level, then laws named (`§ N. В Закона за … (обн., ДВ …)`), then numbers/dates at word level (known flaw to fix: numbers with thousand separators are split, "10 346,7" → "346,7"). Anything it cannot place goes to `unparsed` and is counted; the UI shows a link instead of a guess.
-Measured (rules written on 2026 reports, 2025 reports are the test; `pipeline/eval_diff.py` → `data/out/eval.json`): decision lines placed 2026 ≈ 97%, 2025 ≈ 91%; "structurally consistent" rewritten units 2026 89%, 2025 75%. One rule fix was made after the first 2025 run, so 2025 is not fully independent. No manual random sample yet (planned: 30 paragraphs).
+Measured (rules written on 2026 reports, 2025 reports are the test; `pipeline/eval_diff.py` → `data/out/eval.json`): "structurally consistent" rewritten units 2026 89%, 2025 75%. One rule fix was made after the first 2025 run, so 2025 is not fully independent. No manual random sample yet (planned: 30 paragraphs). The "decision lines placed" percentage was removed: its numerator (parsed units + proposals) is not a subset of its denominator (decision lines), so `data/out/eval.json` gives 5945 / 5878 = 101.1% for 2026. It is not an accuracy figure for either year.
 Count only real amendments (`§ N. В <закон> … се правят следните изменения / се изменя така / се отменя`), never mere references ("по реда на Закона за…"). Normalise grammatical case (Закона/Закон), OCR errors (ь↔ъ, Latin letters inside Cyrillic). Passenger detector accuracy: 30/30 on a random sample (EVIDENCE S).
 
 ## Stack (decision, see CONCEPT 7)
@@ -65,7 +65,7 @@ Local-only files stay ignored (`.claude/launch.json`, `settings.local.json`). Ho
 
 ## Commands
 ```
-python3 pipeline/fetch_all.py && python3 pipeline/extract.py   # download bills and reports, extract docx/rtf
+python3 pipeline/fetch_all.py 166934 167669 && python3 pipeline/extract.py   # first and last bill id (52nd Assembly on 28 Nov 2026; raise the last id for newer bills); download, extract docx/rtf
 python3 pipeline/detect.py && python3 pipeline/reports.py      # passengers; proposals in reports
 python3 pipeline/auto.py                                       # plenary vote lines (stenograms)
 python3 pipeline/diffreport.py --all                           # report → units + diffs (data/out/diff_all.json)

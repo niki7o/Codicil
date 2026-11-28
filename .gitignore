@@ -18,3 +18,5 @@ data/out/diff_dev.json
 data/out/report_proposals.json
 web/index.html
 web/sravnenie.html
+frontend/dist/
+backend/.venv/
