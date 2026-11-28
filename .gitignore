@@ -1,0 +1,8 @@
+data/raw/
+__pycache__/
+bin/
+obj/
+*.db
+.env
+ai/.env
+node_modules/
