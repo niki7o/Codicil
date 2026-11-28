@@ -12,6 +12,8 @@ Everything is derived from the report itself; nothing is inferred. Lines the par
 Usage: python3 pipeline/diffreport.py 22815 24451 23158   (dev cases)   |   --all  (every report in data/raw/stan)
 """
 import difflib, glob, html, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lawrefs import amendments
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "data")
 
@@ -36,22 +38,20 @@ def stance(d):
     if "подкрепя" in d: return "supported"
     return "unclear"
 
-def law_name(rest):
-    m = re.split(r"\s*\(|\s+се\s+|:|\s+поради\s+|\s+и\s+в\s+ЗИД", rest, maxsplit=1)[0].strip().rstrip(",")
-    w = m.split()
-    ok = bool(w) and w[0][0].isupper() and any(re.match(r"(закон|кодекс)", x, re.I) for x in w[:4])
-    n = re.sub(r"\s+", " ", m).strip(" .")
-    n = re.sub(r"^Закон за изменение и допълнение на ", "", n)
-    n = re.sub(r"^Закона\b", "Закон", n); n = re.sub(r"^Кодекса\b", "Кодекс", n); n = re.sub(r"^Търговския закон", "Търговски закон", n)
-    return n if ok else None
+def law_name(name):
+    # normalise a law name found by lawrefs.amendments (the strict "changes another law" rule)
+    n = re.sub(r"\s+", " ", name).strip(" .")
+    n = re.sub(r"^Закон(?:а|ът)? за изменение и допълнение на ", "", n)
+    n = re.sub(r"^Закона\b|^Законът\b", "Закон", n); n = re.sub(r"^Кодекса\b|^Кодексът\b", "Кодекс", n)
+    n = re.sub(r"^Търговския закон", "Търговски закон", n)
+    return n or None
 
 def laws_in(lines):
+    # laws that these lines actually amend or repeal; a law that is only mentioned is not counted
     out = []
-    for l in lines:
-        m = PAR_LAW.match(l)
-        if m:
-            n = law_name(m.group(1))
-            if n and n not in out: out.append(n)
+    for a in amendments(lines):
+        n = law_name(a["name"])
+        if n and n not in out: out.append(n)
     return out
 
 def toks(lines): return re.findall(r"\S+", " ".join(lines).replace("„", '"').replace("“", '"').replace("”", '"'))
@@ -157,6 +157,65 @@ def finish(parsed):
         out.append(r)
     return {"mainLaw": parsed["mainLaw"], "units": out, "unparsed": parsed["unparsed"]}
 
+# --- baseline: what counts as "already in the bill" -------------------------------------------------------------
+# A law is "added by the committee" only if the bill does not amend it ANYWHERE (not just in the same paragraph).
+# For a consolidated bill ("общ законопроект", built after first reading from several bills) the report's bill text
+# is the merged text, so the baseline is the ORIGINAL bills it was built from (bills.json mergedFrom, their texts in
+# data/text/); if an original has no text the result is marked "unverifiable". Laws in the merged text that are in
+# none of the originals were added during consolidation and get their own signal.
+def lkey(n):
+    return re.sub(r"\s+", " ", (law_name(n) or n).lower())[:30]
+
+_BILLS = None
+def bills_index():
+    global _BILLS
+    if _BILLS is None:
+        p = f"{BASE}/out/bills.json"
+        _BILLS = {b["sign"]: b for b in json.load(open(p, encoding="utf-8"))} if os.path.exists(p) else {}
+    return _BILLS
+
+def text_laws(sign):
+    """Laws a bill amends in its full text, as detect.py found them (bills.json passengers + mainLaw), or None if
+    the bill has no text. Same source as reports.py; detect.py also handles texts whose "§ N." numbering was lost
+    in the docx extraction (Word auto-numbering)."""
+    b = bills_index().get(sign)
+    if not b or not b.get("hasText"): return None
+    laws = {lkey(p["law"]) for p in b.get("passengers") or []} | ({lkey(b["mainLaw"])} if b.get("mainLaw") else set())
+    # passengers are only the amendments after the ПЗР heading; a short bill without that heading can still amend
+    # another law in its body (51-502-01-12 § 3, Criminal Code), so add every numbered amending paragraph too
+    p = f"{BASE}/text/{sign}.txt"
+    if os.path.exists(p):
+        laws |= {lkey(a["name"]) for a in amendments(open(p, encoding="utf-8").read().split("\n"))}
+    return laws
+
+def apply_baseline(r):
+    b = bills_index().get(r.get("bill")) or {}
+    merged = b.get("mergedFrom") or []
+    bill_wide = {lkey(n) for u in r["units"] for n in u["otherLawsBill"]}
+    if merged:
+        origs = [x["sign"] for x in merged if x.get("sign")]
+        per = {s: text_laws(s) for s in origs}
+        readable = [s for s, v in per.items() if v is not None]
+        base = set().union(*(per[s] for s in readable)) if readable else set()
+        for s in origs:
+            ml = (bills_index().get(s) or {}).get("mainLaw")
+            if ml: base.add(lkey(ml))
+        complete = len(readable) == len(merged)
+        r["baseline"] = {"type": "originals", "originals": [x.get("sign") or x.get("title") for x in merged],
+                         "withText": len(readable), "total": len(merged), "complete": complete}
+        # only claim "added during consolidation" when every original could be read
+        r["addedInConsolidation"] = sorted({n for u in r["units"] for n in u["otherLawsBill"] if lkey(n) not in base}) if complete else []
+        base |= bill_wide
+    else:
+        base = bill_wide
+        r["baseline"] = {"type": "bill", "complete": True}
+        r["addedInConsolidation"] = []
+    for u in r["units"]:
+        u["otherLawsAddedByCommittee"] = [n for n in u["otherLawsAddedByCommittee"] if lkey(n) not in base]
+        u["addedCheck"] = (("verified" if r["baseline"]["complete"] else "unverifiable")
+                           if u["otherLawsAddedByCommittee"] else None)
+    return r
+
 def stan_to_bill():
     m = {}
     for f in glob.glob(f"{BASE}/raw/bill/*.json"):
@@ -177,7 +236,7 @@ def run(ids):
         placed = len(r["units"]) + sum(len(u["proposals"]) for u in r["units"])
         r.update({"stan": int(sid), "bill": sign, "title": title, "date": d.get("A_Cm_Stan_date"), "decisionLines": n_dec,
                   "placed": placed, "unparsedCount": len(r["unparsed"]), "lines": len(lines)})
-        res.append(r)
+        res.append(apply_baseline(r))
     return res
 
 if __name__ == "__main__":

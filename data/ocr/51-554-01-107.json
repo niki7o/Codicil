@@ -1,0 +1,17 @@
+{
+ "source": "ocr",
+ "label": "прочетено автоматично от сканиран документ — провери в оригинала",
+ "bill": "51-554-01-107",
+ "pdf": "51-554-01-107.pdf",
+ "pdf_url": "https://www.parliament.bg/bills/51/51-554-01-107.pdf",
+ "pdf_sha256": "2ca721413f18cf540f71be30c4fe7237e8ed7b91f573a4c07db3edb790ccb77f",
+ "pages_estimated": 5,
+ "calls": 1,
+ "chars": 4870,
+ "model": "gemini-3.5-flash-lite",
+ "prompt": "ocr-v1",
+ "api": "interactions 2026-05-20",
+ "tokens_in": 2805,
+ "tokens_out": 1856,
+ "created": "2026-11-28T20:45:15+00:00"
+}

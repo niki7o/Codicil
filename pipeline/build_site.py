@@ -34,6 +34,26 @@ def _n(l):
     m = re.match(r"^(?:§|Чл\.)\s*(\d+[а-я]?)\.", l); return m.group(1) if m else None
 def _ok(u):
     lab = re.search(r"\d+[а-я]?", u["label"]); return bool(lab) and bool(u["billText"]) and _n(u["billText"][0]) == lab.group(0)
+# AI summaries (pipeline/summarize.py): only those that passed the gate and were made with the CURRENT prompt
+# version (older versions are kept in the cache but not shown), latest per (report, paragraph);
+# shown next to the diff / the new text with "AI резюме — провери в оригинала", never alone
+from summarize import PROMPT_VERSION
+ai, ai_flag = {}, {}
+_sp = f"{B}/data/ai/summaries.jsonl"
+if os.path.exists(_sp):
+    for line in open(_sp, encoding="utf-8"):
+        try: s = json.loads(line)
+        except ValueError: continue
+        if s.get("prompt") != PROMPT_VERSION: continue
+        f = s.get("ai_flags") or {}
+        # reject unless proven (prompt v5): a summary is shown only if it passed the gate AND the AI proved the change
+        if f.get("status") == "accepted" and s.get("gate", {}).get("passed") and s.get("summary"):
+            ai[(s["stan"], s["label"])] = s["summary"]
+        if f.get("status") == "rejected":
+            ai_flag[(s["stan"], s["label"])] = {
+                "rejected": True, "otherLaws": s.get("otherLaws") or [],
+                "notes": ["AI не потвърди промяна в друг закон" if s.get("otherLaws") else "AI не потвърди промяна по същество"],
+                "reason": f.get("reason") or ""}
 cmp_rows = []
 for r in json.load(open(f"{B}/data/out/diff_all.json")):
     if not (r["bill"] or "").startswith("52-") or not r["units"] or not (r["date"] or "").startswith("2026"): continue
@@ -43,10 +63,17 @@ for r in json.load(open(f"{B}/data/out/diff_all.json")):
         props = [{"who": p["proposers"][:160], "no": p["number"], "stance": p["stance"], "laws": p["otherLaws"], "text": " ".join(p["text"])[:420] if p["otherLaws"] else ""} for p in u["proposals"]]
         if not (changed or u["decision"] in ("new", "dropped", "pending") or u["otherLawsBill"] or props): continue
         us.append({"label": u["label"], "dec": u["decision"], "ok": u["decision"] != "rewritten" or _ok(u),
-                   "diff": u["diff"] if changed and _ok(u) else None, "text": " ".join(u["committeeText"])[:600] if u["decision"] == "new" and u["committeeText"] else None,
-                   "added": u["otherLawsAddedByCommittee"], "inBill": u["otherLawsBill"], "props": props})
+                   "diff": u["diff"] if changed and _ok(u) else None,
+                   "ai": ai.get((r["stan"], u["label"])) if (changed and _ok(u)) or u["decision"] == "new" else None,
+                   "aiFlag": ai_flag.get((r["stan"], u["label"])), "text": " ".join(u["committeeText"])[:600] if u["decision"] == "new" and u["committeeText"] else None,
+                   # an "adds another law" finding the AI did not prove is rejected: not counted, not flagged, but
+                   # still listed under aiFlag so a reader can see what the code found and why it was dropped
+                   "added": [] if (ai_flag.get((r["stan"], u["label"])) or {}).get("otherLaws") else u["otherLawsAddedByCommittee"],
+                   "check": u.get("addedCheck"), "inBill": u["otherLawsBill"], "props": props})
     if us:
-        cmp_rows.append({"bill": r["bill"], "title": r["title"], "date": r["date"], "report": f"https://www.parliament.bg/api/v1/com-stan/bg/{r['stan']}", "url": link(r["bill"]), "units": us,
+        cmp_rows.append({"bill": r["bill"], "title": r["title"], "date": r["date"],
+                         "baseline": r.get("baseline") or {"type": "bill", "complete": True},
+                         "addedInConsolidation": r.get("addedInConsolidation") or [], "report": f"https://www.parliament.bg/api/v1/com-stan/bg/{r['stan']}", "url": link(r["bill"]), "units": us,
                          "nUnits": len(r["units"]), "nChanged": sum(1 for u in us if u["diff"]), "nAdded": sum(1 for u in us if u["added"] or u["dec"] == "new")})
 cmp_rows.sort(key=lambda x: (-x["nAdded"], -x["nChanged"]))
 data["compare"] = cmp_rows

@@ -18,11 +18,14 @@ It has two purposes: **prevention** (an early flag for people who follow a law: 
 
 ## Status (28 Nov 2026)
 Built: data fetchers (public GET, ~1 req/s, cached), bill-text extraction (docx/rtf), detector for paragraphs amending other laws, committee-report parser and diff, held-out evaluation, plenary-vote lookup, static page generator.
-Not built yet: read-only API server, SQLite load, per-law RSS, signal classification, AI summary (DeepSeek), OCR for scanned PDFs (Gemini), manual accuracy checks. See `docs/PLAN.md`.
+Not built yet: read-only API server, SQLite load, per-law RSS, signal classification, manual accuracy checks (the AI summary with OpenAI and OCR with Gemini are built: `pipeline/summarize.py`, `pipeline/ocr.py`). See `docs/PLAN.md`.
 
 ## Run what exists
 ```
-python3 pipeline/fetch_all.py && python3 pipeline/extract.py   # download bills and reports, extract docx/rtf
+python3 pipeline/fetch_all.py --since 2025-01 --reports      # bills + adopted laws since 2025 (+ second-reading reports)
+python3 pipeline/extract.py                                    # extract docx/rtf
+python3 pipeline/ocr.py --dry-run --assembly 52                # OCR plan for bills that exist only as scanned PDF (no API calls)
+python3 pipeline/ocr.py --assembly 52 --max-usd 5             # OCR with Gemini -> data/ocr/, stops before ~$5 (needs .env, see below)
 python3 pipeline/detect.py && python3 pipeline/reports.py      # paragraphs amending other laws; proposals in reports
 python3 pipeline/auto.py                                       # plenary vote lines from stenograms
 python3 pipeline/diffreport.py --all                           # report → units + diffs
@@ -30,6 +33,34 @@ python3 pipeline/eval_diff.py                                  # held-out evalua
 python3 pipeline/build_site.py                                 # writes web/index.html (static, offline)
 ```
 Python 3 standard library only. Raw downloads go to `data/raw/` (not committed).
+
+### Daily update (12:00)
+`pipeline/daily.sh` runs the whole pipeline once and only adds what is new: `fetch_all.py --reports` (new bills and files; bills still in progress are refreshed once a day, finished ones never), `ocr.py` (new scanned bills, daily cap `OCR_DAILY_USD`, default $0.50; skipped without `.env`), then `extract`, `detect`, `reports`, `auto`, `diffreport`, `eval_diff`, `build_site`. A failing step is logged and the rest still run. It holds a lock and skips the day if a `fetch_all.py`/`ocr.py` run is already going. Log: `data/raw/logs/daily-YYYY-MM-DD.log` (30 days kept).
+On macOS it is scheduled with launchd (`ops/com.stowaway.daily.plist`, every day at 12:00; if the Mac is asleep, it runs on wake):
+```
+cp ops/com.stowaway.daily.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.stowaway.daily.plist
+launchctl kickstart gui/$(id -u)/com.stowaway.daily      # run now
+launchctl bootout gui/$(id -u)/com.stowaway.daily        # remove
+DRY_RUN=1 pipeline/daily.sh                              # print the steps only
+```
+The plist contains absolute paths for one checkout; edit them for another machine. macOS may block background access to `~/Desktop`: if `data/raw/logs/launchd.log` shows "Operation not permitted", give `/bin/bash` Full Disk Access (System Settings → Privacy & Security) or move the repo out of Desktop.
+
+### AI summary setup
+`pipeline/summarize.py` writes 1–2 Bulgarian sentences per committee change that amends another law (by default: new paragraphs the committee creates and rewritten paragraphs that add such an amendment; `--scope all` adds every routine rewrite), through OpenAI's Responses API. Input: only that paragraph's bill text and committee text (for a new paragraph: only its text). Add to the untracked `.env`:
+```
+AI_API_KEY=<your OpenAI API key>
+AI_MODEL=<a model id from developers.openai.com/api/docs/models, e.g. gpt-6-luna>
+```
+Every summary passes a gate before use (numbers, months, чл./ал./т./§ references and law names must occur in the source; forbidden words are rejected; `tests/test_summarize_gate.py`). Results are cached in `data/ai/summaries.jsonl`; only passed summaries reach the page, labelled "AI резюме — провери в оригинала". `--dry-run` shows the work and cost; `--max-usd` caps it (prices: `AI_PRICE_IN`, `AI_PRICE_OUT`, default gpt-6-luna $0.10/$0.50 per 1M). Scopes on 28 Nov: `signals` 63 paragraphs (~$0.01, changes to another law only); `focus` (default) 389 (~$0.08: signals + 52nd-Assembly rewrites whose content changed); `all` 824 (~$0.17). The daily run adds new ones with `AI_DAILY_USD` (default $0.30).
+
+### OCR setup
+`pipeline/ocr.py` reads two values from an untracked `.env` file in the repo root (never commit it):
+```
+OCR_API_KEY=<your Gemini API key from aistudio.google.com>
+OCR_MODEL=<a model id from aistudio.google.com/docs/models, e.g. gemini-3.5-flash-lite>
+```
+Output goes to `data/ocr/{file}.txt` with a provenance record `data/ocr/{file}.json` (`source=ocr`, model, PDF SHA-256, tokens).
+Cost control: `--max-usd N` stops before the estimated spend passes N (prices for gemini-3.5-flash-lite: $0.30 / $2.50 per 1M input/output tokens; override with `OCR_PRICE_IN`, `OCR_PRICE_OUT`); `OCR_MIN_GAP` sets seconds between calls (default 8, free-tier friendly). Measured: ~560 input + ~570 output tokens per page. On HTTP 429 that persists, the run stops cleanly; rerun later. Gemini sometimes refuses a transcription with `code: recitation` (its filter against reproducing published text); those PDFs are logged as `ERR` and left for the offline fallback. OCR text is shown only with "прочетено автоматично от сканиран документ — провери в оригинала" and a link to the PDF.
 
 ## Documentation map
 | File | What it holds |
