@@ -36,6 +36,12 @@ NEW_RULES = re.compile(r"се\s+създава(?:т)?\s+(?:нов[аиоя]?\s+)
                        r"|\bтакса\b|\bтакси\b|\bглоба\b|имуществена санкция|\bлиценз", re.I)
 CREATED = re.compile(r"се\s+създава(?:т)?\s+(?:нов[аиоя]?\s+)?((?:чл\.|глава|раздел|ал\.|т\.)\s*[\dа-яА-Я]+[а-я]?(?:\s*(?:и|,)\s*\d+[а-я]?)*)", re.I)
 AMOUNT = re.compile(r"(\d{1,3}(?: \d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s+(евро|лв\.|лева)")
+# where the bill's own text ends: the signature block, the explanatory memorandum and the impact assessment follow it.
+# Without this the LAST amending paragraph ran to the end of the file, so words or amounts in the memorandum
+# ("такси", "глоба", "лиценз", "… лв.") made it look as if the paragraph created new rules (10 signals, 7 cards with
+# amounts from the memorandum, 29 Nov). Annexes ("Приложение № N") are part of the law and are not an end.
+END_OF_BILL = re.compile(r"^\s*(?:М\s*О\s*Т\s*И\s*В\s*И\b|МОТИВИ\b|Мотиви\b|Частична предварителна оценка|"
+                         r"ОЦЕНКА НА ВЪЗДЕЙСТВИЕТО|ВНОСИТЕЛИ?\s*:|Вносители?\s*:|ПРЕДСЕДАТЕЛ НА НАРОДНОТО СЪБРАНИЕ)")
 CITE = re.compile(r"\((?:[^()]|\([^()]*\)){0,3000}?(?:обн\.|ДВ[\s,.])(?:[^()]|\([^()]*\)){0,3000}?\)")
 REF = re.compile(r"(?:§|чл\.|ал\.|т\.|б\.|буква|точка|алинея|член|параграф)\s*\d+[а-я]?(?:\s*(?:[-–,и]|до)\s*\d+[а-я]?)*", re.I)
 NUM = re.compile(r"\d{1,3}(?: \d{3})+(?:,\d+)?|\d+(?:,\d+)?")
@@ -62,6 +68,13 @@ def bill_ids():
             continue
         if d.get("L_Act_sign"): ids[d["L_Act_sign"]] = d.get("L_Act_id")
     return ids
+
+
+def paragraph_end(lines, i):
+    """Index of the first line after the paragraph that starts at line i: the next "§ N.", a section heading, or the
+    end of the bill's own text (END_OF_BILL: signatures, memorandum, impact assessment)."""
+    return next((j for j in range(i + 1, len(lines)) if re.match(r"^\s*[§$]\s*\d+[а-я]?\.", lines[j])
+                 or re.match(r"^\s*(ЗАКЛЮЧИТЕЛН|ПРЕХОДН|ДОПЪЛНИТЕЛН)", lines[j]) or END_OF_BILL.match(lines[j])), len(lines))
 
 
 def own_law(bill, law):
@@ -113,9 +126,7 @@ def build():
             law = diffreport.law_name(a["name"]) or a["name"]
             if own_law(b, a["name"]) or (a["par"], law) in seen: continue
             seen.add((a["par"], law))
-            nxt = next((j for j in range(a["i"] + 1, len(lines)) if re.match(r"^\s*[§$]\s*\d+[а-я]?\.", lines[j])
-                        or re.match(r"^\s*(ЗАКЛЮЧИТЕЛН|ПРЕХОДН|ДОПЪЛНИТЕЛН)", lines[j])), len(lines))
-            text = " ".join(l.strip() for l in lines[a["i"]:nxt])
+            text = " ".join(l.strip() for l in lines[a["i"]:paragraph_end(lines, a["i"])])
             if not NEW_RULES.search(text): continue
             # only what the text states plainly: that it creates provisions, and the amounts it names (listing which
             # provisions would need the structure of the amended law, so it is not attempted)
