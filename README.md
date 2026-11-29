@@ -63,13 +63,12 @@ Output goes to `data/ocr/{file}.txt` with a provenance record `data/ocr/{file}.j
 Cost control: `--max-usd N` stops before the estimated spend passes N (prices for gemini-3.5-flash-lite: $0.30 / $2.50 per 1M input/output tokens; override with `OCR_PRICE_IN`, `OCR_PRICE_OUT`); `OCR_MIN_GAP` sets seconds between calls (default 8, free-tier friendly). Measured: ~560 input + ~570 output tokens per page. On HTTP 429 that persists, the run stops cleanly; rerun later. Gemini sometimes refuses a transcription with `code: recitation` (its filter against reproducing published text); those PDFs are logged as `ERR` and left for the offline fallback. OCR text is shown only with "прочетено автоматично от сканиран документ — провери в оригинала" and a link to the PDF.
 
 ## Web app and API
-- **API** (`backend/codicil_api/main.py`): FastAPI, read-only (GET/HEAD), data held in memory from the committed JSON. `/api/web` returns everything the web app shows (generated into `data/out/web.json` by `scripts/build_web_data.py`); `/api/web/bills/{sign}` returns one bill's comparison. Other endpoints and the security settings: `backend/README.md`.
+- **API and web server** (`backend/main.py`, the one server): FastAPI, read-only (GET/HEAD), reads the JSON the pipeline writes to `data/out/`. `/api/signals` and `/api/laws` feed every page (all signal types), `/api/bills/{sign}/text` the full first- vs second-reading comparison with proposals, `/api/feed/{law}.xml` the RSS feeds, `/api/export.csv` all signals with source link and SHA-256; after `npm run build` it also serves the site. Endpoints and protections: `backend/README.md`.
 - **Web app** (`web/`): React 19 + Vite. At startup it loads `/api/web`; if the API cannot be reached it uses the saved copy `web/public/data/web.json` and says so on the page. Details: `web/README.md`.
 ```
 python3 scripts/build_web_data.py      # data/out/web.json (API) and web/public/data/web.json (saved copy)
 cd web && npm ci && npm run build && cd ..
-cd backend && python3 -m venv .venv && .venv/bin/pip install fastapi uvicorn
-.venv/bin/python -m uvicorn codicil_api.main:app --port 5080     # http://localhost:5080
+cd backend && uv run fastapi run main.py --port 5080               # http://localhost:5080: the site and /api
 ```
 Development with hot reload: `cd web && npm run dev` (http://localhost:5174, `/api` proxied to :5080). Without the back end: `python3 scripts/offline.py` serves `web/dist` from the saved copy.
 

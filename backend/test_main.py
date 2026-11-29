@@ -85,3 +85,50 @@ def test_spoofed_forwarded_for_does_not_reset_the_limit(client):
 def test_large_answers_are_compressed(client):
     r = client.get(f"/api/bills/{SIGN}/text", headers={"Accept-Encoding": "gzip"})
     assert r.headers.get("content-encoding") == "gzip"
+
+
+# --- golden data and the endpoints moved here from the former backend/codicil_api (its test_api.py) -------------
+
+def test_gambling_paragraph_from_budget(client):
+    # docs/FACTS.md, the gambling case: budget 52-602-01-19 § 34 amends the Gambling Act (affiliate operators, 6 000 евро)
+    d = client.get("/api/signals", params={"law": "Закон за хазарта"}).json()
+    hit = [s for s in d["signals"] if s["bill"] == "52-602-01-19" and s["label"] == "§ 34"]
+    assert len(hit) == 1 and hit[0]["type"] == "passenger"
+    assert "6 000 евро" in hit[0]["quote"] and len(hit[0]["sha256"]) == 64
+
+
+def test_added_social_security_paragraph(client):
+    # EVIDENCE V.2: Credit Institutions bill, new § 102 changes the Social Security Code between the readings
+    d = client.get("/api/signals", params={"type": "law", "bill": SIGN}).json()
+    assert ("нов § 102", "Кодекс за социално осигуряване") in [(s["label"], s["law"]) for s in d["signals"]]
+
+
+def test_every_signal_has_law_source_link_and_hash(client):
+    for s in client.get("/api/export/snapshot").json()["signals"]:
+        assert s["law"] and s["links"], s["id"]
+        assert len(s.get("sha256") or "") == 64, s["id"]
+        for _, url in s["links"]:
+            assert url.startswith(("https://www.parliament.bg/", "https://parliament.bg/", "https://dv.parliament.bg/")), url
+
+
+def test_stats_agree_with_signals(client):
+    assert client.get("/api/stats").json()["signals"] == client.get("/api/signals").json()["count"]
+
+
+def test_unknown_signal_type_is_refused(client):
+    assert client.get("/api/signals", params={"type": "other"}).status_code == 422
+    assert client.get("/api/signals", params={"bill": SIGN + "x"}).status_code == 422
+
+
+def test_csv_export_is_safe_for_spreadsheets(client):
+    r = client.get("/api/export.csv")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert main.spreadsheet_safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and main.spreadsheet_safe("§ 34") == "§ 34"
+
+
+def test_rss_feed_per_law(client):
+    r = client.get("/api/feed/zakon-za-hazarta.xml")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/rss+xml")
+    assert "<rss" in r.text and "52-602-01-19" in r.text and "Не е оценка на законосъобразността" in r.text
+    for bad in ("nyama", "..%2f..%2fetc", "a" * 200):
+        assert client.get(f"/api/feed/{bad}.xml").status_code == 404, bad

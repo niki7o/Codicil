@@ -173,6 +173,31 @@ def build():
         if k not in used:
             out.append({**t, "laws": [t["law"]], "checked": True, "handPicked": True,
                         "reportIso": t.get("reportIso"), "kind": "checked"})
+    # every signal names its source document with an official link and a SHA-256 (rule 1): the committee report's text
+    # as served by the API (same convention as scripts/build_web_data.py) or the downloaded bill file
+    import hashlib
+    sha_cache = {}
+    def sha_report(stan):
+        if stan not in sha_cache:
+            f = os.path.join(ROOT, "data", "raw", "stan", f"{stan}.json")
+            t = json.load(open(f, encoding="utf-8")).get("A_Cm_Stan_text") or "" if os.path.exists(f) else None
+            sha_cache[stan] = hashlib.sha256(t.encode("utf-8")).hexdigest() if t is not None else None
+        return sha_cache[stan]
+    def sha_file(u):
+        name = (u or "").rsplit("/", 1)[-1]
+        f = os.path.join(ROOT, "data", "raw", "files", name)
+        if not name or not os.path.exists(f): return None
+        if f not in sha_cache: sha_cache[f] = hashlib.sha256(open(f, "rb").read()).hexdigest()
+        return sha_cache[f]
+    for s in out:
+        stan = (re.search(r"/com-stan/bg/(\d+)", s.get("reportUrl") or "") or [None, None])[1]
+        if stan:
+            s["sha256"] = sha_report(int(stan)); s["links"] = [["Доклад на комисията", s["reportUrl"]]]
+        elif s.get("sourceUrl"):
+            s["sha256"] = sha_file(s["sourceUrl"]); s["links"] = [["Текст на законопроекта", s["sourceUrl"]]]
+        else:
+            s["links"] = []
+        if s.get("stenogram"): s["links"].append(["Стенограма", s["stenogram"]])
     out.sort(key=lambda s: (s.get("reportIso") or "", s["bill"], s["label"]), reverse=True)
     laws = collections.Counter(l for s in out for l in s["laws"])
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "prompt": PROMPT_VERSION,

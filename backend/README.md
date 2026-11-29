@@ -1,32 +1,45 @@
-# Codicil API and front end
+# API and web server
 
-`backend/` is a read-only FastAPI app (GET and HEAD only). It reads the committed JSON in `data/` and keeps it in memory:
-no database, no outbound calls. After `npm run build` it also serves the React app in `web/dist` next to `/api`.
+`backend/main.py` is the one server: a read-only FastAPI app (GET and HEAD only). It reads the JSON the pipeline writes
+to `data/` (reloaded when the daily job rewrites a file): no database, no outbound calls, no AI calls. After
+`npm run build` it also serves the React app from `web/dist`, so the whole site runs on one address.
+(The former `backend/codicil_api` was merged into it on 29 Nov 2026; its exports, stats, curated examples and
+website serving live here now, and its tests are in `test_main.py`.)
 
 ## Run
 ```
-python3 scripts/build_web_data.py   # writes data/out/web.json (served at /api/web)
+python3 pipeline/ai_changes.py && python3 pipeline/signals.py   # data/out/*.json (also part of pipeline/daily.sh)
+python3 scripts/build_web_data.py                               # data/out/web.json (served at /api/web)
 cd web && npm ci && npm run build && cd ..
-cd backend && python3 -m venv .venv && .venv/bin/pip install fastapi uvicorn && .venv/bin/python -m uvicorn codicil_api.main:app --port 5080
+cd backend && uv run fastapi run main.py --port 5080            # http://localhost:5080: the site and /api
 ```
-Development with hot reload: `cd web && npm run dev` (http://localhost:5174, `/api` proxied to :5080). Without the server: `python3 scripts/offline.py` (http://127.0.0.1:8080). The app loads its data from `/api/web`; without the server it falls back to the saved copy `web/public/data/web.json` and shows a notice.
+Development with hot reload: `cd backend && uv run fastapi dev main.py --port 5080`, then `cd web && npm run dev`
+(http://localhost:5174, `/api` proxied to :5080; start the API first). Without the server: `python3 scripts/offline.py`
+serves `web/dist` with the saved copies in `web/public/data/`.
 
 ## Endpoints
-`/api/health`, `/api/web` (everything the web app shows), `/api/web/bills/{sign}`, `/api/stats`, `/api/laws`, `/api/signals?law=&type=all|bill_text|added&limit=&offset=`,
-`/api/examples`, `/api/bills/{sign}`, `/api/export.csv`, `/api/export/snapshot`
+| Endpoint | What |
+|---|---|
+| `/api/signals?type=&law=&bill=` | every signal: `law`, `passenger`, `numbers`, `rewrite` (comma list allowed) |
+| `/api/laws` | every law with signals, counts per type |
+| `/api/ai-changes?bill=&law=` | high-level changes confirmed by the AI |
+| `/api/bills`, `/api/bills/{sign}` | bills with high-level changes; one bill with its changes |
+| `/api/bills/{sign}/text` | the whole report: first- vs second-reading text, proposals and decisions |
+| `/api/web`, `/api/web/bills/{sign}` | the data of the home page and the hand-checked bill |
+| `/api/stats`, `/api/examples` | counts; the hand-checked demo cases |
+| `/api/export.csv`, `/api/export/snapshot` | every signal with source link and SHA-256, as a spreadsheet or JSON |
+| `/api/feed/{law}.xml` | RSS per law (the address is shown on the Laws page) |
+| `/`, `/signali`, `/zakonoproekt/{sign}`, … | the built website |
 
 ## Protections
-GET/HEAD only; validated inputs; 120 API requests per minute per client address (`CODICIL_RATE_LIMIT`; the counter is
-per process, and behind a proxy all clients share the proxy's address); allowed host names (`CODICIL_ALLOWED_HOSTS`);
-no CORS headers (same origin); CSP and other security headers; no interactive API docs; spreadsheet formulas are
-neutralised in the CSV.
+GET/HEAD only; validated inputs (bill numbers with `fullmatch`, signal types from a fixed list, feed names
+`[a-z0-9-]`); per-client rate limit (`RATE_LIMIT_PER_MIN`, default 120; a full report text counts as 5); allowed host
+names (`ALLOWED_HOSTS`); CORS only for the dev origin (`ALLOWED_ORIGINS`); CSP (`default-src 'none'` for the API,
+`'self'` for the pages), nosniff, no-referrer, frame denial; only successful answers are cacheable; gzip; no
+interactive API docs; spreadsheet formulas neutralised in the CSV. Public deployment behind a proxy: see the
+docstring of `main.py`.
 
 ## Tests
 ```
-CODICIL_RATE_LIMIT=60 python3 -m uvicorn codicil_api.main:app --port 5081
-CODICIL_URL=http://127.0.0.1:5081 CODICIL_RATE_LIMIT=60 python3 -m unittest -v test_api
+cd backend && python3 -m pytest -q test_main.py
 ```
-
-## Differences from CLAUDE.md (to be agreed by the team)
-Data in memory instead of SQLite; no per-law RSS yet.
-The three example cards live in `data/curated/examples.json`. The old static pages (`web/site/`) were removed: one interface, two data sources.

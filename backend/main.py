@@ -5,6 +5,10 @@ GET /api/ai-changes   high-level changes confirmed by the AI: the committee's te
                       pipeline/ai_changes.py into data/out/ai_changes.json; this server only reads that file.
                       Optional filters: ?bill=52-602-01-13  ?law=<part of a law name>
 GET /api/health       data date and item count
+GET /api/signals      every signal of every type (?type=law,passenger,numbers,rewrite &law= &bill=); /api/laws
+GET /api/bills/{sign}/text   the whole report: first- vs second-reading text, proposals
+GET /api/stats, /api/examples, /api/export.csv, /api/export/snapshot, /api/feed/{law}.xml (RSS)
+/ and every page address: the built website (web/dist), so one server serves the whole app
 GET /api/web          everything else the web app shows (signals, the compared bill, measured accuracy);
                       built offline by scripts/build_web_data.py into data/out/web.json
 
@@ -15,18 +19,25 @@ limit counts real clients and not the proxy; no "server: uvicorn" banner):
     ALLOWED_HOSTS=codicil.example uv run uvicorn main:app --host 127.0.0.1 --port 5080 \
         --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-server-header
 """
+import csv
+import io
 import os
 import re
 import json
 import threading
 import time
 from collections import OrderedDict, deque
+from datetime import datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
+from urllib.parse import quote
+from xml.sax.saxutils import escape
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,7 +113,9 @@ async def guard(request: Request, call_next):
                     if over_limit(client, cost) else await call_next(request))
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    # the API answers allow nothing; the website's own pages may load their own scripts, styles and data
+    api = request.url.path.startswith("/api/")
+    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'" if api else PAGE_CSP
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     # Only a successful answer may be cached. A cached 429 or error would be served to every user behind a shared cache.
@@ -232,3 +245,105 @@ def web_bill(sign: str):
 def health():
     d = data()
     return {"ok": True, "generated": d.get("generated"), "items": len(d.get("items", []))}
+
+
+# --- stats, curated examples and exports (moved here from the former backend/codicil_api) -----------------------
+@app.get("/api/stats")
+def stats():
+    s, a = load(SIGNALS), data()
+    return {"generated": s["generated"], "signals": len(s["signals"]), "byType": s["counts"], "laws": len(s["laws"]),
+            "bills": len({x["bill"] for x in s["signals"]}), "aiChanges": a.get("counts", {})}
+
+
+EXAMPLES = Path(os.environ.get("EXAMPLES_FILE", ROOT / "data" / "curated" / "examples.json"))
+
+@app.get("/api/examples")
+def examples():
+    """The hand-checked demo cases (data/curated/examples.json)."""
+    d = dict(load(EXAMPLES)); d.pop("_comment", None)
+    return d
+
+
+def spreadsheet_safe(value):
+    """Stops a cell that starts like a formula from being run by a spreadsheet program."""
+    return "'" + value if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
+
+
+@app.get("/api/export.csv")
+def export_csv():
+    """Every signal as a spreadsheet, with its official source link and SHA-256."""
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["type", "bill_sign", "bill_title", "paragraph", "law", "status", "date", "quote", "ai_summary_check_original",
+                "source", "sha256"])
+    for s in load(SIGNALS)["signals"]:
+        w.writerow([spreadsheet_safe(v) for v in (
+            s["type"], s["bill"], s.get("billTitle"), s["label"], s["law"], s.get("status"), s.get("reportIso"),
+            s.get("quote") or s.get("what"), s.get("summary"), (s.get("links") or [["", ""]])[0][1], s.get("sha256"))])
+    return Response("﻿" + out.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=stowaway-signals.csv"})
+
+
+@app.get("/api/export/snapshot")
+def export_snapshot():
+    """Everything in one answer (also written to web/public/data/snapshot.json by scripts/export_snapshot.py)."""
+    s = load(SIGNALS)
+    return {"stats": stats(), "laws": s["laws"], "signals": s["signals"], "examples": examples()}
+
+
+# --- RSS: one feed per law, the newest signals first ------------------------------------------------------------
+# The address is the law's name in Latin letters, the same transliteration as the Laws page (web/src/pages/Laws.jsx).
+TR = dict(zip("абвгдежзийклмнопрстуфхцчшщъьюя", ["a", "b", "v", "g", "d", "e", "zh", "z", "i", "y", "k", "l", "m", "n",
+          "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sht", "a", "y", "yu", "ya"]))
+SLUG_RE = re.compile(r"[a-z0-9-]{1,160}")
+
+def slug(law):
+    s = "".join(TR.get(c, c) for c in law.lower())
+    return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", s))
+
+
+@app.get("/api/feed/{name}.xml")
+def feed(name: str, request: Request):
+    if not SLUG_RE.fullmatch(name):
+        raise HTTPException(404, "Няма такъв абонамент.")
+    s = load(SIGNALS)
+    law = next((l["law"] for l in s["laws"] if slug(l["law"]) == name), None)
+    if law is None:
+        raise HTTPException(404, "Няма такъв абонамент.")
+    base = str(request.base_url).rstrip("/")
+    items = [x for x in s["signals"] if law in x.get("laws", [x.get("law")])][:50]
+    def item(x):
+        when = x.get("reportIso")
+        date = format_datetime(datetime.fromisoformat(when[:10]).replace(tzinfo=timezone.utc)) if when else ""
+        text = " ".join(t for t in (x.get("what") or f"{x['label']}: изменя {x['law']}.", x.get("summary") and
+                        f"AI резюме — провери в оригинала: {x['summary']}", "Автоматичен сигнал за преглед от човек. "
+                        "Не е оценка на законосъобразността.") if t)
+        link = f"{base}/zakonoproekt/{x['bill']}" + (f"#{x['anchor']}" if x.get("anchor") else "")
+        return (f"<item><title>{escape(x['label'] + ' · ' + (x.get('billTitle') or x['bill']))}</title><link>{escape(link)}</link>"
+                f"<guid isPermaLink=\"false\">{escape(x['id'])}</guid>" + (f"<pubDate>{date}</pubDate>" if date else "")
+                + f"<description>{escape(text)}</description></item>")
+    body = (f"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"><channel><title>{escape('Сигнали: ' + law)}</title>"
+            f"<link>{escape(base + '/signali?law=' + quote(law))}</link><description>{escape('Сигнали за проверка за ' + law)}</description>"
+            f"<language>bg</language>" + "".join(item(x) for x in items) + "</channel></rss>")
+    return Response(body, media_type="application/rss+xml; charset=utf-8")
+
+
+# --- the built website (web/dist), so one server serves the whole app ---------------------------------------------
+# Page addresses are answered with index.html; the React app shows its own "not found" page for unknown addresses.
+DIST = Path(os.environ.get("WEB_DIST", ROOT / "web" / "dist"))
+PAGE_CSP = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+APP_ROUTES = ("/", "/signali", "/ai-promeni", "/zakonoproekt", "/zakoni", "/kak-raboti", "/sastoyaniya",
+              "/zakonoproekt/{sign}", "/signal/{signal_id}")
+if (DIST / "index.html").is_file():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+    if (DIST / "data").is_dir():   # saved copies the app falls back to (signals, ai_changes, bills/*.json)
+        app.mount("/data", StaticFiles(directory=DIST / "data"), name="data")
+    for f in ("favicon.svg",):
+        if (DIST / f).is_file():
+            app.add_api_route(f"/{f}", lambda f=f: FileResponse(DIST / f), methods=["GET", "HEAD"], include_in_schema=False)
+
+    def index():
+        return FileResponse(DIST / "index.html")
+
+    for route in APP_ROUTES:
+        app.add_api_route(route, index, methods=["GET", "HEAD"], include_in_schema=False)

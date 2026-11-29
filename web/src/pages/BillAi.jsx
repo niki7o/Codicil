@@ -199,6 +199,62 @@ export function AiSection({ sign, heading = true }) {
   )
 }
 
+// ---------- every MP proposal between the readings, with the committee's decision as the report states it ----------
+const STANCE = {
+  supported: 'подкрепено от комисията', rejected: 'не е подкрепено', inadmissible: 'недопустимо', withdrawn: 'оттеглено',
+  unclear: 'няма отделно решение в доклада',
+}
+export function Proposals({ reports }) {
+  const all = reports.flatMap((r) => (r.proposals || []).map((p) => ({ ...p, stan: r.stan, reportUrl: r.reportUrl })))
+  const [f, setF] = useState('')
+  const [n, setN] = useState(20)
+  if (!all.length) return null
+  const rows = all.filter((p) => !f || (f === 'law' ? p.otherLaws.length > 0 : p.stance === f))
+  const count = (k) => all.filter((p) => p.stance === k).length
+  return (
+    <section className="section" aria-labelledby="h-props">
+      <div className="section-head">
+        <h2 id="h-props">{all.length} {all.length === 1 ? 'предложение' : 'предложения'} между първо и второ четене</h2>
+        <span className="small muted">{count('supported')} подкрепени · {count('rejected')} неподкрепени</span>
+      </div>
+      <div className="field">
+        <label htmlFor="pf">Покажи</label>
+        <select className="select" id="pf" value={f} onChange={(e) => { setF(e.target.value); setN(20) }}>
+          <option value="">Всички</option>
+          <option value="law">Само изменящите друг закон</option>
+          {Object.entries(STANCE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+      </div>
+      <div className="tablewrap">
+        <table>
+          <caption className="vh">Предложения между първо и второ четене и решенията на комисията</caption>
+          <thead><tr><th scope="col">Параграф</th><th scope="col">{S.proposedBy}</th><th scope="col">Решение на комисията</th><th scope="col">Друг закон</th></tr></thead>
+          <tbody>
+            {rows.slice(0, n).map((p, i) => (
+              <tr key={i}>
+                <td>{p.label}</td>
+                <td>
+                  {p.who}{p.no ? <span className="mono"> (№ {p.no})</span> : null}
+                  {p.text && <details><summary>Текстът на предложението</summary><div className="body"><p className="small"><Nums t={p.text} />{p.text.length >= 500 ? '…' : ''}</p></div></details>}
+                </td>
+                <td>{STANCE[p.stance] || p.stance}{p.decision && p.stance !== 'unclear' ? <span className="small muted"> — „{p.decision}“</span> : null}</td>
+                <td>{p.otherLaws.length ? p.otherLaws.join(', ') : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > n && <p><button type="button" className="linkbtn" onClick={() => setN(n + 50)}>Покажи още ({rows.length - n})</button></p>}
+      <p className="small muted">Източник: докладите на комисията за второ гласуване. „Няма отделно решение“ значи, че комисията е решила за параграфа като цяло.</p>
+    </section>
+  )
+}
+
+export function ProposalsFor({ sign }) {
+  const text = useBillText(sign)
+  return text.status === 'ok' ? <Proposals reports={text.d.reports} /> : null
+}
+
 // /zakonoproekt/{sign} for a bill without a hand-checked page.
 export default function BillAi({ sign }) {
   const state = useAi('bill', sign)
@@ -225,6 +281,7 @@ export default function BillAi({ sign }) {
         </section>
       )}
       <AiSection sign={sign} heading={false} />
+      {text.status === 'ok' && <Proposals reports={text.d.reports} />}
       <p className="standing">{S.standing}</p>
     </div></div>
   )

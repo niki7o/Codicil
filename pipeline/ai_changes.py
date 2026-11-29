@@ -172,8 +172,13 @@ def whole_texts(data):
         if not r["units"] or not r.get("bill"): continue
         units = [{"label": u["label"], "decision": u["decision"], "ai": hl.get((r["stan"], k))} for k, u in enumerate(r["units"])]
         rows = fulltext.align(r["units"])       # full first-reading text vs full second-reading text
+        # every MP proposal between the readings with the committee's decision, as the report states it
+        props = [{"label": u["label"], "who": re.sub(r"\s+", " ", p.get("proposers") or "")[:240], "no": p.get("number"),
+                  "stance": p.get("stance"), "decision": (p.get("decision") or "")[:200], "otherLaws": p.get("otherLaws") or [],
+                  "text": re.sub(r"\s+", " ", " ".join(p.get("text") or []))[:500]}
+                 for u in r["units"] for p in u.get("proposals") or []]
         out.setdefault(r["bill"], []).append({"stan": r["stan"], "date": r.get("date"), "title": r.get("title"), "reportUrl": f"{API}/com-stan/bg/{r['stan']}",
-                                              "unparsed": r.get("unparsedCount", 0), "units": units, "rows": rows})
+                                              "unparsed": r.get("unparsedCount", 0), "units": units, "rows": rows, "proposals": props})
     return {s: sorted(v, key=lambda x: x["date"] or "") for s, v in out.items()}
 
 
