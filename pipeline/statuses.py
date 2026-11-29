@@ -34,13 +34,14 @@ STEP = {
     ("оттеглен", "оттеглен от вносителя"): ("withdrawn", "оттеглен от вносителя"),
 }
 # the current status: the furthest step reached (a later step in this order wins)
-ORDER = ["submitted", "committee1_no", "committee1_ok", "vote1_no", "vote1_ok", "built", "merged", "committee2_no", "committee2_ok",
+ORDER = ["submitted", "committee1_no", "committee1_ok", "vote1_no", "vote1_ok", "built", "merged", "committee2_draft", "committee2_no", "committee2_ok",
          "vote2_no", "vote2_ok", "veto", "readopted", "promulgated", "withdrawn"]
 CURRENT = {
     "submitted": "внесен", "committee1_ok": "в комисия, преди първо гласуване", "committee1_no": "отхвърлен от комисия",
     "vote1_ok": "приет на първо гласуване", "vote1_no": "отхвърлен на първо гласуване",
     "built": "общ законопроект след първо гласуване",
-    "merged": "обединен в общ законопроект", "committee2_ok": "доклад за второ гласуване", "committee2_no": "отхвърлен от комисия",
+    "merged": "обединен в общ законопроект", "committee2_draft": "проект на доклад за второ гласуване",
+    "committee2_ok": "доклад за второ гласуване", "committee2_no": "отхвърлен от комисия",
     "vote2_ok": "приет на второ гласуване", "vote2_no": "отхвърлен на второ гласуване", "veto": "наложено вето",
     "readopted": "приет повторно след вето", "promulgated": "обнародван", "withdrawn": "оттеглен от вносителя",
 }
@@ -76,9 +77,15 @@ def build():
                          and x.get("L_Act_St2_name") == a.get("L_Act_St2_name") and x.get("L_Act_St_date") == a.get("L_Act_St_date")), None)
             steps.append({"key": key, "label": label + (f" ({who})" if who else ""), "date": day(a.get("L_Act_St_date")),
                           "stenogram": f"{API}/pl-sten/{sten}" if sten and key.startswith(("vote", "readopted")) else None})
-        for s in d.get("stan_list2_1") or d.get("stan_list2") or []:
+        # stan_list2_1 = final second-reading reports; stan_list2 = the committee's drafts ("проект второ гласуване"),
+        # which are not a decision: a bill with only a draft says so and never shows "доклад за второ гласуване"
+        for s in d.get("stan_list2_1") or []:
             if not any(x["key"] == "committee2_ok" for x in steps):
                 steps.append({"key": "committee2_ok", "label": f"доклад за второ гласуване ({s.get('A_ns_CL_value')})",
+                              "date": day(s.get("A_Cm_Stan_date")), "report": f"{API}/com-stan/bg/{s.get('A_Cm_Stanid')}"})
+        if not any(x["key"] == "committee2_ok" for x in steps):
+            for s in (d.get("stan_list2") or [])[:1]:
+                steps.append({"key": "committee2_draft", "label": f"проект на доклад за второ гласуване ({s.get('A_ns_CL_value')}), без решение на комисията",
                               "date": day(s.get("A_Cm_Stan_date")), "report": f"{API}/com-stan/bg/{s.get('A_Cm_Stanid')}"})
         # a consolidated bill ("общ законопроект") is drafted after the first vote on the bills it merges: it has no
         # first vote of its own, so the timeline says where it comes from
@@ -107,7 +114,7 @@ def build():
             "steps": sorted(steps, key=lambda x: (x.get("date") or "9999", ORDER.index(x["key"]))),
         }
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "source": "parliament.bg, api/v1/bill/{id} (activity, stan_list2, L_Act_dv_iss)", "bills": out}
+            "source": "parliament.bg, api/v1/bill/{id} (activity, stan_list2_1 = доклади, stan_list2 = проекти на доклади, L_Act_dv_iss)", "bills": out}
 
 
 if __name__ == "__main__":

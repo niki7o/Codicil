@@ -88,7 +88,7 @@ def build():
     bills = {b["sign"]: b for b in json.load(open(os.path.join(ROOT, "data", "out", "bills.json"), encoding="utf-8"))}
     ids = bill_ids()
 
-    items, dropped = [], []
+    items, dropped, hidden = [], [], []
     for (stan, label) in keys:
         rep = reports.get(stan) or {}
         # a report can hold two paragraphs with the same label (52-602-01-29: the submitted § 37, rewritten, and a
@@ -103,6 +103,11 @@ def build():
         by_scan = bool(sc and u)                    # the AI found it reading the whole bill, quote checked by code
         if not (by_code or by_scan):                # the bill already amends that law (baseline), or the unit is gone
             dropped.append(f"{rep.get('bill') or (conf or {}).get('bill')} {label}"); continue
+        # only changes that are in the second reading ALONE are shown: for a consolidated bill with an original that
+        # could not be read (not fetched, or a scan without OCR), the law may already be amended at first reading, so
+        # the change is left out (team decision 29 Nov) and listed in "hidden" until every original has been checked
+        if not rep.get("baseline", {}).get("complete", True):
+            hidden.append(f"{rep['bill']} {label}"); continue
         laws = code_laws or sorted({diffreport.law_name(a["law"]) or a["law"] for a in sc["ai"]})
         detectors = (["code"] if code_laws else []) + (["ai-paragraph"] if conf and code_laws else []) + (["ai-whole"] if by_scan else [])
         b = bills.get(rep.get("bill")) or {}
@@ -171,8 +176,10 @@ def build():
                    "both": sum(1 for i in items if i["agreement"] == "both"),
                    "codeOnly": sum(1 for i in items if i["agreement"] == "code_only"),
                    "aiOnly": sum(1 for i in items if i["agreement"] == "ai_only"), "reportsScanned": len(scanned),
-                   "droppedByBaseline": len(dropped), "unverifiable": sum(1 for i in items if i["check"] == "unverifiable")},
+                   "droppedByBaseline": len(dropped), "unverifiable": sum(1 for i in items if i["check"] == "unverifiable"),
+                   "hiddenUnverifiable": len(hidden)},
         "dropped": sorted(dropped),
+        "hidden": sorted(hidden),          # not shown: an original of the consolidated bill could not be read
         "bills": bill_list,
         "items": items,
     }
