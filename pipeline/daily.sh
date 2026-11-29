@@ -59,6 +59,7 @@ fi
 step site       "$PY" pipeline/build_site.py
 step aichanges  "$PY" pipeline/ai_changes.py   # high-level AI-confirmed changes for /api/ai-changes
 step signals    "$PY" pipeline/signals.py      # every signal type for every page (/api/signals, /api/laws)
+step committees "$PY" scripts/build_committees.py  # bill -> lead committee and open/closed, for the "send an opinion" line (web/src/committees.json)
 log "=== done: $failed failed step(s) ==="
 
 # keep 30 days of logs
