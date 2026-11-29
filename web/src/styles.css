@@ -856,3 +856,16 @@ th { border-bottom-color: var(--pen); }
   .site-head .site-nav { width: 100%; margin-left: 0; overflow-x: auto; }
   .site-head .site-nav a { padding-block: 12px; }
 }
+
+/* ---------- whole bill, side by side (pages/BillAi.jsx) ---------- */
+.whole { display: grid; gap: var(--s3); }
+.unit--ai { border-top: 3px solid var(--pen); padding-inline: var(--s4); background: var(--sheet, #fff); box-shadow: inset 4px 0 0 var(--pen); }
+.quiet-run { padding-block: var(--s3); border-top: 1px solid var(--rule); display: grid; gap: var(--s4); }
+.quiet-run > .fold { justify-self: start; font-size: var(--t-s); padding: 4px 10px; margin: 0; }
+.quiet-unit { display: grid; gap: var(--s2); }
+.al-hl { box-shadow: inset 4px 0 0 var(--pen); }
+.al-hl-block { border-top: 2px solid var(--pen); }
+.al-card { padding: var(--s4); background: var(--paper-2); border-bottom: 1px solid var(--rule); }
+.al-card .unit { border-top: 0; padding-block: 0; background: none; box-shadow: none; padding-inline: 0; }
+.al-small .fold { font-style: italic; }
+.al-minor { opacity: .75; }

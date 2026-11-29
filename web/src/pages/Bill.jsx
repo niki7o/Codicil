@@ -1,4 +1,5 @@
 import { Link } from '../router.jsx'
+import { AiSection } from './BillAi.jsx'
 import { S } from '../strings.js'
 import {
   Actions, Aligned, B, D, Icon, Nums, Progress, ReportSource, SignalRow, StatusChip, TypeChip, Vote, citeText, obj, signalPath,
@@ -130,6 +131,7 @@ export default function Bill() {
             </div>
           </details>
         </section>
+        <AiSection sign={B.sign} />
         <p className="standing">{S.standing}</p>
       </div>
 

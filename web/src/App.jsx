@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Footer, Header } from './layout.jsx'
+import AiChanges from './pages/AiChanges.jsx'
 import Bill from './pages/Bill.jsx'
+import BillAi, { BillIndex } from './pages/BillAi.jsx'
 import Home from './pages/Home.jsx'
 import How from './pages/How.jsx'
 import Laws from './pages/Laws.jsx'
@@ -15,10 +17,14 @@ import { B } from './ui.jsx'
 function route(path) {
   if (path === '/') return ['home', <Home />]
   if (path === '/signali') return ['signals', <Signals />]
+  if (path === '/ai-promeni') return ['ai', <AiChanges />]
   if (path === '/zakoni') return ['laws', <Laws />]
   if (path === '/kak-raboti') return ['how', <How />]
   if (path === '/sastoyaniya') return ['states', <States />]
   if (path === `/zakonoproekt/${B.sign}`) return ['bill', <Bill />]
+  if (path === '/zakonoproekt' || path === '/zakonoproekt/') return ['bills', <BillIndex />]
+  const m = path.match(/^\/zakonoproekt\/(\d{2}-\d{3}-\d{2}-\d{1,4})\/?$/)
+  if (m) return ['billai', <BillAi key={m[1]} sign={m[1]} />]
   if (path === `/signal/${B.sign}-p102`) return ['signal', <Signal />]
   return ['notfound', <NotFound />]
 }
@@ -28,9 +34,10 @@ export default function App() {
   const [key, page] = route(path)
 
   useEffect(() => {
-    document.title = TITLES[key] ?? (key === 'bill' ? `${B.sign}, ${B.title} · Codicil` : `§ 102 (нов), ${B.s102.law} · Codicil`)
+    const sign = path.split('/')[2]
+    document.title = TITLES[key] ?? (key === 'billai' ? `Законопроект ${sign} · Codicil` : key === 'bill' ? `${B.sign}, ${B.title} · Codicil` : `§ 102 (нов), ${B.s102.law} · Codicil`)
     document.body.dataset.page = key // page-specific styles (home bands, inner-page head band)
-  }, [key])
+  }, [key, path])
 
   // After a navigation (not on first load or refresh): go to the anchor if there is one,
   // otherwise to the top, and move focus to the heading for screen-reader and keyboard users.

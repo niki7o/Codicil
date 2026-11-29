@@ -52,10 +52,12 @@ if [ -d data/raw/stan ] && [ -n "$(ls -A data/raw/stan 2>/dev/null)" ]; then
   step diffreport "$PY" pipeline/diffreport.py --all
   step eval       "$PY" pipeline/eval_diff.py
   step summarize  "$PY" -u pipeline/summarize.py --max-usd "$AI_DAILY_USD"   # skips itself without AI_API_KEY
+  step aiscan     "$PY" -u pipeline/ai_scan.py --max-usd "$AI_DAILY_USD"     # whole-bill AI detector (cached)
 else
   log "SKIP  reports/auto/diffreport/eval: no committee reports in data/raw/stan yet"
 fi
 step site       "$PY" pipeline/build_site.py
+step aichanges  "$PY" pipeline/ai_changes.py   # high-level AI-confirmed changes for /api/ai-changes
 log "=== done: $failed failed step(s) ==="
 
 # keep 30 days of logs

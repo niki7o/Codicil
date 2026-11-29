@@ -20,11 +20,14 @@ Usage:
   python3 pipeline/summarize.py --bill 52-653-01-51    # only paragraphs of one bill's reports
 """
 import argparse, datetime, hashlib, json, os, re, sys, time, urllib.request, urllib.error
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import diffreport  # noqa: E402  (apply_baseline)
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
 DIFF = os.path.join(BASE, "data", "out", "diff_all.json")
 OUT = os.path.join(BASE, "data", "ai", "summaries.jsonl")
-PROMPT_VERSION = "sum-v5"   # v5: reject unless proven — a change counts only with certainty + a verbatim quote of it
+PROMPT_VERSION = "sum-v6"   # v6: judged against the WHOLE bill — the model gets every law the bill already amends
+# v5: reject unless proven — a change counts only with certainty + a verbatim quote of it
 # v4: evidence + certainty for flags; v3: flags as JSON; v2: compare only A with B; separate prompt for new paragraphs
 MAX_INPUT_CHARS = 12_000       # longer paragraphs (e.g. whole budget tables) are skipped, not cut
 MIN_GAP = float(os.environ.get("AI_MIN_GAP", "1"))
@@ -50,9 +53,11 @@ _RULES = (
     "или начина на изписване; \"no_real_change\", ако текстовете казват едно и също; ако не си сигурен — "
     "\"editorial\". "
     "amends_other_law: \"yes\" само ако можеш да цитираш дума по дума изречението, с което друг закон (различен "
-    "от закона, който законопроектът изменя) се изменя, допълва или отменя — например „В Закона за … се "
+    "от закона, който законопроектът изменя, И различен от всеки закон в списъка „Внесеният законопроект вече "
+    "изменя“ — тези закони законопроектът изменя още при внасянето, в друг свой параграф) се изменя, допълва или отменя — например „В Закона за … се "
     "правят следните изменения“ или „В Кодекса за … думите … се заменят …“; \"no\", ако друг закон само се "
-    "споменава или се изменя самият закон по законопроекта; \"not_applicable\", ако не става дума за друг "
+    "споменава, ако се изменя самият закон по законопроекта или закон от списъка „Внесеният законопроект вече "
+    "изменя“; \"not_applicable\", ако не става дума за друг "
     "закон; ако не си сигурен — \"no\". "
     "evidence: точен откъс от текста (до 25 думи), копиран дума по дума, който доказва промяната: при "
     "amends_other_law = \"yes\" — изречението, което изменя другия закон, с името на закона; иначе при "
@@ -180,8 +185,18 @@ def verbatim(excerpt, source):
     """True if `excerpt` occurs in `source` word for word (ignoring case, spacing, quote style and edge punctuation)."""
     flat = lambda t: re.sub(r"\s+", " ", t.replace(" ", " ").replace("„", '"').replace("“", '"')
                             .replace("”", '"').lower()).strip(" .,;:\"")
-    e = flat(excerpt)
-    return bool(e) and e in flat(source)
+    e = flat(excerpt.replace("­", "").replace("¬", ""))
+    return bool(e) and e in flat(source.replace("­", "").replace("¬", ""))
+
+# A proof stitched from several quoted pieces ("„В Кодекса за …“ … „в чл. 123а … се заменят …“"; prompt v6 answers
+# like this): every piece must occur word for word, and at least one piece must be a real sentence (4+ words).
+_PIECES = re.compile(r"\s*(?:…|\.\.\.|;|[“”\"]\s*[,;]?\s*[„\"])\s*")
+
+def verbatim_parts(excerpt, source):
+    if verbatim(excerpt, source): return True
+    parts = [p.strip(" „“”\"'.,;:") for p in _PIECES.split(excerpt or "")]
+    parts = [p for p in parts if p]
+    return len(parts) > 1 and all(verbatim(p, source) for p in parts) and max(len(p.split()) for p in parts) >= 4
 
 _DRAFTING = set("в се правят следните изменения и допълнения допълнение изменение изменя изменят така създава създават "
                 "отменя отменят заличават заличава заменят заменя със с думите думата думи изречение изречения първо второ "
@@ -221,12 +236,16 @@ def units(only_bill=None, scope="signals"):
         main_law = {b["sign"]: b.get("mainLaw") for b in json.load(open(_bj, encoding="utf-8"))}
     for r in json.load(open(DIFF, encoding="utf-8")):
         if only_bill and r.get("bill") != only_bill: continue
+        # v6: the same whole-bill baseline as the report parser — a law the bill already amends anywhere (or, for a
+        # consolidated bill, any of its original bills does) is not "added by the committee"
+        r = diffreport.apply_baseline(r)
         ml = main_law.get(r.get("bill")) or r.get("mainLaw") or ""
+        bl = [n for n in r.get("baselineLaws") or [] if n != ml]
         for u in r["units"]:
             other_law = bool(u.get("otherLawsAddedByCommittee"))
             if u["decision"] == "new" and u["committeeText"] and other_law:
                 out.append({"stan": r["stan"], "bill": r.get("bill"), "date": r.get("date"), "label": u["label"],
-                            "kind": "new", "mainLaw": ml, "billText": "", "committeeText": "\n".join(u["committeeText"]),
+                            "kind": "new", "mainLaw": ml, "billLaws": bl, "billText": "", "committeeText": "\n".join(u["committeeText"]),
                             "otherLaws": u["otherLawsAddedByCommittee"]})
                 continue
             if u["decision"] != "rewritten" or not u["billText"] or not u["committeeText"]: continue
@@ -238,14 +257,15 @@ def units(only_bill=None, scope="signals"):
             if not any(o[0] != "=" for o in (u["diff"] or [])): continue
             bill, com = "\n".join(u["billText"]), "\n".join(u["committeeText"])
             out.append({"stan": r["stan"], "bill": r.get("bill"), "date": r.get("date"), "label": u["label"],
-                        "kind": "rewritten", "mainLaw": ml, "billText": bill, "committeeText": com,
+                        "kind": "rewritten", "mainLaw": ml, "billLaws": bl, "billText": bill, "committeeText": com,
                         "otherLaws": u.get("otherLawsAddedByCommittee") or []})
     out.sort(key=lambda x: str(x["date"] or ""), reverse=True)            # newest report first …
     out.sort(key=lambda x: not (x["bill"] or "").startswith("52-"))      # … within the 52nd Assembly first (stable)
     return out
 
 def key_of(model, u):
-    return hashlib.sha256(f"{PROMPT_VERSION}\n{model}\n{u['billText']}\n---\n{u['committeeText']}".encode()).hexdigest()
+    laws = "; ".join(u.get("billLaws") or [])
+    return hashlib.sha256(f"{PROMPT_VERSION}\n{model}\n{laws}\n{u['billText']}\n---\n{u['committeeText']}".encode()).hexdigest()
 
 def cost(tin, tout): return tin / 1e6 * PRICE_IN + tout / 1e6 * PRICE_OUT
 
@@ -259,7 +279,10 @@ class OpenAI:
         self._last = 0.0; self.tin = self.tout = 0
 
     def summarize(self, u):
-        ctx = f"Законопроектът изменя: {u['mainLaw']}\n\n" if u.get("mainLaw") else ""
+        ctx = f"Законопроектът изменя: {u['mainLaw']}\n" if u.get("mainLaw") else ""
+        if u.get("billLaws"):
+            ctx += "Внесеният законопроект вече изменя (в целия си текст): " + "; ".join(u["billLaws"]) + "\n"
+        ctx += "\n" if ctx else ""
         if u.get("kind") == "new":
             body = {"model": self.model, "instructions": INSTRUCTIONS_NEW, "max_output_tokens": 1500,
                     "input": f"{ctx}Нов параграф, предложен от комисията:\n{u['committeeText']}"}
@@ -268,6 +291,16 @@ class OpenAI:
                     "input": f"{ctx}А) Текст на вносителя:\n{u['billText']}\n\nБ) Текст на комисията:\n{u['committeeText']}"}
         body["text"] = {"format": {"type": "json_schema", "name": "stowaway_summary", "schema": SCHEMA, "strict": True}}
         if self.effort: body["reasoning"] = {"effort": self.effort}
+        return self._post(body)
+
+    def ask(self, instructions, text, schema, name, max_tokens=4000):
+        """Any strict-JSON question (used by ai_scan.py). Returns (answer, input tokens, output tokens)."""
+        body = {"model": self.model, "instructions": instructions, "max_output_tokens": max_tokens, "input": text,
+                "text": {"format": {"type": "json_schema", "name": name, "schema": schema, "strict": True}}}
+        if self.effort: body["reasoning"] = {"effort": self.effort}
+        return self._post(body)
+
+    def _post(self, body):
         req = urllib.request.Request(f"{self.base}/responses", data=json.dumps(body).encode(), method="POST",
                                      headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
         for attempt in range(3):
@@ -310,10 +343,10 @@ def verdict(out, u, src):
     established by the code (lawrefs.py). Everything else is rejected."""
     evidence = (out.get("evidence") or "").strip()
     certain = out.get("certain") is True
-    ev_ok = bool(evidence) and verbatim(evidence, src)
+    ev_ok = bool(evidence) and verbatim_parts(evidence, src)
     if u["otherLaws"]:
         return (out.get("amends_other_law") == "yes" and certain and bool(evidence)
-                and verbatim(evidence, u["committeeText"])), ev_ok
+                and verbatim_parts(evidence, u["committeeText"])), ev_ok
     return (out.get("change_type") == "substantive" and certain and ev_ok), ev_ok
 
 def regate():

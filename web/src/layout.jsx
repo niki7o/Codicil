@@ -4,7 +4,7 @@ import { S } from './strings.js'
 
 // The one menu of the site: every page is reachable from here.
 const MENU = [
-  ['/', 'Начало'], ['/signali', 'Сигнали'], [`/zakonoproekt/${D.bill.sign}`, 'Законопроект'], [`/signal/${D.bill.sign}-p102`, 'Един сигнал'],
+  ['/', 'Начало'], ['/signali', 'Сигнали'], ['/ai-promeni', 'Важни промени'], ['/zakonoproekt', 'Законопроекти'], [`/signal/${D.bill.sign}-p102`, 'Един сигнал'],
   ['/zakoni', 'Закони'], ['/kak-raboti', 'Как работи'], ['/sastoyaniya', 'Състояния'], ['/nyama', 'Няма такава страница'],
 ]
 

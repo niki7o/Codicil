@@ -142,3 +142,12 @@ def test_own_law_change_accepted_only_when_substantive_certain_and_verbatim():
 def test_real_sentence_count():
     s = "Първо изречение за ал. 3. Второ изречение за чл. 5. Трето. Четвърто."
     assert any("1-2 sentences" in r for r in gate(s, "ал. 3 чл. 5"))
+
+
+def test_stitched_quote_counts_only_if_every_piece_is_verbatim():
+    # prompt v6 answers with pieces joined by "…" (52-602-01-13 new § 102)
+    from summarize import verbatim_parts
+    ok = "„В Кодекса за социално осигуряване“ … „в чл. 123а, ал. 2, т. 5 думите „16 или 24“ се заменят с „16 или 28“.“"
+    assert verbatim_parts(ok, NEW_PAR)
+    assert not verbatim_parts("„В Кодекса за социално осигуряване“ … „думите „16 или 30“ се заменят“", NEW_PAR)
+    assert not verbatim_parts("„В Кодекса“ … „за социално“", NEW_PAR)   # no real sentence among the pieces
