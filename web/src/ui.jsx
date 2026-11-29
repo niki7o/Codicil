@@ -1,3 +1,4 @@
+import COMMITTEES from './committees.json'
 import { safe } from './safe.js'
 // Shared components. Every fact comes from the API (/api/web) or its saved copy; see data.js.
 import { Fragment, useState } from 'react'
@@ -260,6 +261,33 @@ export function Aligned({ billLines, comLines }) {
         if (row.l != null) return <div key={i} className="al-row al-ch"><div><Del><Nums t={row.l} /></Del></div><div className="al-none">няма в текста на комисията</div></div>
         return <div key={i} className="al-row al-ch"><div className="al-none">няма във внесения текст</div><div><Ins><Nums t={row.r} /></Ins></div></div>
       })}
+    </div>
+  )
+}
+
+// Where to send a written opinion on a bill: its lead committee (from the bill's record on parliament.bg).
+// The Rules of Procedure allow opinions (чл. 73, ал. 8; чл. 31, ал. 2) but oblige no answer, so nothing is promised.
+export function OpinionLine({ sign }) {
+  const c = COMMITTEES[sign]
+  if (c && !c.open) return null // already voted at second reading or law: an opinion can no longer reach the committee
+  const name = c && c.name.replace(/^Комисия /, 'Комисията ')
+  return (
+    <p className="opinion small">
+      Можете да изпратите писмено становище до {c
+        ? <a href={`https://www.parliament.bg/bg/parliamentarycommittees/${encodeURIComponent(c.id)}`}>{name}</a>
+        : 'водещата комисия'} (чл. 73, ал. 8 и чл. 31, ал. 2 от Правилника на Народното събрание). Становищата се публикуват на страницата на комисията.
+    </p>
+  )
+}
+
+// A cached AI summary of one paragraph (pipeline/summarize.py). Shown only next to the quote and the diff, never alone,
+// always with its label; the data holds only summaries that passed the gate and the AI's own verdict.
+export function AiSummary({ ai }) {
+  if (!ai?.summary) return null
+  return (
+    <div className="msg msg--dashed">
+      <p className="label-line"><Chip text="AI" kind="chip--quiet" /><span>{ai.label || 'AI резюме — провери в оригинала'}</span></p>
+      <p><Nums t={ai.summary} /></p>
     </div>
   )
 }

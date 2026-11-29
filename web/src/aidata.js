@@ -10,8 +10,10 @@ async function savedCopy() {
 
 async function api(url) {
   const r = await fetch(url, { headers: { Accept: 'application/json' } })
-  if (r.status === 404) return { notFound: true }
-  if (r.ok && (r.headers.get('content-type') || '').includes('json')) return r.json()
+  const json = (r.headers.get('content-type') || '').includes('json')
+  // only the API's own JSON 404 means "no such bill"; a plain 404 (no API behind this address) falls back to the saved copy
+  if (r.status === 404 && json) return { notFound: true }
+  if (r.ok && json) return r.json()
   throw new Error('no api')
 }
 

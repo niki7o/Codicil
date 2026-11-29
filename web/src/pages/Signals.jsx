@@ -30,6 +30,12 @@ export default function Signals() {
   const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setPg(1) }
   const rows = all.filter((s) => match(s, f))
   const pages = Math.max(1, Math.ceil(rows.length / PER)), pg = Math.min(pgState, pages)
+  // changing the page starts the reader at the top, not at the pager at the bottom of the old page
+  const goTo = (n) => {
+    setPg(n)
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
+  }
   const shown = { q: f.q.trim() && `„${f.q.trim()}“`, type: f.type === 'high' ? 'важни' : S.type[f.type], law: f.law, status: STATUS[f.status] }
   const active = Object.keys(EMPTY).filter((k) => f[k])
   // which single filter, if removed, brings results back
@@ -90,9 +96,9 @@ export default function Signals() {
         <>
           <ol className="rows">{rows.slice((pg - 1) * PER, pg * PER).map((s) => <SignalRow key={s.id} s={s} />)}</ol>
           <nav className="pager" aria-label="Страници">
-            {pg > 1 ? <button type="button" className="linkbtn" onClick={() => setPg(pg - 1)}>Предишна</button> : <span className="off">Предишна</span>}
+            {pg > 1 ? <button type="button" className="linkbtn" onClick={() => goTo(pg - 1)}>Предишна</button> : <span className="off">Предишна</span>}
             <span>Страница {pg} от {pages}</span>
-            {pg < pages ? <button type="button" className="linkbtn" onClick={() => setPg(pg + 1)}>Следваща</button> : <span className="off">Следваща</span>}
+            {pg < pages ? <button type="button" className="linkbtn" onClick={() => goTo(pg + 1)}>Следваща</button> : <span className="off">Следваща</span>}
           </nav>
         </>
       ) : (
