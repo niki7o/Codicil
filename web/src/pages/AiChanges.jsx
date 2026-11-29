@@ -105,6 +105,12 @@ export default function AiChanges() {
             <span>потвърдени промени в друг закон: <b>{d.counts.confirmedOtherLaw}</b></span>
             {d.counts.unverifiable > 0 && <span>не може да се провери напълно: <b>{d.counts.unverifiable}</b></span>}
           </p>
+          {d.counts.hiddenUnverifiable > 0 && (
+            <p className="small muted">
+              Не са показани още {d.counts.hiddenUnverifiable} промени в общи законопроекти: не всички обединени законопроекти
+              са прочетени, затова не може да се провери дали законът не се изменя още при първо гласуване.
+            </p>
+          )}
           {rows.length > 0 && <ol className="rows">{rows.map((c) => <Change key={c.id} c={c} />)}</ol>}
         </>
       )}

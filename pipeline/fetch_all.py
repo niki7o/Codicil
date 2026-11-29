@@ -5,8 +5,8 @@ ids of exactly the bills filed that month, so no ids are scanned blindly. For ea
   data/raw/bill/{id}.json   bill details (sign, title, dates, stages, State Gazette fields)
   data/raw/files/{name}     the bill text as submitted (file_list: docx / rtf / pdf)
                             and, once adopted, the text of the law (static_file, static_file_rtf)
-Committee reports are not downloaded unless --reports is given (then: data/raw/stan/{id}.json, second
-reading). Public GET only, ~1 req/s, identifiable User-Agent, everything cached: a re-run skips what exists.
+Committee reports are not downloaded unless --reports is given (then: data/raw/stan/{id}.json, the FINAL
+second-reading reports from stan_list2_1; the drafts in stan_list2 are skipped). Public GET only, ~1 req/s, identifiable User-Agent, everything cached: a re-run skips what exists.
 
 Usage: python3 pipeline/fetch_all.py [--since YYYY-MM] [--until YYYY-MM] [--reports]
   --since    first month (default 2025-01)       --until   last month (default: this month)
@@ -103,7 +103,9 @@ for i, bid in enumerate(ids, 1):
         except Exception as e: print("ERR file", fn, e, flush=True); continue
         save(fp, data); files += 1
     if args.reports:
-        for lst in ("stan_list2_1", "stan_list2"):
+        # final second-reading reports only: stan_list2_1 ("второ гласуване"). stan_list2 holds the committee's DRAFT
+        # reports ("проект второ гласуване", decisions left as "подкрепя/не подкрепя"), which are not decisions (rule 3)
+        for lst in ("stan_list2_1",):
             for s in d.get(lst) or []:
                 sp = f"{ROOT}/stan/{s['A_Cm_Stanid']}.json"
                 if cached(sp) is None:

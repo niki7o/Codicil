@@ -334,11 +334,17 @@ def apply_baseline(r):
     r["baselineLaws"] = sorted(set(base.values()))
     return r
 
+# Final second-reading reports only. In the bill record, stan_list2_1 holds the final reports ("второ гласуване") and
+# stan_list2 the committee's DRAFTS ("проект второ гласуване": every decision is a "подкрепя/не подкрепя" template).
+# A draft is not a committee decision (rule 3), so drafts are never parsed, compared or turned into signals; a cached
+# draft in data/raw/stan is ignored (fetch_all.py no longer downloads them).
+FINAL_LISTS = ("stan_list2_1",)
+
 def stan_to_bill():
     m = {}
     for f in glob.glob(f"{BASE}/raw/bill/*.json"):
         d = json.load(open(f))
-        for lst in ("stan_list2_1", "stan_list2"):
+        for lst in FINAL_LISTS:
             for s in d.get(lst) or []:
                 m[s["A_Cm_Stanid"]] = (d.get("L_Act_sign"), d.get("L_ActL_title"))
     return m
@@ -359,7 +365,9 @@ def run(ids):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    ids = [os.path.basename(f)[:-5] for f in glob.glob(f"{BASE}/raw/stan/*.json")] if args == ["--all"] else args
+    finals = stan_to_bill()   # --all: every cached FINAL report; a cached draft is skipped
+    ids = ([os.path.basename(f)[:-5] for f in glob.glob(f"{BASE}/raw/stan/*.json") if int(os.path.basename(f)[:-5]) in finals]
+           if args == ["--all"] else args)
     res = run(ids)
     out = f"{BASE}/out/diff_{'all' if args == ['--all'] else 'dev'}.json"
     json.dump(res, open(out, "w"), ensure_ascii=False, indent=1)

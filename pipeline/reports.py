@@ -15,7 +15,7 @@ def clean(t):
 stan_bill = {}
 for f in glob.glob(f"{BASE}/raw/bill/*.json"):
     d = json.load(open(f))
-    for lst in ("stan_list2_1", "stan_list2"):
+    for lst in ("stan_list2_1",):     # final reports only; stan_list2 holds drafts (see diffreport.FINAL_LISTS)
         for s in d.get(lst) or []:
             stan_bill[s["A_Cm_Stanid"]] = d.get("L_Act_sign")
 
@@ -54,7 +54,9 @@ def stance(d):
 
 out = []
 for f in glob.glob(f"{BASE}/raw/stan/*.json"):
-    sid = int(os.path.basename(f)[:-5]); d = json.load(open(f))
+    sid = int(os.path.basename(f)[:-5])
+    if sid not in stan_bill: continue      # a cached draft report: not a committee decision
+    d = json.load(open(f))
     L = clean(d.get("A_Cm_Stan_text") or "")
     heads = [i for i, l in enumerate(L) if l.startswith("Предложение на")]
     for k, h in enumerate(heads):

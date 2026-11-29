@@ -1,24 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- macOS launchd job: run the Codicil pipeline every day at 12:00 (local time).
-     Install (from the checkout; fills in its path, does not start a run since RunAtLoad is false):
-               sed "s#/path/to/Codicil#$PWD#g" ops/com.codicil.daily.plist > ~/Library/LaunchAgents/com.codicil.daily.plist && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.codicil.daily.plist
-     A checkout under ~/Desktop or ~/Documents may need Full Disk Access for /bin/bash (macOS privacy); check data/raw/logs/launchd.log.
+<!-- macOS launchd job: run the Codicil pipeline every day at 12:00 (local time), in a Terminal window.
+     Install (fills in the paths, loads the job, does NOT start a run since RunAtLoad is false):
+               ops/install-daily.sh
      Run now:  launchctl kickstart gui/$(id -u)/com.codicil.daily
-     Remove:   launchctl bootout gui/$(id -u)/com.codicil.daily && rm ~/Library/LaunchAgents/com.codicil.daily.plist
+     Remove:   ops/install-daily.sh --remove
+     launchd opens the launcher ~/Library/Application Support/Codicil/codicil-daily.command in Terminal (in the
+     background, -g). launchd itself never reads the checkout: a background job cannot read ~/Desktop or ~/Documents
+     (macOS privacy, "Operation not permitted"), but Terminal can be given that access once.
      If the Mac is asleep at 12:00, launchd runs the job once when it wakes.
-     Replace /path/to/Codicil below with the absolute path of your checkout before installing. -->
+     __HOME__ is replaced by the installer. -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
   <string>com.codicil.daily</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/bin/bash</string>
-    <string>/path/to/Codicil/pipeline/daily.sh</string>
+    <string>/usr/bin/open</string>
+    <string>-g</string>
+    <string>-a</string>
+    <string>Terminal</string>
+    <string>__HOME__/Library/Application Support/Codicil/codicil-daily.command</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/path/to/Codicil</string>
+  <string>__HOME__/Library/Application Support/Codicil</string>
   <key>StartCalendarInterval</key>
   <dict>
     <key>Hour</key>
@@ -27,9 +32,9 @@
     <integer>0</integer>
   </dict>
   <key>StandardOutPath</key>
-  <string>/path/to/Codicil/data/raw/logs/launchd.log</string>
+  <string>__HOME__/Library/Logs/codicil-daily-launchd.log</string>
   <key>StandardErrorPath</key>
-  <string>/path/to/Codicil/data/raw/logs/launchd.log</string>
+  <string>__HOME__/Library/Logs/codicil-daily-launchd.log</string>
   <key>RunAtLoad</key>
   <false/>
 </dict>
