@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- macOS launchd job: run the Codicil pipeline every day at 12:00 (local time).
-     Install:  cp ops/com.codicil.daily.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.codicil.daily.plist
+     Install (from the checkout; fills in its path, does not start a run since RunAtLoad is false):
+               sed "s#/path/to/Codicil#$PWD#g" ops/com.codicil.daily.plist > ~/Library/LaunchAgents/com.codicil.daily.plist && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.codicil.daily.plist
+     A checkout under ~/Desktop or ~/Documents may need Full Disk Access for /bin/bash (macOS privacy); check data/raw/logs/launchd.log.
      Run now:  launchctl kickstart gui/$(id -u)/com.codicil.daily
      Remove:   launchctl bootout gui/$(id -u)/com.codicil.daily && rm ~/Library/LaunchAgents/com.codicil.daily.plist
      If the Mac is asleep at 12:00, launchd runs the job once when it wakes.

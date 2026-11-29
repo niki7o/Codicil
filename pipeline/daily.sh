@@ -58,7 +58,9 @@ else
 fi
 step site       "$PY" pipeline/build_site.py
 step statuses   "$PY" pipeline/statuses.py     # every bill's status and timeline (parliament.bg records)
-step aichanges  "$PY" pipeline/ai_changes.py   # high-level AI-confirmed changes for /api/ai-changes (uses statuses)
+step aichanges  "$PY" pipeline/ai_changes.py   # high-level AI-confirmed changes for /api/ai-changes (uses statuses);
+                                               # also writes the full first- vs second-reading text per bill
+                                               # (fulltext.align -> data/out/bills/, web/public/data/bills/)
 step signals    "$PY" pipeline/signals.py      # every signal type for every page (/api/signals, /api/laws)
 step snapshot   "$PY" scripts/export_snapshot.py   # web/public/data/snapshot.json (same as /api/export/snapshot)
 step committees "$PY" scripts/build_committees.py  # bill -> lead committee and open/closed, for the "send an opinion" line (web/src/committees.json)

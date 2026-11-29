@@ -1,5 +1,28 @@
 [
  {
+  "bill": "52-653-09-11",
+  "billTitle": "Общ законопроект за изменение и допълнение на Закона за оръжията, боеприпасите, взривните вещества и пиротехническите изделия",
+  "addedLaws": [
+   "Закон за подземните богатства",
+   "Закон за устройство на територията"
+  ],
+  "proposers": "н.п. Петър Тодоров, направено по реда на чл. 79, ал. 8, т. 2 от ПОДНС",
+  "proposal": null,
+  "committeeParagraph": "33",
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/23980",
+  "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11188",
+  "status": "adopted_plenary",
+  "quote": "та, както и § 24, който става § 32 в редакция на Комисията; създаване на § 33 по предложение на Комисията и създаване на § 34 по предложение на К … Гласували 167 народни представители: за 156, против 6, въздържали се 5 Предложението е прието",
+  "vote": {
+   "present": 167,
+   "for": 156,
+   "against": 6,
+   "abstained": 5
+  },
+  "blockVote": true,
+  "automatic": true
+ },
+ {
   "bill": "52-602-01-6",
   "billTitle": "Законопроект за изменение и допълнение на Закона за Министерството на вътрешните работи",
   "addedLaws": [
@@ -161,6 +184,23 @@
   "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/24666",
   "stenogramUrl": "https://www.parliament.bg/api/v1/pl-sten/11202",
   "status": "stenogram_not_published",
+  "quote": null,
+  "vote": null,
+  "blockVote": null,
+  "automatic": true
+ },
+ {
+  "bill": "52-602-01-14",
+  "billTitle": "Законопроект за изменение и допълнение на Закона за частната охранителна дейност",
+  "addedLaws": [
+   "Наказателния кодекс"
+  ],
+  "proposers": "н.п. Анна Бодакова",
+  "proposal": null,
+  "committeeParagraph": null,
+  "reportUrl": "https://www.parliament.bg/api/v1/com-stan/bg/23875",
+  "stenogramUrl": null,
+  "status": "no_committee_paragraph_number",
   "quote": null,
   "vote": null,
   "blockVote": null,
