@@ -1,3 +1,4 @@
+import { safe } from '../safe.js'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
 import { B, Chip, D, StatusChip, TypeChip } from '../ui.jsx'
@@ -61,7 +62,7 @@ export default function States() {
         </details>
         <div className="msg msg--dashed">
           <p className="label-line"><Chip text="OCR" kind="chip--quiet" /><span>прочетено автоматично от сканиран документ — провери в оригинала</span></p>
-          <p className="small"><a href={B.pdf}>Оригиналът: внесен законопроект {B.sign} (PDF)</a></p>
+          <p className="small"><a href={safe(B.pdf)}>Оригиналът: внесен законопроект {B.sign} (PDF)</a></p>
         </div>
       </Sec>
 
@@ -73,7 +74,7 @@ export default function States() {
         </div>
         <div className="msg msg--dashed">
           <h3>Не успяхме да сравним този параграф</h3>
-          <p>Вижте оригинала: <a href={B.report.url}>доклад за второ гласуване № {B.report.stan}</a>.</p>
+          <p>Вижте оригинала: <a href={safe(B.report.url)}>доклад за второ гласуване № {B.report.stan}</a>.</p>
         </div>
       </Sec>
 

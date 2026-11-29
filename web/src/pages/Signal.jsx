@@ -1,3 +1,4 @@
+import { safe } from '../safe.js'
 import { Link } from '../router.jsx'
 import { B, Icon, StatusChip, TypeChip, billPath, obj } from '../ui.jsx'
 import { Unit102 } from './Bill.jsx'
@@ -11,7 +12,7 @@ export default function Signal() {
         <div className="chips"><TypeChip type="law" /><StatusChip status="adopted_plenary" /></div>
       </div>
       <Unit102 single />
-      <p className="small no-print"><a href={B.report.url}><Icon name="ext" /> Оригиналът: доклад № {B.report.stan} в parliament.bg</a></p>
+      <p className="small no-print"><a href={safe(B.report.url)}><Icon name="ext" /> Оригиналът: доклад № {B.report.stan} в parliament.bg</a></p>
     </div></div>
   )
 }

@@ -129,6 +129,14 @@ def build():
             "summary": public_summary(conf.get("summary")) if conf and code_laws else None,
             "proposers": [{"who": p["proposers"][:200], "stance": p.get("stance")} for p in u.get("proposals") or [] if p.get("otherLaws")],
         })
+    # "thematically linked" notes (rule 2) come from the team's hand-checked signals (data/out/web.json), matched by
+    # bill and paragraph number; nothing is written here by hand
+    wp = os.path.join(ROOT, "data", "out", "web.json")
+    if os.path.exists(wp):
+        num = lambda l: (re.search(r"\d+[а-я]?", l or "") or [None])[0]
+        linked = {(t["bill"], num(t["label"])): t["linked"] for t in json.load(open(wp, encoding="utf-8")).get("signals", []) if t.get("linked")}
+        for i in items:
+            if (i["bill"], num(i["label"])) in linked: i["linked"] = linked[(i["bill"], num(i["label"]))]
     items.sort(key=lambda x: (x["reportDate"] or "", x["bill"], x["label"]), reverse=True)
     models = sorted({r.get("model") for r in confirmed.values() if r.get("model")})
     by_bill = {}
@@ -155,16 +163,16 @@ def build():
 
 
 def whole_texts(data):
-    """For each bill with a high-level change: the WHOLE report, paragraph by paragraph, bill text next to the
-    committee text, so the page can show the changes in context. From the report (code), not from the AI."""
-    want = {s for b in data["bills"] for s in b["reports"]}
+    """For EVERY bill with a parsed second-reading report: the WHOLE report, paragraph by paragraph, bill text next
+    to the committee text, high-level changes marked, so every bill page can show the comparison. From the report
+    (code), not from the AI."""
     hl = {(i["stan"], i["unit"]): i["id"] for i in data["items"]}
     out = {}
     for r in json.load(open(os.path.join(ROOT, "data", "out", "diff_all.json"), encoding="utf-8")):
-        if r["stan"] not in want: continue
+        if not r["units"] or not r.get("bill"): continue
         units = [{"label": u["label"], "decision": u["decision"], "ai": hl.get((r["stan"], k))} for k, u in enumerate(r["units"])]
         rows = fulltext.align(r["units"])       # full first-reading text vs full second-reading text
-        out.setdefault(r["bill"], []).append({"stan": r["stan"], "date": r.get("date"), "reportUrl": f"{API}/com-stan/bg/{r['stan']}",
+        out.setdefault(r["bill"], []).append({"stan": r["stan"], "date": r.get("date"), "title": r.get("title"), "reportUrl": f"{API}/com-stan/bg/{r['stan']}",
                                               "unparsed": r.get("unparsedCount", 0), "units": units, "rows": rows})
     return {s: sorted(v, key=lambda x: x["date"] or "") for s, v in out.items()}
 
@@ -182,11 +190,14 @@ if __name__ == "__main__":
     for p in OUT:
         write(p, data)
     texts = whole_texts(data)
-    for sign, reports in texts.items():   # one file per bill, loaded only when its page is opened
-        for d in (os.path.join(ROOT, "data", "out", "bills"), os.path.join(ROOT, "web", "public", "data", "bills")):
-            write(os.path.join(d, f"{sign}.json"), {"bill": sign, "generated": data["generated"], "reports": reports})
-    for d in (os.path.join(ROOT, "data", "out", "bills"), os.path.join(ROOT, "web", "public", "data", "bills")):
+    # the API serves every bill (data/out/bills); the offline copy (web/public/data/bills) keeps the 52nd Assembly
+    # and every bill with a high-level change, so the saved site stays a reasonable size
+    offline = {b["sign"] for b in data["bills"]} | {s for s in texts if s.startswith("52-")}
+    targets = {os.path.join(ROOT, "data", "out", "bills"): set(texts), os.path.join(ROOT, "web", "public", "data", "bills"): offline}
+    for d, keep in targets.items():
         os.makedirs(d, exist_ok=True)
-        for n in os.listdir(d):           # bills that no longer have a high-level change
-            if n.endswith(".json") and n[:-5] not in texts: os.remove(os.path.join(d, n))
+        for sign in keep:                 # one file per bill, loaded only when its page is opened
+            write(os.path.join(d, f"{sign}.json"), {"bill": sign, "generated": data["generated"], "reports": texts[sign]})
+        for n in os.listdir(d):           # bills that are no longer in the set
+            if n.endswith(".json") and n[:-5] not in keep: os.remove(os.path.join(d, n))
     print("ai changes:", data["counts"], "| whole texts:", len(texts), "bills")

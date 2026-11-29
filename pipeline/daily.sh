@@ -58,6 +58,7 @@ else
 fi
 step site       "$PY" pipeline/build_site.py
 step aichanges  "$PY" pipeline/ai_changes.py   # high-level AI-confirmed changes for /api/ai-changes
+step signals    "$PY" pipeline/signals.py      # every signal type for every page (/api/signals, /api/laws)
 log "=== done: $failed failed step(s) ==="
 
 # keep 30 days of logs

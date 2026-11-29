@@ -1,11 +1,12 @@
+import { safe } from '../safe.js'
 // A bill's high-level changes confirmed by the AI, each shown in full: the paragraph as submitted and as proposed by
 // the committee, side by side, changed words highlighted, with the AI's short summary on top. Only the core signal
 // is here (the committee's text changes another law); routine redrafting of the bill's own law is not.
 import { useState } from 'react'
-import { fd, sourceNote, useAi, useBillText } from '../aidata.js'
+import { fd, sourceNote, useAi, useBillText, useSignals } from '../aidata.js'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
-import { Aligned, Chip, Del, Ins, Nums, SourceLine, WordSide, lcs, obj } from '../ui.jsx'
+import { Aligned, Chip, Del, Ins, Nums, SignalRow, SourceLine, WordSide, lcs, obj } from '../ui.jsx'
 
 const lawList = (laws) => laws.map(obj).join(' и ')
 export const unitId = (c) => `ai-${c.id}`
@@ -124,6 +125,7 @@ export function DetectorChips({ c }) {
       {c.agreement === 'code_only' && c.scanned && <Chip text="AI не го откри при четене на целия текст" kind="chip--quiet" />}
       {c.agreement === 'ai_only' && <Chip text="открито от AI в целия текст; цитатът е проверен в документа" kind="chip--quiet" icon="check" />}
       {c.check === 'unverifiable' && <Chip text="не може да се провери спрямо всички обединени законопроекти" kind="chip--quiet" />}
+      {c.linked && <Chip text={S.linked} kind="chip--quiet" />}
     </>
   )
 }
@@ -141,6 +143,7 @@ function AiUnit({ c, compact }) {
         </div>
       </div>
       <p className="what"><What c={c} /></p>
+      {c.linked && <p className="row-note">{c.linked}</p>}
 
       {c.summary && (
         <div className="msg msg--dashed">
@@ -174,16 +177,18 @@ function AiUnit({ c, compact }) {
 export function AiSection({ sign, heading = true }) {
   const state = useAi('bill', sign)
   const text = useBillText(sign)
-  if (state.status === 'loading') return <p aria-live="polite">Зареждане на промените…</p>
-  if (state.status === 'notfound') return heading ? null : <div className="msg"><h3>Няма важни промени за този законопроект</h3><p>Няма промяна в друг закон, потвърдена от AI с цитат. Това не значи, че законопроектът няма промени между четенията. <Link to="/zakonoproekt">Законопроекти с важни промени</Link>.</p></div>
+  if (state.status === 'loading' || text.status === 'loading') return <p aria-live="polite">Зареждане на сравнението…</p>
   if (state.status === 'error') return <div className="msg"><h3>Данните не могат да се заредят</h3><p>Нито сървърът, нито запазеното копие отговарят.</p></div>
-  const { d } = state
+  // a bill without a high-level change still gets the full comparison (every bill with a second-reading report)
+  if (state.status === 'notfound' && text.status !== 'ok') return heading ? null : <div className="msg"><h3>Няма доклад за второ четене</h3><p>За този законопроект няма разчетен доклад на комисията за второ гласуване, затова няма сравнение между четенията. <Link to="/zakonoproekt">Законопроекти с важни промени</Link>.</p></div>
+  const d = state.status === 'ok' ? state.d : { count: 0, items: [], generated: text.d.generated, source: 'saved' }
   return (
     <section className="section" aria-labelledby="h-ai">
       <div className="section-head">
-        <h2 id="h-ai">{d.count} {d.count === 1 ? 'важна промяна, потвърдена' : 'важни промени, потвърдени'} от AI</h2>
-        <span className="small muted">{S.dataDate} {fd(d.generated)} · {sourceNote(d)}</span>
+        <h2 id="h-ai">{d.count ? `${d.count} ${d.count === 1 ? 'важна промяна, потвърдена' : 'важни промени, потвърдени'} от AI` : 'Сравнение между първо и второ четене'}</h2>
+        <span className="small muted">{S.dataDate} {fd(d.generated)}{state.status === 'ok' ? ` · ${sourceNote(d)}` : ''}</span>
       </div>
+      {!d.count && <p className="small">В този законопроект няма промяна в друг закон, добавена между четенията и потвърдена с цитат. Всички промени между четенията са по-долу, свити.</p>}
       <p className="muted small">Целият законопроект, ред по ред: първо четене (внесеният текст) до второ четене (текстът на комисията). Отбелязани и отворени са промените от най-високо ниво: текстът на комисията изменя друг закон, който внесеният законопроект не изменя никъде; откриват ги кодът и AI, който чете целия законопроект, и всяка е доказана с цитат, проверен дума по дума. Всички останали промени са свити и могат да се отворят.</p>
       {text.status === 'ok'
         ? <WholeText reports={text.d.reports} items={d.items} />
@@ -197,17 +202,28 @@ export function AiSection({ sign, heading = true }) {
 // /zakonoproekt/{sign} for a bill without a hand-checked page.
 export default function BillAi({ sign }) {
   const state = useAi('bill', sign)
+  const text = useBillText(sign)
+  const sig = useSignals()
   const b = state.d?.bill
+  const mine = (sig.d?.signals || []).filter((s) => s.bill === sign && s.type !== 'law')   // 'law' ones are in the comparison
+  const title = b?.title || (sig.d?.signals || []).find((s) => s.bill === sign)?.billTitle || text.d?.reports?.[0]?.title
   return (
     <div className="wrap"><div className="read">
       <div className="page-head">
-        <h1 tabIndex={-1}>{b?.title || `Законопроект ${sign}`}</h1>
+        <h1 tabIndex={-1}>{title || `Законопроект ${sign}`}</h1>
         <p className="idline">
           <span className="mono">{sign}</span>
           {b?.stage && <span>{b.stage}{b.dv ? `, ДВ бр. ${b.dv}` : ''}</span>}
-          {b?.url && <span><a href={b.url}>Страница на законопроекта в parliament.bg</a></span>}
+          {b?.url && <span><a href={safe(b.url)}>Страница на законопроекта в parliament.bg</a></span>}
         </p>
       </div>
+      {mine.length > 0 && (
+        <section className="section" aria-labelledby="h-sig">
+          <div className="section-head"><h2 id="h-sig">{mine.length} {mine.length === 1 ? 'друг сигнал' : 'други сигнала'} за проверка</h2></div>
+          <ol className="rows">{mine.slice(0, 50).map((s) => <SignalRow key={s.id} s={s} hideBill />)}</ol>
+          {mine.length > 50 && <p className="small muted">Показани са първите 50. <Link to={`/signali?q=${sign}`}>Всички в „Сигнали“</Link>.</p>}
+        </section>
+      )}
       <AiSection sign={sign} heading={false} />
       <p className="standing">{S.standing}</p>
     </div></div>
