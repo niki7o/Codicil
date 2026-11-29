@@ -4,7 +4,7 @@ import json, os, sys, time, urllib.request
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "data", "raw")
 API = "https://www.parliament.bg/api/v1/"
-UA = {"User-Agent": "Stowaway-hackathon-research (public GET, ~1 req/s)"}
+UA = {"User-Agent": "Codicil-hackathon-research (public GET, ~1 req/s)"}
 for d in ("acts", "bill", "stan"): os.makedirs(f"{ROOT}/{d}", exist_ok=True)
 _last = 0.0
 def get(url):

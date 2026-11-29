@@ -1,18 +1,18 @@
 {
  "2026": {
-  "reports": 114,
+  "reports": 116,
   "noUnits": 30,
-  "decisionLines": 5861,
-  "placed": 5928,
+  "decisionLines": 5878,
+  "placed": 5945,
   "rewritten": 570,
   "consistent": 509
  },
  "2025": {
-  "reports": 125,
-  "noUnits": 32,
-  "decisionLines": 4995,
-  "placed": 4463,
-  "rewritten": 506,
-  "consistent": 389
+  "reports": 149,
+  "noUnits": 36,
+  "decisionLines": 6036,
+  "placed": 5522,
+  "rewritten": 573,
+  "consistent": 445
  }
 }

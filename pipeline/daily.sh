@@ -4,7 +4,7 @@
 #   - ocr.py reads only scanned bills not read before, with a small daily spending cap
 #   - summarize.py writes AI summaries (OpenAI) only for rewritten paragraphs not summarised before, with a cap
 #   - every later step rebuilds its output from the cache; nothing already downloaded is fetched again
-# Scheduled by launchd every day at 12:00 (ops/com.stowaway.daily.plist). Run by hand: pipeline/daily.sh
+# Scheduled by launchd every day at 12:00 (ops/com.codicil.daily.plist). Run by hand: pipeline/daily.sh
 # Dry run (print the steps only):  DRY_RUN=1 pipeline/daily.sh
 # Settings: OCR_DAILY_USD (default 0.50), AI_DAILY_USD (default 0.30), SINCE (default 2025-01), PYTHON
 set -u

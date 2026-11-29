@@ -29,7 +29,7 @@ SIGN_RE = re.compile(r"^\d{2}-\d{3}-\d{2}-\d{1,4}$")
 RATE_LIMIT = int(os.environ.get("RATE_LIMIT_PER_MIN", "120"))
 ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:5174,http://127.0.0.1:5174").split(",")
 
-app = FastAPI(title="Stowaway API", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Codicil API", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET"], allow_headers=[], allow_credentials=False)
 
 

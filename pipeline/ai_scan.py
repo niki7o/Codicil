@@ -113,7 +113,7 @@ def ask(ai, cache, model, kind, instr, text, schema, dry, budget):
     if dry: return None, est
     if budget["spent"] + est > budget["max"]: raise Stop(f"budget ${budget['max']:.2f} reached")
     try:
-        ans, tin, tout = ai.ask(instr, text, schema, f"stowaway_{kind}", max_tokens=16000)
+        ans, tin, tout = ai.ask(instr, text, schema, f"codicil_{kind}", max_tokens=16000)
     except RuntimeError as e:        # one bad answer (e.g. cut off at max_output_tokens) must not end the run
         budget.setdefault("errors", []).append(str(e)[:160]); print("   request failed:", str(e)[:120], flush=True)
         return None, est
