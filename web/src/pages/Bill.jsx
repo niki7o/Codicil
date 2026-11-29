@@ -1,3 +1,4 @@
+import { safe } from '../safe.js'
 import { Link } from '../router.jsx'
 import { AiSection } from './BillAi.jsx'
 import { S } from '../strings.js'
@@ -37,7 +38,7 @@ export function Unit102({ single }) {
         <dt>{S.statusL}</dt>
         <dd>Прието в пленарна зала на <span className="num">{B.stages[3].date}</span>: <Vote v={u.vote} block={u.block} />. Законът е обнародван в {B.stages[4].dv}; текстът на § 102 не е сверен с обнародвания текст.</dd>
         <dt>Цитат от стенограмата</dt>
-        <dd>„{u.plenaryQuote}“ <a href={B.stenogram.url}>Стенограма № {B.stenogram.id}, {B.stenogram.date}</a></dd>
+        <dd>„{u.plenaryQuote}“ <a href={safe(B.stenogram.url)}>Стенограма № {B.stenogram.id}, {B.stenogram.date}</a></dd>
         <dt>{S.document}</dt><dd>Доклад за второ гласуване на {B.committee}, <span className="num">{B.report.date}</span></dd>
       </dl>
       <details>
@@ -90,7 +91,7 @@ export default function Bill() {
           <h1 tabIndex={-1}>{B.title}</h1>
           <p className="idline">
             <span className="mono">{B.sign}</span><span>внесен {B.stages[0].date}</span><span>водеща: {B.committee}</span>
-            <span><a href={B.url}>Страница на законопроекта в parliament.bg</a></span>
+            <span><a href={safe(B.url)}>Страница на законопроекта в parliament.bg</a></span>
           </p>
           <div className="chips">
             <StatusChip status="promulgated" />
@@ -127,7 +128,7 @@ export default function Bill() {
                   <tbody>{B.otherRewritten.map((r) => <tr key={r.label}><td>{r.label}</td><td className="n">{r.changes}</td><td>{r.proposer ? `н.п. ${r.proposer}` : '—'}</td></tr>)}</tbody>
                 </table>
               </div>
-              <p className="small muted">В макета сравнението е отворено само за § 4 и § 75. <a href={B.report.url}>Докладът в parliament.bg</a>.</p>
+              <p className="small muted">В макета сравнението е отворено само за § 4 и § 75. <a href={safe(B.report.url)}>Докладът в parliament.bg</a>.</p>
             </div>
           </details>
         </section>
@@ -140,9 +141,9 @@ export default function Bill() {
         <section>
           <h2>Източници</h2>
           <ul className="srclist">
-            <li><a href={B.pdf}>Внесен законопроект (PDF)</a><span className="mono">{B.stages[0].date} · SHA-256 {B.pdfSha.slice(0, 12)}…</span><span className="small muted">сканиран документ без текстов слой</span></li>
-            <li><a href={B.report.url}>Доклад за второ гласуване</a><span className="mono">{B.report.date} · № {B.report.stan} · SHA-256 {B.report.sha.slice(0, 12)}…</span></li>
-            <li><a href={B.stenogram.url}>Стенограма № {B.stenogram.id}</a><span className="mono">{B.stenogram.date} · SHA-256 {B.stenogram.sha.slice(0, 12)}…</span></li>
+            <li><a href={safe(B.pdf)}>Внесен законопроект (PDF)</a><span className="mono">{B.stages[0].date} · SHA-256 {B.pdfSha.slice(0, 12)}…</span><span className="small muted">сканиран документ без текстов слой</span></li>
+            <li><a href={safe(B.report.url)}>Доклад за второ гласуване</a><span className="mono">{B.report.date} · № {B.report.stan} · SHA-256 {B.report.sha.slice(0, 12)}…</span></li>
+            <li><a href={safe(B.stenogram.url)}>Стенограма № {B.stenogram.id}</a><span className="mono">{B.stenogram.date} · SHA-256 {B.stenogram.sha.slice(0, 12)}…</span></li>
             <li><span>{B.stages[4].dv}</span><span className="small muted">обнародван закон; текстът не е сверен в макета</span></li>
           </ul>
         </section>

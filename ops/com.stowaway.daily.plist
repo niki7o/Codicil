@@ -5,7 +5,7 @@
      Run now:  launchctl kickstart gui/$(id -u)/com.stowaway.daily
      Remove:   launchctl bootout gui/$(id -u)/com.stowaway.daily && rm ~/Library/LaunchAgents/com.stowaway.daily.plist
      If the Mac is asleep at 12:00, launchd runs the job once when it wakes.
-     Paths below are for this checkout; change them if the repo lives elsewhere. -->
+     Replace /path/to/Codicil below with the absolute path of your checkout before installing. -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
@@ -13,10 +13,10 @@
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>/Users/adelinchaushev/Desktop/Stowaway/pipeline/daily.sh</string>
+    <string>/path/to/Codicil/pipeline/daily.sh</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/adelinchaushev/Desktop/Stowaway</string>
+  <string>/path/to/Codicil</string>
   <key>StartCalendarInterval</key>
   <dict>
     <key>Hour</key>
@@ -25,9 +25,9 @@
     <integer>0</integer>
   </dict>
   <key>StandardOutPath</key>
-  <string>/Users/adelinchaushev/Desktop/Stowaway/data/raw/logs/launchd.log</string>
+  <string>/path/to/Codicil/data/raw/logs/launchd.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/adelinchaushev/Desktop/Stowaway/data/raw/logs/launchd.log</string>
+  <string>/path/to/Codicil/data/raw/logs/launchd.log</string>
   <key>RunAtLoad</key>
   <false/>
 </dict>
