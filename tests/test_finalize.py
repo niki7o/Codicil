@@ -65,6 +65,11 @@ class Rounding(unittest.TestCase):
             if s["type"] == "law":
                 self.assertFalse(str(s["quote"]).rstrip().endswith(":"), f"{s['bill']} {s['label']}")
 
+    def test_no_card_text_talks_about_rounding(self):
+        for path in ("data/out/signals.json", "web/public/data/signals.json"):
+            for s in json.load(open(os.path.join(ROOT, path), encoding="utf-8"))["signals"]:
+                self.assertNotIn("закръгл", (s.get("what") or "").lower(), f"{path} {s['bill']} {s['label']}")
+
     def test_a_real_change_stays(self):
         self.assertFalse(only_rounding([ch("думите „51,13 евро“", "думите „53 евро“")]))
         self.assertFalse(only_rounding([ch("срок 14 дни", "срок 15 дни")]))

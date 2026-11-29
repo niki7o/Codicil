@@ -154,7 +154,7 @@ def finalize(signals):
             edits = real_edits(rows)
             s["type"] = s["kind"] = "rewrite"
             s["kind"] = "rewritten"
-            s["what"] = f"Комисията предлага редакция на {s['label']}. Разликите в числата са само от закръгляване."
+            s["what"] = f"Комисията предлага нова редакция на {s['label']}."
             s.pop("summary", None)          # written about the paragraph as a change of amounts
             s["changes"] = {"rows": [{"ls": r["ls"], "rs": r["rs"]} for r in edits[:3]], "total": len(edits)}
             report["to_rewrite"].append(where)
@@ -166,6 +166,8 @@ def finalize(signals):
                 report["quotes"].append(where)
             else:
                 report["quotes_left"].append(where)
+        if s["type"] == "rewrite" and s.get("what", "").endswith("Разликите в числата са само от закръгляване."):
+            s["what"] = f"Комисията предлага нова редакция на {s['label']}."      # cards built before 29 Nov, noon
         if s["type"] == "numbers":
             changes = number_changes(rows)
             if changes:
