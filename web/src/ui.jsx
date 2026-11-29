@@ -118,7 +118,7 @@ function Changes({ c }) {
           <dt>{S.comText}</dt><dd>{side(row.rs, Ins)}</dd>
         </dl>
       ))}
-      {c.total > c.rows.length && <p className="small muted">Показани са {c.rows.length} от {c.total} реда с променени числа.</p>}
+      {c.total > c.rows.length && <p className="small muted">Показани са {c.rows.length} от {c.total} променени реда.</p>}
     </div>
   )
 }

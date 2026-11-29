@@ -54,10 +54,10 @@ A signal can show the quoted text, who signed the proposal, the committee decisi
 
 Counted from `data/out/` as committed on 29 November 2026. It is a snapshot, not live.
 
-- **457 signals** in 121 bills, naming 128 laws: 175 `passenger`, 157 `numbers`, 83 `rewrite`, 42 `law`. A `numbers` change that is only rounding (differences under 1) is left out.
-- 317 signals are from the 52nd National Assembly, 140 from the 51st. All `numbers` and `rewrite` signals are from the 52nd.
-- Status of the 457: 274 supported by the committee (adoption in the plenary not checked), 91 in a bill whose law was promulgated (the paragraph was **not** compared with the promulgated text), 84 in a submitted text, 6 adopted in the plenary according to the stenogram, 1 with the stenogram not yet published, 1 where the vote line was not found.
-- 206 signals carry an AI summary. 22 come from text read by OCR from scanned PDFs.
+- **451 signals** in 121 bills, naming 128 laws: 175 `passenger`, 147 `numbers`, 87 `rewrite`, 42 `law`. A `numbers` change that is only rounding (differences under 1) is left out; if the paragraph also has another edit, it is listed as `rewrite`. This is a code rule over the report text and can miss cases.
+- 311 signals are from the 52nd National Assembly, 140 from the 51st. All `numbers` and `rewrite` signals are from the 52nd.
+- Status of the 451: 268 supported by the committee (adoption in the plenary not checked), 91 in a bill whose law was promulgated (the paragraph was **not** compared with the promulgated text), 84 in a submitted text, 6 adopted in the plenary according to the stenogram, 1 with the stenogram not yet published, 1 where the vote line was not found.
+- 196 signals carry an AI summary. 22 come from text read by OCR from scanned PDFs.
 - `data/out/bills.json` lists 721 bills of the 51st and 52nd Assemblies; text is available for 421 of them. **No signal for a law does not mean the law is not being changed.**
 
 ## Three examples, checked against the committee reports

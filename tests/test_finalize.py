@@ -5,7 +5,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
-from finalize import full_quote, only_rounding  # noqa: E402
+from finalize import _units, full_quote, only_rounding, rounded_numbers  # noqa: E402
 from lawnames import canon  # noqa: E402
 
 
@@ -46,6 +46,24 @@ class Rounding(unittest.TestCase):
     def test_rounded_fines_are_not_a_flag(self):
         self.assertTrue(only_rounding([ch("1. В ал. 1 думите „от 100 лв. до 1000 лв.“ се заменят с „от 51,13 евро до 511,29 евро.",
                                           "1. В ал. 1 думите „от 100 до 1000 лв.“ се заменят с „от 51 до 511 евро“.")]))
+
+    def test_drafting_style_next_to_rounding_is_still_rounding(self):
+        self.assertTrue(only_rounding([ch("1. В ал. 1 в основния текст думите „до 500 лв.“ се заменят с „до 255,65 евро“.",
+                                          "1. В ал. 1 в текстa преди т. 1 думите „500 лева“ се заменят с „256 евро“.")]))
+
+    def test_rounding_with_a_real_edit_is_not_dropped(self):
+        rows = [ch("думите „600 000 лв.“ се заменят с „306 775,13 евро“", "думите „600 000 лв.“ се заменят навсякъде с „306 775 евро“")]
+        self.assertFalse(only_rounding(rows))
+        self.assertTrue(rounded_numbers(rows))
+
+    def test_built_data_has_no_rounding_only_number_signal_and_no_cut_law_quote(self):
+        data = json.load(open(os.path.join(ROOT, "data/out/signals.json"), encoding="utf-8"))
+        cache = {}
+        for s in data["signals"]:
+            if s["type"] == "numbers":
+                self.assertFalse(rounded_numbers(_units(s, cache)), f"{s['bill']} {s['label']}")
+            if s["type"] == "law":
+                self.assertFalse(str(s["quote"]).rstrip().endswith(":"), f"{s['bill']} {s['label']}")
 
     def test_a_real_change_stays(self):
         self.assertFalse(only_rounding([ch("думите „51,13 евро“", "думите „53 евро“")]))
