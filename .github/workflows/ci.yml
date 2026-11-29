@@ -1,0 +1,32 @@
+# Tests and build on every push and pull request. No secrets, no calls to parliament.bg, no AI calls.
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install uv
+      - name: Pipeline tests
+        run: uv run --project backend --frozen --with ftfy==6.3.1 --with bg-text-normalizer==1.7.0 --with pytest python -m pytest -q tests
+      - name: API tests
+        working-directory: backend
+        run: uv run --frozen --with pytest python -m pytest -q test_main.py
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: web

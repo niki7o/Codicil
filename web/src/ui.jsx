@@ -103,6 +103,26 @@ export function StatusText({ s }) {
   return <>{specific}Предложение на комисията за второ гласуване; гласуването още не е проведено. Законопроектът: {b.label}.</>
 }
 
+const ASSEMBLY = { 51: '51-во Народно събрание', 52: '52-ро Народно събрание' }
+
+// The changed lines of a "numbers" signal, as the committee report has them; changed words are marked.
+function Changes({ c }) {
+  const side = (parts, Mark) => parts.map(([text, changed], i) => (
+    <Fragment key={i}>{i ? ' ' : ''}{changed ? <Mark><Nums t={text} /></Mark> : <Nums t={text} />}</Fragment>
+  ))
+  return (
+    <div className="num-changes">
+      {c.rows.map((row, i) => (
+        <dl key={i}>
+          <dt>{S.billText}</dt><dd>{side(row.ls, Del)}</dd>
+          <dt>{S.comText}</dt><dd>{side(row.rs, Ins)}</dd>
+        </dl>
+      ))}
+      {c.total > c.rows.length && <p className="small muted">Показани са {c.rows.length} от {c.total} реда с променени числа.</p>}
+    </div>
+  )
+}
+
 export function SignalRow({ s, hideBill }) {
   const anchor = s.anchor ? `#${s.anchor}` : (s.bill === B.sign ? `#u${s.label.replace(/\D/g, '')}` : '')
   const title = `${s.label} · ${s.law}`
@@ -114,8 +134,10 @@ export function SignalRow({ s, hideBill }) {
       <div className="chips">
         <TypeChip type={s.type} /><StatusChip status={s.status} />
         {s.linked && <Chip text={S.linked} kind="chip--quiet" />}
+        {ASSEMBLY[s.bill.slice(0, 2)] && <Chip text={ASSEMBLY[s.bill.slice(0, 2)]} kind="chip--quiet" />}
       </div>
       <p className="row-what"><What s={s} /></p>
+      {s.changes?.rows && <Changes c={s.changes} />}
       {s.quote && s.type === 'passenger' && <blockquote className="quote"><p><Nums t={s.quote.length > 400 ? `${s.quote.slice(0, 400)}…` : s.quote} /></p></blockquote>}
       {s.summary && <p className="row-note"><b>AI резюме — провери в оригинала:</b> <Nums t={s.summary} /></p>}
       {s.linked && <p className="row-note">{s.linked}</p>}
@@ -270,13 +292,12 @@ export function Aligned({ billLines, comLines }) {
 // The Rules of Procedure allow opinions (чл. 73, ал. 8; чл. 31, ал. 2) but oblige no answer, so nothing is promised.
 export function OpinionLine({ sign }) {
   const c = COMMITTEES[sign]
-  if (c && !c.open) return null // already voted at second reading or law: an opinion can no longer reach the committee
-  const name = c && c.name.replace(/^Комисия /, 'Комисията ')
+  // only for a bill we know is still open; for an unknown or already voted bill nothing is suggested
+  if (!c?.open) return null
+  const name = c.name.replace(/^Комисия /, 'Комисията ')
   return (
     <p className="opinion small">
-      Можете да изпратите писмено становище до {c
-        ? <a href={`https://www.parliament.bg/bg/parliamentarycommittees/${encodeURIComponent(c.id)}`}>{name}</a>
-        : 'водещата комисия'} (чл. 73, ал. 8 и чл. 31, ал. 2 от Правилника на Народното събрание). Становищата се публикуват на страницата на комисията.
+      Можете да изпратите писмено становище до <a href={`https://www.parliament.bg/bg/parliamentarycommittees/${encodeURIComponent(c.id)}`}>{name}</a>{''} (чл. 73, ал. 8 и чл. 31, ал. 2 от Правилника на Народното събрание). Становищата се публикуват на страницата на комисията.
     </p>
   )
 }

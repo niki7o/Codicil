@@ -187,7 +187,7 @@ export function AiSection({ sign, heading = true, shownAbove = [] }) {
   return (
     <section className="section" aria-labelledby="h-ai">
       <div className="section-head">
-        <h2 id="h-ai">{d.count ? `${d.count} ${d.count === 1 ? 'важна промяна, потвърдена' : 'важни промени, потвърдени'} от AI` : 'Сравнение между първо и второ четене'}</h2>
+        <h2 id="h-ai">{d.count ? `${d.count} ${d.count === 1 ? 'промяна в друг закон с проверен цитат' : 'промени в друг закон с проверен цитат'}` : 'Сравнение между първо и второ четене'}</h2>
         <span className="small muted">{S.dataDate} {fd(d.generated)}{state.status === 'ok' ? ` · ${sourceNote(d)}` : ''}</span>
       </div>
       {!d.count && <p className="small">В този законопроект няма промяна в друг закон, добавена между четенията и потвърдена с цитат. Всички промени между четенията са по-долу, свити.</p>}
@@ -353,7 +353,7 @@ export function BillIndex() {
     <div className="wrap"><div className="read">
       <div className="page-head">
         <h1 tabIndex={-1}>Законопроекти с важни промени</h1>
-        <p className="lead">Законопроекти, в които между първо и второ четене текстът на комисията изменя друг закон, потвърдено от AI с дословен цитат. Отворете законопроект, за да видите внесения текст и текста на комисията един до друг.</p>
+        <p className="lead">Законопроекти, в които между първо и второ четене текстът на комисията изменя друг закон, с дословно сверен цитат. Отворете законопроект, за да видите внесения текст и текста на комисията един до друг.</p>
         {state.d && <p className="datadate">{S.dataDate} {fd(state.d.generated)} · {sourceNote(state.d)}</p>}
       </div>
       {state.status === 'loading' && <p aria-live="polite">Зареждане…</p>}

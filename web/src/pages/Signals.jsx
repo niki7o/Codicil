@@ -4,9 +4,9 @@ import { Link } from '../router.jsx'
 import { S } from '../strings.js'
 import { SignalRow } from '../ui.jsx'
 
-const LABEL = { q: 'търсене', type: 'вид', law: 'закон', status: 'статус' }
+const LABEL = { q: 'търсене', type: 'вид', law: 'закон', status: 'статус', ns: 'събрание' }
 const STATUS = { adopted_plenary: 'прието в пленарна зала', proposal: 'подкрепено от комисията, гласуването не е проверено' }
-const EMPTY = { q: '', type: '', law: '', status: '' }
+const EMPTY = { q: '', type: '', law: '', status: '', ns: '' }
 const PER = 25
 const HIGH = ['law', 'passenger']   // "Важни": another law changed (between readings, or already in the submitted bill)
 
@@ -14,6 +14,7 @@ const match = (s, f) => {
   const q = f.q.trim().toLowerCase()
   return (!q || `${s.bill} ${s.law} ${s.billTitle}`.toLowerCase().includes(q))
     && (!f.type || (f.type === 'high' ? HIGH.includes(s.type) : s.type === f.type)) && (!f.law || (s.laws || [s.law]).includes(f.law))
+    && (!f.ns || s.bill.startsWith(`${f.ns}-`))
     && (!f.status || (f.status === 'adopted_plenary' ? s.status === f.status : s.status !== 'adopted_plenary'))
 }
 const plural = (n) => `${n} ${n === 1 ? 'сигнал' : 'сигнала'}`
@@ -22,7 +23,7 @@ export default function Signals() {
   const state = useSignals()
   const [f, setF] = useState(() => {
     const p = new URLSearchParams(window.location.search)
-    return { q: p.get('q') ?? '', type: p.get('type') ?? (p.get('law') || p.get('q') ? '' : 'high'), law: p.get('law') ?? '', status: p.get('status') ?? '' }
+    return { q: p.get('q') ?? '', type: p.get('type') ?? (p.get('law') || p.get('q') ? '' : 'high'), law: p.get('law') ?? '', status: p.get('status') ?? '', ns: p.get('ns') ?? '' }
   })
   const all = state.d?.signals || []
   const LAWS = [...new Set(all.flatMap((s) => s.laws || [s.law]))].sort((a, b) => a.localeCompare(b, 'bg'))
@@ -36,7 +37,7 @@ export default function Signals() {
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
   }
-  const shown = { q: f.q.trim() && `„${f.q.trim()}“`, type: f.type === 'high' ? 'важни' : S.type[f.type], law: f.law, status: STATUS[f.status] }
+  const shown = { q: f.q.trim() && `„${f.q.trim()}“`, type: f.type === 'high' ? 'важни' : S.type[f.type], law: f.law, status: STATUS[f.status], ns: f.ns && `${f.ns}-о` }
   const active = Object.keys(EMPTY).filter((k) => f[k])
   // which single filter, if removed, brings results back
   const back = active.map((k) => [k, all.filter((s) => match(s, { ...f, [k]: '' })).length]).filter(([, c]) => c > 0)
@@ -49,7 +50,7 @@ export default function Signals() {
       <div className="page-head">
         <h1 tabIndex={-1}>Сигнали за проверка</h1>
         <p className="lead">Промени между първо и второ четене, които човек трябва да прочете. Всеки ред води към цитата и документа.</p>
-        <p className="datadate">{S.dataDate} {fd(state.d.generated)} · {sourceNote(state.d)} · {all.length} сигнала общо</p>
+        <p className="datadate">{S.dataDate} {fd(state.d.generated)} · {sourceNote(state.d)} · {all.length} сигнала от всички видове: {all.filter((s) => s.bill.startsWith('52-')).length} от 52-рото и {all.filter((s) => s.bill.startsWith('51-')).length} от 51-вото Народно събрание</p>
       </div>
 
       <form className="filters" role="search" aria-label="Филтри на сигналите" onSubmit={(e) => e.preventDefault()}>
@@ -71,6 +72,14 @@ export default function Signals() {
           <select className="select" id="l" value={f.law} onChange={set('law')}>
             <option value="">Всички</option>
             {LAWS.map((l) => <option key={l}>{l}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="ns">Народно събрание</label>
+          <select className="select" id="ns" value={f.ns} onChange={set('ns')}>
+            <option value="">Всички</option>
+            <option value="52">52-ро</option>
+            <option value="51">51-во</option>
           </select>
         </div>
         <div className="field">

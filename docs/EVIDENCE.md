@@ -195,6 +195,8 @@ What this does and does not say:
 - Safe sentence for the demo: "В 51-вото НС при около 1 от 5 законопроекта, стигнали до второ четене, комисията подкрепя предложение, което създава параграф в друг закон (кандидати, не са проверени един по един)." Do not say "всеки пети закон" without the word "кандидати".
 
 ## S. Precision check of the passenger detector (28 Nov 2026) — 30 random records
+
+**Added 29 Nov 2026, as reported by the team:** the 30 records were checked both by AI and by hand. Who checked them by hand, when, and whether it was the same 30 with the same result is not recorded here yet. The method below describes the AI reading only. The check is about the submitted bill text, not the between-readings comparison.
 Method: random sample (seed 28, `data/raw/open/sample30.json`) of 30 of the 215 passenger records in `data/out/bills.json` (52nd Assembly, `602` bills only: 99 of 288, so the sample says nothing about the other bill types). For each one the quoted paragraph and the lines after it in the bill text (`data/text/{sign}.txt`) were read: is it "§ N. В <law>", a law different from the bill's main law, after the transitional/final heading, followed by real amending items? Done by one reader (Claude), not by two independent people, so it is a first estimate.
 **Result: 30 of 30 are correct amendments of another law** (two of them, 52-602-01-47 § 12 and 52-602-01-10 § 32, are the last paragraph before the closing line and amend the named law correctly). No false positive found in the sample; this does not prove 100% (95% upper bound on the error rate for 0 of 30 is about 10%).
 **But relevance is a separate question, and it is the bigger finding:**

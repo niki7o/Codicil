@@ -58,7 +58,7 @@ export default function States() {
       <Sec id="st-labels" title="Автоматично създаден текст">
         <details>
           <summary>AI резюме — провери в оригинала</summary>
-          <div className="body"><p className="muted">В макета няма резюме: функцията още не е изградена. Тук ще стоят едно-две изречения, винаги под цитата и сравнението.</p></div>
+          <div className="body"><p className="muted">Пример без резюме. Когато има резюме, то е едно-две изречения и стои под цитата и сравнението.</p></div>
         </details>
         <div className="msg msg--dashed">
           <p className="label-line"><Chip text="OCR" kind="chip--quiet" /><span>прочетено автоматично от сканиран документ — провери в оригинала</span></p>
