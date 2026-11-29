@@ -255,7 +255,7 @@ export function ProposalsFor({ sign }) {
 }
 
 // ---------- the bill's status and timeline, from parliament.bg's own records ----------
-export function Timeline({ sign }) {
+export function Timeline({ sign, aside = false }) {
   const st = useStatus(sign)
   if (st.status !== 'ok') return null
   const b = st.d
@@ -267,11 +267,13 @@ export function Timeline({ sign }) {
     steps.push({ ...x, n: 1 })
   }
   return (
-    <section className="section" aria-labelledby="h-stages">
-      <div className="section-head">
-        <h2 id="h-stages">Етапи</h2>
-        <span className="small muted">по данни на <a href={safe(b.url)}>parliament.bg</a></span>
-      </div>
+    <section className={aside ? undefined : 'section'} aria-labelledby="h-stages">
+      {aside ? <h2 id="h-stages">Етапи</h2> : (
+        <div className="section-head">
+          <h2 id="h-stages">Етапи</h2>
+          <span className="small muted">по данни на <a href={safe(b.url)}>parliament.bg</a></span>
+        </div>
+      )}
       <p><Chip text={b.label + (b.dv ? `, ДВ бр. ${b.dv}` : '')} kind={b.current === 'promulgated' || b.current === 'vote2_ok' ? 'chip--checked' : 'chip--proposal'} icon={b.current === 'promulgated' ? 'check' : 'dash'} />
         {b.note && <span className="small muted"> {b.note}</span>}</p>
       <ol className="progress">
@@ -284,10 +286,12 @@ export function Timeline({ sign }) {
               {x.stenogram && <> · <a href={safe(x.stenogram)}>стенограма</a></>}
               {x.report && <> · <a href={safe(x.report)}>доклад</a></>}
               {x.into && <> · <Link to={`/zakonoproekt/${x.into}`}>{x.into}</Link></>}
+              {x.from?.length > 0 && <> · {x.from.map((f, k) => <span key={f}>{k ? ', ' : ''}<Link to={`/zakonoproekt/${f}`}>{f}</Link></span>)}</>}
             </span>
           </li>
         ))}
       </ol>
+      {aside && <p className="small muted">По данни на <a href={safe(b.url)}>parliament.bg</a> (страницата на законопроекта).</p>}
     </section>
   )
 }
@@ -301,16 +305,15 @@ export default function BillAi({ sign }) {
   const mine = (sig.d?.signals || []).filter((s) => s.bill === sign && s.type !== 'law')   // 'law' ones are in the comparison
   const title = b?.title || (sig.d?.signals || []).find((s) => s.bill === sign)?.billTitle || text.d?.reports?.[0]?.title
   return (
-    <div className="wrap"><div className="read">
+    <div className="wrap"><div className="bill-grid">
+      <div>
       <div className="page-head">
         <h1 tabIndex={-1}>{title || `Законопроект ${sign}`}</h1>
         <p className="idline">
           <span className="mono">{sign}</span>
-
           {b?.url && <span><a href={safe(b.url)}>Страница на законопроекта в parliament.bg</a></span>}
         </p>
       </div>
-      <Timeline sign={sign} />
       {mine.length > 0 && (
         <section className="section" aria-labelledby="h-sig">
           <div className="section-head"><h2 id="h-sig">{mine.length} {mine.length === 1 ? 'друг сигнал' : 'други сигнала'} за проверка</h2></div>
@@ -321,6 +324,20 @@ export default function BillAi({ sign }) {
       <AiSection sign={sign} heading={false} />
       {text.status === 'ok' && <Proposals reports={text.d.reports} />}
       <p className="standing">{S.standing}</p>
+      </div>
+      <aside aria-label="Етапи и източници">
+        <Timeline sign={sign} aside />
+        {text.status === 'ok' && (
+          <section>
+            <h2>Източници</h2>
+            <ul className="srclist">
+              {text.d.reports.map((r) => (
+                <li key={r.stan}><a href={safe(r.reportUrl)}>Доклад за второ гласуване</a><span className="mono">{fd(r.date)} · № {r.stan}</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
     </div></div>
   )
 }

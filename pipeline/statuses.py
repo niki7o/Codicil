@@ -34,11 +34,12 @@ STEP = {
     ("оттеглен", "оттеглен от вносителя"): ("withdrawn", "оттеглен от вносителя"),
 }
 # the current status: the furthest step reached (a later step in this order wins)
-ORDER = ["submitted", "committee1_no", "committee1_ok", "vote1_no", "vote1_ok", "merged", "committee2_no", "committee2_ok",
+ORDER = ["submitted", "committee1_no", "committee1_ok", "vote1_no", "vote1_ok", "built", "merged", "committee2_no", "committee2_ok",
          "vote2_no", "vote2_ok", "veto", "readopted", "promulgated", "withdrawn"]
 CURRENT = {
     "submitted": "внесен", "committee1_ok": "в комисия, преди първо гласуване", "committee1_no": "отхвърлен от комисия",
     "vote1_ok": "приет на първо гласуване", "vote1_no": "отхвърлен на първо гласуване",
+    "built": "общ законопроект след първо гласуване",
     "merged": "обединен в общ законопроект", "committee2_ok": "доклад за второ гласуване", "committee2_no": "отхвърлен от комисия",
     "vote2_ok": "приет на второ гласуване", "vote2_no": "отхвърлен на второ гласуване", "veto": "наложено вето",
     "readopted": "приет повторно след вето", "promulgated": "обнародван", "withdrawn": "оттеглен от вносителя",
@@ -50,7 +51,9 @@ def day(s): return (s or "")[:10] or None
 
 
 def build():
-    merged = {b["sign"]: b.get("mergedInto") or [] for b in json.load(open(os.path.join(ROOT, "data", "out", "bills.json"), encoding="utf-8"))}
+    bj = json.load(open(os.path.join(ROOT, "data", "out", "bills.json"), encoding="utf-8"))
+    merged = {b["sign"]: b.get("mergedInto") or [] for b in bj}
+    built = {b["sign"]: b.get("mergedFrom") or [] for b in bj}
     out = {}
     for f in glob.glob(os.path.join(ROOT, "data", "raw", "bill", "*.json")):
         try:
@@ -77,6 +80,12 @@ def build():
             if not any(x["key"] == "committee2_ok" for x in steps):
                 steps.append({"key": "committee2_ok", "label": f"доклад за второ гласуване ({s.get('A_ns_CL_value')})",
                               "date": day(s.get("A_Cm_Stan_date")), "report": f"{API}/com-stan/bg/{s.get('A_Cm_Stanid')}"})
+        # a consolidated bill ("общ законопроект") is drafted after the first vote on the bills it merges: it has no
+        # first vote of its own, so the timeline says where it comes from
+        src = built.get(sign) or []
+        if src:
+            steps.append({"key": "built", "label": f"общ законопроект от {len(src)} законопроекта, приети на първо гласуване",
+                          "date": day(d.get("L_Act_date")), "from": [x.get("sign") for x in src if x.get("sign")]})
         for m in merged.get(sign, []):
             steps.append({"key": "merged", "label": f"обединен в общ законопроект {m.get('sign') or ''}".strip(), "date": None,
                           "into": m.get("sign")})
@@ -90,8 +99,10 @@ def build():
             "sign": sign, "title": d.get("L_ActL_title"), "current": cur["key"], "label": CURRENT[cur["key"]],
             "date": cur.get("date"), "final": cur["key"] in DONE, "dv": next((x["dv"] for x in steps if x.get("dv")), None),
             "url": f"https://www.parliament.bg/bg/bills/ID/{d.get('L_Act_id')}",
+            # the record may lack the State Gazette issue even for a promulgated law (seen for 11 bills adopted months
+            # ago), so "not promulgated" is never claimed, only that the record names no issue
             "note": ("Обнародван не означава в сила: проверете датата на влизане в сила в закона." if cur["key"] == "promulgated"
-                     else "Приет от Народното събрание; още не е обнародван в „Държавен вестник“." if cur["key"] in ("vote2_ok", "readopted")
+                     else "Приет от Народното събрание. В записа на parliament.bg няма брой на „Държавен вестник“; обнародването не е проверено." if cur["key"] in ("vote2_ok", "readopted")
                      else None),
             "steps": sorted(steps, key=lambda x: (x.get("date") or "9999", ORDER.index(x["key"]))),
         }
