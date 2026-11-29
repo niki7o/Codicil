@@ -1399,20 +1399,20 @@
  ],
  "eval": {
   "2026": {
-   "reports": 116,
-   "noUnits": 30,
-   "decisionLines": 5878,
-   "placed": 5945,
+   "reports": 63,
+   "noUnits": 0,
+   "decisionLines": 4342,
+   "placed": 4346,
    "rewritten": 570,
-   "consistent": 509
+   "consistent": 513
   },
   "2025": {
-   "reports": 149,
-   "noUnits": 36,
-   "decisionLines": 6036,
-   "placed": 5522,
-   "rewritten": 573,
-   "consistent": 445
+   "reports": 60,
+   "noUnits": 1,
+   "decisionLines": 3027,
+   "placed": 3021,
+   "rewritten": 493,
+   "consistent": 378
   }
  },
  "billsMain": {

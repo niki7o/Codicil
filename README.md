@@ -102,16 +102,16 @@ These are coverage and consistency figures, **not accuracy**. The parser rules w
 
 | | 2026 | 2025 |
 |---|---|---|
-| Second-reading reports | 114 | 125 |
-| Reports with no unit parsed | 30 | 32 |
-| Decision lines / units and proposals placed¹ | 5,861 / 5,933 | 4,995 / 4,473 |
-| Rewritten paragraphs that are structurally consistent² | 513 of 570 (90%) | 392 of 507 (77%) |
+| Second-reading reports (final reports only) | 63 | 60 |
+| Reports with no unit parsed | 0 | 1 |
+| Decision lines / units and proposals placed¹ | 4,342 / 4,346 | 3,027 / 3,021 |
+| Rewritten paragraphs that are structurally consistent² | 513 of 570 (90%) | 378 of 493 (77%) |
 
 ¹ "Placed" also counts MP proposals, so it can exceed the number of decision lines. ² Both texts start with a paragraph number in the expected way; it is a check of form, not of correctness.
 
 **The 2025 figures are no longer fully independent:** rules were fixed after looking at 2025 reports.
 
-**Two sets of counts exist** because they were computed on different local caches. The table above is `data/out/eval.json`. The page „Как работи“ shows the counts in `data/out/web.json`: 509 of 570 (2026) and 445 of 573 (2025). Neither is an accuracy figure; do not mix them.
+**One set of counts:** the table is `data/out/eval.json` (commit e44993f: final committee reports only; drafts with placeholder decisions are excluded). The page „Как работи“ shows the same figures (`data/out/web.json`, `eval` block updated 29 Nov). Neither is an accuracy figure.
 
 **Manual checks of the parser (29 November, 30 rewritten paragraphs from 2025 reports, seed 7):** the first found the paragraph in all 30 and a wrong boundary in 7. After fixes, the sample was drawn again: 26 of 30 boundaries were right; 4 more cases were fixed, after which those 30 were right. The second figure is measured on the same sample used for the fix, so it does not predict accuracy on new reports.
 
