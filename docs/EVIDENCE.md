@@ -256,3 +256,21 @@ What this does NOT show: when any draft became visible to the public (API dates 
 | 52-602-01-59, § 21 | 19 Nov (MP proposal, decision still open) | 24 Nov | 26 Nov | 7 | 2 (vote unconfirmed) |
 
 Final report → sitting: 1, 1, 2, 2, 9, 12, 16 days (median 2). A draft carries MP proposals with placeholders instead of committee decisions, so "draft → sitting" is an upper bound on the time to react. Dates are API report/stenogram dates, not proof of when a document was visible. Not a random sample.
+
+## X. Pitch claims checked against the primary documents (29 Nov 2026)
+Cached documents under `data/` (`data/text/DV-69-2026.txt`, `data/raw/bill/*.json`, `data/text/report2_52-602-01-13.txt`, `data/raw/sten/11149.json`).
+
+| Claim in the pitch | Result | Evidence |
+|---|---|---|
+| Budget bill 52-602-01-19 submitted 1 Jul 2026 | ✅ | bill record `L_Act_date 2026-07-01` |
+| New art. 30а(1) of the Gambling Act: annual fee **6 000 евро** + **10 на сто** of the commission "обвързано с резултати" | ✅ | submitted bill and promulgated text, § 34 item 17 |
+| In force 1 Aug 2026 | ✅ | State Gazette 69, § 48 item 2: "§ 34, т. 1 – 7 и т. 9 – 33 … от 1 август 2026 г."; § 34 item 8 only from 1 Jan 2027 (item 5) |
+| State Gazette No. 69 of 31 Jul 2026 | ✅ | header of the cached issue: "брой: 69, от дата 31.7.2026" |
+| Bill 52-602-01-66 submitted 11 Nov 2026; § 77: affiliate licences terminated from 1 Jan 2027 | ✅ | bill record `L_Act_date 2026-11-11`; text of § 77. First reading adopted 18 Nov 2026, so "if adopted" is correct for the second reading. Whether § 77 is in the consolidated bill 52-653-01-51 is **not checked** |
+| § 102 (52-602-01-13): proposal of MP К. Проданов under art. 79(8)(2), "Комисията подкрепя предложението", "да се създаде нов § 102" | ✅ | committee report 22815, 30 Jun 2026. The bill's own § 102 (transitional) becomes § 103: say "комисията предлага да се създаде нов § 102", not "във внесения текст го няма" |
+| Vote 173 present, 165 for, 8 against, 0 abstained | ✅ | stenogram 11149, 9 Jul 2026; **block vote** over a long list of paragraphs |
+| 9 days from report to plenary | ✅ | report 30 Jun, sitting 9 Jul |
+| 1–16 days, median 2, 7 bills | ✅ with limits | section W.2; days are between report date and plenary sitting date (API dates), two of the seven votes unconfirmed, not a random sample |
+| 69 bills of the 52nd Assembly that amend another law, none with a title naming an amended law | ✅ (our count) | `records.data["records"]`, `kind=bill_text`, non-main law: 69 bills; title (normalised) contains none of the amended law names and no "и на други закони". Hand check of three: 52-602-01-74 (Forests Act title; amends Fisheries, Hunting, Protected Areas Acts…), 52-602-01-8 (Criminal Procedure Code title; amends Military Police, State Agency for National Security, Ministry of Interior Acts…), 52-602-01-5 (title "… колективните инвестиционни схеми и на други п…"; amends BNB, Credit Institutions Acts…). Scope: bills with available text, filed 30 Apr to 25 Nov 2026. The detector precision (30 of 30, section S) is a sample, not a full check |
+| "23 paragraphs amend other laws" in the promulgated budget | ✅ by the project detector | FACTS #2 / section D: 22 in the submitted bill, 23 promulgated (incl. § 16, which amends an amending act, and § 44, added later and still under review). A coarser independent regex gave 19 and 20: the number depends on the definition, so say "over twenty" |
+| Rules of Procedure art. 31(2), 73(8) | ✅ recorded | section U (read in a browser on 28 and 29 Nov); not in the cache, not rechecked here |
