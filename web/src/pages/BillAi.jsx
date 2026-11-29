@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { fd, sourceNote, useAi, useBillText, useSignals } from '../aidata.js'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
-import { Aligned, Chip, Del, Ins, Nums, SignalRow, SourceLine, WordSide, lcs, obj } from '../ui.jsx'
+import { Aligned, Chip, OpinionLine, Del, Ins, Nums, SignalRow, SourceLine, WordSide, lcs, obj } from '../ui.jsx'
 
 const lawList = (laws) => laws.map(obj).join(' и ')
 export const unitId = (c) => `ai-${c.id}`
@@ -225,6 +225,7 @@ export default function BillAi({ sign }) {
         </section>
       )}
       <AiSection sign={sign} heading={false} />
+      <OpinionLine sign={sign} />
       <p className="standing">{S.standing}</p>
     </div></div>
   )

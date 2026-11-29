@@ -3,7 +3,7 @@ import { Link } from '../router.jsx'
 import { AiSection } from './BillAi.jsx'
 import { S } from '../strings.js'
 import {
-  Actions, Aligned, B, D, Icon, Nums, Progress, ReportSource, SignalRow, StatusChip, TypeChip, Vote, citeText, obj, signalPath,
+  Actions, Aligned, OpinionLine, B, D, Icon, Nums, Progress, ReportSource, SignalRow, StatusChip, TypeChip, Vote, citeText, obj, signalPath,
 } from '../ui.jsx'
 
 const LAW = 'Закон за кредитните институции'
@@ -48,6 +48,7 @@ export function Unit102({ single }) {
       <Actions cite={citeText(`§ 102 (нов), ${u.law}`, `„${quote}“`)}>
         {!single && <Link className="btn btn--quiet" to={signalPath(`${B.sign}-p102`)}><Icon name="link" />Само този сигнал</Link>}
       </Actions>
+      {single && <OpinionLine sign={B.sign} />}
       {single && <p className="standing">{S.standing}</p>}
     </section>
   )
@@ -133,6 +134,7 @@ export default function Bill() {
           </details>
         </section>
         <AiSection sign={B.sign} />
+        <OpinionLine sign={B.sign} />
         <p className="standing">{S.standing}</p>
       </div>
 
