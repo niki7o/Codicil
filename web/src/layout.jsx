@@ -1,11 +1,11 @@
-import { D } from './ui.jsx'
+import { D, getSource } from './ui.jsx'
 import { Link } from './router.jsx'
 import { S } from './strings.js'
 
 // The one menu of the site. The not-found page is not listed: it appears only for an address that does not exist.
 const MENU = [
-  ['/', 'Начало'], ['/signali', 'Сигнали'], ['/ai-promeni', 'Важни промени'], ['/zakonoproekt', 'Законопроекти'], [`/signal/${D.bill.sign}-p102`, 'Един сигнал'],
-  ['/zakoni', 'Закони'], ['/kak-raboti', 'Как работи'], ['/sastoyaniya', 'Състояния'],
+  ['/', 'Начало'], ['/signali', 'Сигнали'], ['/ai-promeni', 'Важни промени'], ['/zakonoproekt', 'Законопроекти'],
+  ['/zakoni', 'Закони'], ['/kak-raboti', 'Как работи'],
 ]
 
 function BrandMark() {
@@ -24,6 +24,10 @@ function BrandMark() {
 
 export function Header({ path }) {
   return (
+    <>
+    {getSource() === 'saved' && (
+      <p className="saved-note" role="status">Сървърът не отговаря. Показваме запазените данни към {D.dataDate}.</p>
+    )}
     <header className="site-head">
       <div className="wrap">
         <Link className="brand" to="/"><BrandMark /><b>{S.brand}</b></Link>
@@ -34,6 +38,7 @@ export function Header({ path }) {
         </nav>
       </div>
     </header>
+    </>
   )
 }
 

@@ -1,4 +1,4 @@
-# Stowaway — flag changes between first and second reading
+# Codicil — flag changes between first and second reading
 
 LiberHack Edition 2 (Burgas, 27–29 Nov 2026). The user interface is in Bulgarian; code and documentation are in English.
 
@@ -61,6 +61,17 @@ OCR_MODEL=<a model id from aistudio.google.com/docs/models, e.g. gemini-3.5-flas
 ```
 Output goes to `data/ocr/{file}.txt` with a provenance record `data/ocr/{file}.json` (`source=ocr`, model, PDF SHA-256, tokens).
 Cost control: `--max-usd N` stops before the estimated spend passes N (prices for gemini-3.5-flash-lite: $0.30 / $2.50 per 1M input/output tokens; override with `OCR_PRICE_IN`, `OCR_PRICE_OUT`); `OCR_MIN_GAP` sets seconds between calls (default 8, free-tier friendly). Measured: ~560 input + ~570 output tokens per page. On HTTP 429 that persists, the run stops cleanly; rerun later. Gemini sometimes refuses a transcription with `code: recitation` (its filter against reproducing published text); those PDFs are logged as `ERR` and left for the offline fallback. OCR text is shown only with "прочетено автоматично от сканиран документ — провери в оригинала" and a link to the PDF.
+
+## Web app and API
+- **API** (`backend/codicil_api/main.py`): FastAPI, read-only (GET/HEAD), data held in memory from the committed JSON. `/api/web` returns everything the web app shows (generated into `data/out/web.json` by `scripts/build_web_data.py`); `/api/web/bills/{sign}` returns one bill's comparison. Other endpoints and the security settings: `backend/README.md`.
+- **Web app** (`web/`): React 19 + Vite. At startup it loads `/api/web`; if the API cannot be reached it uses the saved copy `web/public/data/web.json` and says so on the page. Details: `web/README.md`.
+```
+python3 scripts/build_web_data.py      # data/out/web.json (API) and web/public/data/web.json (saved copy)
+cd web && npm ci && npm run build && cd ..
+cd backend && python3 -m venv .venv && .venv/bin/pip install fastapi uvicorn
+.venv/bin/python -m uvicorn codicil_api.main:app --port 5080     # http://localhost:5080
+```
+Development with hot reload: `cd web && npm run dev` (http://localhost:5174, `/api` proxied to :5080). Without the back end: `python3 scripts/offline.py` serves `web/dist` from the saved copy.
 
 ## Documentation map
 | File | What it holds |

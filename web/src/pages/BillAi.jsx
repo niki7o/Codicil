@@ -1,3 +1,4 @@
+import { safe } from '../safe.js'
 // A bill's high-level changes confirmed by the AI, each shown in full: the paragraph as submitted and as proposed by
 // the committee, side by side, changed words highlighted, with the AI's short summary on top. Only the core signal
 // is here (the committee's text changes another law); routine redrafting of the bill's own law is not.
@@ -211,7 +212,7 @@ export default function BillAi({ sign }) {
         <p className="idline">
           <span className="mono">{sign}</span>
           {b?.stage && <span>{b.stage}{b.dv ? `, ДВ бр. ${b.dv}` : ''}</span>}
-          {b?.url && <span><a href={b.url}>Страница на законопроекта в parliament.bg</a></span>}
+          {b?.url && <span><a href={safe(b.url)}>Страница на законопроекта в parliament.bg</a></span>}
         </p>
       </div>
       {mine.length > 0 && (

@@ -2,7 +2,7 @@
 
 React 19 + Vite, built to `docs/UI_PLAN.md` and the `ui-design` and `ui-wording` skills. Bulgarian UI, no third-party scripts, no cookies.
 
-All content comes from the parsed reports: `scripts/build_web_data.py` reads `data/out/*.json` and `data/raw/` and writes `src/data.json` (mock data until the pages call the API). The only hand-picked parts are which units are shown and the two "thematically linked" notes (EVIDENCE V.4). Budget § 44 is left out because docs/FACTS.md lists it as under review.
+All content comes from the parsed reports: `scripts/build_web_data.py` reads `data/out/*.json` and `data/raw/` and writes `data/out/web.json`, which the API serves at `/api/web`, and a saved copy in `public/data/web.json` that the app uses when the API cannot be reached (it then says so on the page). The only hand-picked parts are which units are shown and the two "thematically linked" notes (EVIDENCE V.4). Budget § 44 is left out because docs/FACTS.md lists it as under review.
 
 ```
 python3 scripts/build_web_data.py   # from the repo root, after the pipeline runs

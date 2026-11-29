@@ -11,7 +11,7 @@ Types (field "type"):
              paragraph numbers and references ignored), and the AI (sum-v6) confirmed a change in substance
   rewrite    a rewritten paragraph of the bill's own law the AI confirmed as substantive, without number changes
 Every fact on a signal comes from the documents (code); an AI summary is attached only where the gate passed and is
-labelled. The 10 hand-checked signals of the team (web/src/data.json) add their verified extras (votes, stenogram,
+labelled. The 10 hand-checked signals of the team (data/out/web.json, built by scripts/build_web_data.py) add their verified extras (votes, stenogram,
 "thematically linked" notes) to the matching signal; they are not a separate list any more.
 
     python3 pipeline/signals.py      # -> data/out/signals.json, web/public/data/signals.json
@@ -79,7 +79,7 @@ def build():
     ids = bill_ids()
     url = lambda s: f"https://www.parliament.bg/bg/bills/ID/{ids[s]}" if ids.get(s) else None
     stage_status = lambda b: "promulgated_bill" if b.get("stage") == "promulgated" else "submitted"
-    team = {(s["bill"], s["label"]): s for s in J("web", "src", "data.json").get("signals", [])}
+    team = {(s["bill"], s["label"]): s for s in J("data", "out", "web.json").get("signals", [])}
     votes = {}
     for a in J("data", "out", "auto_cases.json"):
         if a.get("committeeParagraph"): votes[(a["bill"], a["committeeParagraph"])] = a
