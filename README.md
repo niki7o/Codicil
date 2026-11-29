@@ -1,4 +1,4 @@
-# Stowaway — flag changes between first and second reading
+# Codicil — flag changes between first and second reading
 
 LiberHack Edition 2 (Burgas, 27–29 Nov 2026). The user interface is in Bulgarian; code and documentation are in English.
 
