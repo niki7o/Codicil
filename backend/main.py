@@ -119,7 +119,15 @@ async def guard(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     # Only a successful answer may be cached. A cached 429 or error would be served to every user behind a shared cache.
-    response.headers["Cache-Control"] = "public, max-age=300" if response.status_code == 200 else "no-store"
+    path = request.url.path
+    if response.status_code != 200:
+        response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/assets/"):     # file names carry a content hash: a new build gets new names
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif api:
+        response.headers["Cache-Control"] = "public, max-age=300"
+    else:                                 # the page itself: always ask, so a new build is seen at once
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 
@@ -245,6 +253,20 @@ def web_bill(sign: str):
 def health():
     d = data()
     return {"ok": True, "generated": d.get("generated"), "items": len(d.get("items", []))}
+
+
+STATUSES = Path(os.environ.get("STATUSES_FILE", ROOT / "data" / "out" / "statuses.json"))
+
+@app.get("/api/bills/{sign}/status")
+def bill_status(sign: str):
+    """A bill's status and timeline from parliament.bg's own records (pipeline/statuses.py)."""
+    if not SIGN_RE.fullmatch(sign):
+        raise HTTPException(422, "Номерът на законопроекта трябва да е във вида 52-602-01-13.")
+    d = load(STATUSES)
+    b = d["bills"].get(sign)
+    if b is None:
+        raise HTTPException(404, "Няма данни за този законопроект.")
+    return {"generated": d["generated"], "source": d["source"], **b}
 
 
 # --- stats, curated examples and exports (moved here from the former backend/codicil_api) -----------------------

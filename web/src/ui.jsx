@@ -92,6 +92,7 @@ export function SignalRow({ s, hideBill }) {
       {s.linked && <p className="row-note">{s.linked}</p>}
       <p className="row-note">
         {s.who && `${S.proposedBy} ${s.who}. `}
+        {s.billStatus && <>Законопроектът: <b>{s.billStatus.label}</b>{s.billStatus.dv ? `, ДВ бр. ${s.billStatus.dv}` : ''}. </>}
         {s.status === 'adopted_plenary'
           ? <>Гласуване в пленарна зала: <Vote v={s.vote} block={s.block} />. <a href={safe(s.stenogram)}>Стенограма</a>.</>
           : S.statusNote[s.status] || S.statusNote.committee}

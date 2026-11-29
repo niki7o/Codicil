@@ -55,9 +55,8 @@ export function useBillText(sign) {
     let live = true
     const get = async () => {
       try {
-        const d = await api(`/api/bills/${encodeURIComponent(sign)}/text`)
-        if (!d.notFound) return d
-      } catch { /* fall back to the saved copy */ }
+        return await api(`/api/bills/${encodeURIComponent(sign)}/text`)   // a 404 from the server is the answer
+      } catch { /* server not reachable: fall back to the saved copy */ }
       const r = await fetch(`/data/bills/${encodeURIComponent(sign)}.json`)
       if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return { notFound: true }
       return r.json()
@@ -83,6 +82,27 @@ export function useSignals() {
     get().then((d) => live && setState({ status: 'ok', d })).catch(() => live && setState({ status: 'error' }))
     return () => { live = false }
   }, [])
+  return state
+}
+
+// A bill's status and timeline from parliament.bg's records (pipeline/statuses.py)
+let statusesSaved = null
+export function useStatus(sign) {
+  const [state, setState] = useState({ status: 'loading' })
+  useEffect(() => {
+    let live = true
+    const get = async () => {
+      try {
+        return await api(`/api/bills/${encodeURIComponent(sign)}/status`)
+      } catch { /* server not reachable: saved copy */ }
+      statusesSaved ??= fetch('/data/statuses.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error('no data'))))
+      const all = await statusesSaved
+      return all.bills[sign] ? { ...all.bills[sign], source: all.source } : { notFound: true }
+    }
+    get().then((d) => live && setState(d.notFound ? { status: 'notfound' } : { status: 'ok', d }))
+      .catch(() => live && setState({ status: 'error' }))
+    return () => { live = false }
+  }, [sign])
   return state
 }
 

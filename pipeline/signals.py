@@ -198,6 +198,12 @@ def build():
         else:
             s["links"] = []
         if s.get("stenogram"): s["links"].append(["Стенограма", s["stenogram"]])
+    # the bill's current status from parliament.bg's records (pipeline/statuses.py; run before this step)
+    sp = os.path.join(ROOT, "data", "out", "statuses.json")
+    st = json.load(open(sp, encoding="utf-8"))["bills"] if os.path.exists(sp) else {}
+    for s in out:
+        b = st.get(s["bill"])
+        if b: s["billStatus"] = {"current": b["current"], "label": b["label"], "date": b.get("date"), "dv": b.get("dv")}
     out.sort(key=lambda s: (s.get("reportIso") or "", s["bill"], s["label"]), reverse=True)
     laws = collections.Counter(l for s in out for l in s["laws"])
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "prompt": PROMPT_VERSION,

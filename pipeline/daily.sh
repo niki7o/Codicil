@@ -58,6 +58,7 @@ else
 fi
 step site       "$PY" pipeline/build_site.py
 step aichanges  "$PY" pipeline/ai_changes.py   # high-level AI-confirmed changes for /api/ai-changes
+step statuses   "$PY" pipeline/statuses.py     # every bill's status and timeline (parliament.bg records)
 step signals    "$PY" pipeline/signals.py      # every signal type for every page (/api/signals, /api/laws)
 step snapshot   "$PY" scripts/export_snapshot.py   # web/public/data/snapshot.json (same as /api/export/snapshot)
 log "=== done: $failed failed step(s) ==="

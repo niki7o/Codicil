@@ -3,7 +3,7 @@ import { safe } from '../safe.js'
 // the committee, side by side, changed words highlighted, with the AI's short summary on top. Only the core signal
 // is here (the committee's text changes another law); routine redrafting of the bill's own law is not.
 import { useState } from 'react'
-import { fd, sourceNote, useAi, useBillText, useSignals } from '../aidata.js'
+import { fd, sourceNote, useAi, useBillText, useSignals, useStatus } from '../aidata.js'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
 import { Aligned, Chip, Del, Ins, Nums, SignalRow, SourceLine, WordSide, lcs, obj } from '../ui.jsx'
@@ -255,6 +255,44 @@ export function ProposalsFor({ sign }) {
   return text.status === 'ok' ? <Proposals reports={text.d.reports} /> : null
 }
 
+// ---------- the bill's status and timeline, from parliament.bg's own records ----------
+export function Timeline({ sign }) {
+  const st = useStatus(sign)
+  if (st.status !== 'ok') return null
+  const b = st.d
+  // the committees that approved the bill for first reading are grouped into one line
+  const steps = []
+  for (const x of b.steps) {
+    const last = steps[steps.length - 1]
+    if (x.key === 'committee1_ok' && last?.key === 'committee1_ok') { last.n += 1; last.date = last.date || x.date; continue }
+    steps.push({ ...x, n: 1 })
+  }
+  return (
+    <section className="section" aria-labelledby="h-stages">
+      <div className="section-head">
+        <h2 id="h-stages">Етапи</h2>
+        <span className="small muted">по данни на <a href={safe(b.url)}>parliament.bg</a></span>
+      </div>
+      <p><Chip text={b.label + (b.dv ? `, ДВ бр. ${b.dv}` : '')} kind={b.current === 'promulgated' || b.current === 'vote2_ok' ? 'chip--checked' : 'chip--proposal'} icon={b.current === 'promulgated' ? 'check' : 'dash'} />
+        {b.note && <span className="small muted"> {b.note}</span>}</p>
+      <ol className="progress">
+        {steps.map((x, i) => (
+          <li key={i} className="done">
+            <span className="dot" aria-hidden="true" />
+            <span>
+              <span className="st">{x.key === 'committee1_ok' && x.n > 1 ? `приет от ${x.n} комисии на първо четене` : x.into ? 'обединен в общ законопроект' : x.label}</span>
+              {x.date && <span className="dt">{fd(x.date)}</span>}
+              {x.stenogram && <> · <a href={safe(x.stenogram)}>стенограма</a></>}
+              {x.report && <> · <a href={safe(x.report)}>доклад</a></>}
+              {x.into && <> · <Link to={`/zakonoproekt/${x.into}`}>{x.into}</Link></>}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 // /zakonoproekt/{sign} for a bill without a hand-checked page.
 export default function BillAi({ sign }) {
   const state = useAi('bill', sign)
@@ -269,10 +307,11 @@ export default function BillAi({ sign }) {
         <h1 tabIndex={-1}>{title || `Законопроект ${sign}`}</h1>
         <p className="idline">
           <span className="mono">{sign}</span>
-          {b?.stage && <span>{b.stage}{b.dv ? `, ДВ бр. ${b.dv}` : ''}</span>}
+
           {b?.url && <span><a href={safe(b.url)}>Страница на законопроекта в parliament.bg</a></span>}
         </p>
       </div>
+      <Timeline sign={sign} />
       {mine.length > 0 && (
         <section className="section" aria-labelledby="h-sig">
           <div className="section-head"><h2 id="h-sig">{mine.length} {mine.length === 1 ? 'друг сигнал' : 'други сигнала'} за проверка</h2></div>
