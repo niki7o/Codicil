@@ -1,92 +1,184 @@
 # Codicil — flag changes between first and second reading
 
-LiberHack Edition 2 (Burgas, 27–29 Nov 2026). The user interface is in Bulgarian; code and documentation are in English.
+LiberHack Edition 2 (Burgas, 27–29 November 2026). Theme: "Technology for people (but punk)".
+**The user interface is in Bulgarian; code and documentation are in English.**
 
-Between the first and the second plenary vote, MPs may propose changes and the committee writes the second-reading report. That report repeats the bill text paragraph by paragraph and records the committee's decision, but it does not show **what exactly differs from the submitted text**, and a paragraph that amends *another* law is easy to miss.
+A bill's title names one law, but its paragraphs can amend others. Between the first and the second plenary vote, MPs propose changes and the lead committee writes a second-reading report. The report repeats the bill paragraph by paragraph with the committee's decision and text, but it does not mark **what differs from the submitted text**, and a paragraph that amends *another* law is easy to miss.
 
-Codicil compares the bill as submitted with the text the committee proposes, **flags** what a person should look at, and shows the quote, the change and the source:
-- another law is amended or added (e.g. a new paragraph in the Social Security Code inside a Credit Institutions bill);
-- numbers, amounts or deadlines change (e.g. +51,1 хил. евро in four rows of the 2026 budget);
-- a paragraph is rewritten (word-level diff, plus a labelled AI summary in plain language).
+Codicil reads the public documents of the National Assembly, compares the two texts and **flags what a person should look at**, with the quote, the change and the source.
 
-It has two purposes: **prevention** (an early flag for people who follow a law: NGOs and trade organisations, journalists, administration experts) and **public information** (anyone can see what changed, with sources). The software flags; a person decides. It does not judge legality or intent; every flag reads "сигнал за проверка".
+> Every flag is a "сигнал за проверка" (flag for review). Codicil **does not judge legality, intent or harm.** The software flags; a person decides.
+
+## Quick start
+
+Needs [uv](https://docs.astral.sh/uv/) (it fetches Python 3.13) and Node.js 20.19+ or 22.12+. The data is committed, so no keys and no downloads from parliament.bg are needed.
+
+```
+git clone https://github.com/niki7o/Codicil.git && cd Codicil
+cd web && npm ci && npm run build && cd ..
+cd backend && uv run fastapi run main.py --port 5080      # http://localhost:5080
+```
+
+One server serves both the site and `/api`. These commands were run on a fresh clone on 29 November 2026.
+
+- **Development with hot reload:** `cd backend && uv run fastapi dev main.py --port 5080`, then in another terminal `cd web && npm run dev` (http://localhost:5174).
+- **Without the back end:** after `npm run build`, run `python3 scripts/offline.py` (Python standard library only; http://127.0.0.1:8080 by default). The app then uses the saved copies in `web/public/data/`. RSS needs the API server.
+
+## What you can do
+
+| Page | What it shows |
+|---|---|
+| `/` Начало | The problem, with the example of § 102 (bill 52-602-01-13) |
+| `/signali` Сигнали | All signals, with filters |
+| `/ai-promeni` Важни промени | Changes to another law between the readings, with AI confirmation and summary |
+| `/zakonoproekt` Законопроекти | Bills; each bill page shows its stages and, where a report was parsed, the first- and second-reading text side by side |
+| `/zakoni` Закони | Laws with signals, each with an RSS feed |
+| `/kak-raboti` Как работи | Method, AI use, measured quality, limits |
+
+### The four signal types
+
+| Type | Meaning |
+|---|---|
+| `law` | The committee's text amends **another** law between first and second reading |
+| `passenger` | The bill **as submitted** amends another law and the paragraph creates new rules (a new article, item, fee, fine, sanction or licence). Routine swaps of words or references are left out |
+| `numbers` | The committee rewrote a paragraph of the bill's own law and a number, amount or date differs; the AI check judged the change one of substance |
+| `rewrite` | The same, without number changes |
+
+(`passenger` is an internal code name, not a judgement.)
+
+A signal can show the quoted text, who signed the proposal, the committee decision, the status and links to the source. Not every signal has all of these. **A proposal is not an adopted text, and "adopted in the plenary" is not "in force".** Rows of one block vote share one result.
+
+**RSS:** every law has a feed at `/api/feed/{law}.xml` (up to 50 newest items). No account and no e-mail: a feed reader checks the address itself. It announces a new signal after the data is updated, not the moment a law changes. A feed on `localhost` can only be read from the same computer. Outlook for Mac and the new Outlook for Windows do not support RSS.
+
+## The data in this repository
+
+Counted from `data/out/` as committed on 29 November 2026. It is a snapshot, not live.
+
+- **457 signals** in 121 bills, naming 128 laws: 175 `passenger`, 157 `numbers`, 83 `rewrite`, 42 `law`. A `numbers` change that is only rounding (differences under 1) is left out.
+- 317 signals are from the 52nd National Assembly, 140 from the 51st. All `numbers` and `rewrite` signals are from the 52nd.
+- Status of the 457: 274 supported by the committee (adoption in the plenary not checked), 91 in a bill whose law was promulgated (the paragraph was **not** compared with the promulgated text), 84 in a submitted text, 6 adopted in the plenary according to the stenogram, 1 with the stenogram not yet published, 1 where the vote line was not found.
+- 206 signals carry an AI summary. 22 come from text read by OCR from scanned PDFs.
+- `data/out/bills.json` lists 721 bills of the 51st and 52nd Assemblies; text is available for 421 of them. **No signal for a law does not mean the law is not being changed.**
+
+## Three examples, checked against the committee reports
+
+Checked word for word against the report text; details in `docs/EVIDENCE.md`, section V.
+
+1. **2026 State Budget (52-602-01-19)**, [report](https://www.parliament.bg/api/v1/com-stan/bg/23158): proposal 52-654-04-63 adds 51.1 thousand euro in table rows of чл. 16 and a new row „Научен институт „Западни покрайнини““. The committee supported it. The report is marked as a draft.
+2. **Credit Institutions bill (52-602-01-13)**, [report](https://www.parliament.bg/api/v1/com-stan/bg/22815): the committee proposes a new § 102 amending the Social Security Code (чл. 123а, ал. 2, т. 5: „16 или 24“ → „16 или 28“), on a proposal by MP К. Проданов under art. 79(8)(2) of the Rules of Procedure. Stenogram 11149 (9 July 2026) records a **block vote**: 165 for, 8 against, 0 abstentions. The bill was promulgated (State Gazette 67/2026); whether § 102 matches the promulgated text was not checked.
+3. **Foreigners Act bill (52-602-01-29)**, [report](https://www.parliament.bg/api/v1/com-stan/bg/24451): new § 37 (Health Insurance Act) and § 38 (Ombudsman Act). **Both are thematically linked to the bill.** This is the honest counter-example: an added law is a reason to read, not a sign that something is wrong. The rounding of fines in the same report (differences under 1 euro) is not a signal.
 
 ## What is evidenced, and what is not
-- Verified in primary documents (committee reports, stenograms, State Gazette, Rules of Procedure): `docs/EVIDENCE.md` (sections A–V), `docs/FACTS.md`. Three examples were checked verbatim against the report text (EVIDENCE V).
-- **Not evidenced:** harm to people, that the practice is growing, that it is improper. Many additions are thematically linked to their bill, and the product says so. No real user has been asked yet.
-- Parser coverage and consistency, not accuracy (counts from `pipeline/eval_diff.py` → `data/out/eval.json`, rerun 29 Nov 2026; rules written on 2026 reports, tested on 2025 reports): reports with no units parsed 30 of 114 (2026) and 32 of 125 (2025); decision lines 5,861 vs 5,933 placed in 2026 (placed also counts MP proposals, so it can pass 100%), 4,995 vs 4,473 in 2025 (90%); "structurally consistent" rewritten units 513 of 570 (90%) and 392 of 507 (77%). Manual check (29 Nov 2026, 30 rewritten paragraphs from 2025 reports, seed 7, by a reviewer): in all 30 the paragraph was found, but in 7 the boundary was wrong: 6 committee texts kept a line of the next unit (a heading, an article title, "Вариант N:" or the closing signature) and 1 "supported, with …:" edit was read as the next unit's bill text. Fixed the same day (`movedToNext`, `trailer`, `editText`; 8 tests). Because the fix was made after seeing 2025 units, and after an earlier rule fix, the 2025 figures are no longer fully independent. Second check the same day (30 units drawn again with the fixed parser, same method and seed, read against the raw reports): 26 of 30 boundaries right; 4 more boundary cases fixed (a "§ 1в" line inside a quotation the committee opened, a following annex "Приложение № N", a title unit running into the next article, a signature block in capitals over several lines) plus the decision line "…за § N, но предлага да бъде отхвърлен"; after that 30 of 30. Still known: after an MP proposal without its own decision line, the next paragraph's submitted text is read as part of the proposal (seen once, report 20949 § 72).
 
-Two sets of consistency counts exist and differ because they were computed on different local caches: the web pages show `data/out/web.json` (2026: 509 of 570, 2025: 445 of 573), while `data/out/eval.json` has 513 of 570 and 392 of 507. Neither is an accuracy figure. Do not mix them; rebuild both from one cache before quoting one number.
+- Facts are recorded with their sources in `docs/EVIDENCE.md` (sections A–X) and `docs/FACTS.md`. Section X lists the pitch claims checked on 29 November, with the limits of each.
+- **Not evidenced:** harm to people, that the practice is growing, or that it is improper. Amending other laws in a bill's final provisions is a normal legislative technique, and many additions are thematically linked to their bill.
+- **The warning time can be short.** In 7 bills checked, the time from report to plenary sitting was 1–16 days, median 2 (dates from the API; two of the votes are unconfirmed; not a random sample).
+- **No real user has been asked yet.**
 
-## Status (29 Nov 2026)
-Built: data fetchers (public GET, ~1 req/s, cached), bill-text extraction (docx/rtf), detector for paragraphs amending other laws, committee-report parser and diff, held-out evaluation, plenary-vote lookup, AI summary (OpenAI, `pipeline/summarize.py`) and OCR (Gemini, `pipeline/ocr.py`), a daily update job, a read-only API (`backend/`, GET only, data held in memory from committed JSON) and the React web app (`web/`, with a saved offline copy).
-Not built yet: SQLite load (the API keeps JSON in memory), the 10-document OCR check. Built: per-law RSS (`/api/feed/{law}.xml`), signal types by code rules (`pipeline/signals.py`), the 30-paragraph manual parser check, and first-reading signals on the pages (type `passenger`, e.g. budget § 34 amending the Gambling Act). See `docs/PLAN.md`.
+## How it works
 
-## Run what exists
 ```
-python3 pipeline/fetch_all.py --since 2025-01 --reports      # bills + adopted laws since 2025 (+ second-reading reports)
-python3 pipeline/extract.py                                    # extract docx/rtf
-python3 pipeline/ocr.py --dry-run --assembly 52                # OCR plan for bills that exist only as scanned PDF (no API calls)
-python3 pipeline/ocr.py --assembly 52 --max-usd 5             # OCR with Gemini -> data/ocr/, stops before ~$5 (needs .env, see below)
-python3 pipeline/detect.py && python3 pipeline/reports.py      # paragraphs amending other laws; proposals in reports
-python3 pipeline/auto.py                                       # plenary vote lines from stenograms
-python3 pipeline/diffreport.py --all                           # report → units + diffs
-python3 pipeline/eval_diff.py                                  # held-out evaluation
-python3 pipeline/build_site.py                                 # writes web/index.html (static, offline)
+parliament.bg public JSON ──> pipeline/ (offline) ──> data/out/*.json ──> backend/main.py (read-only) ──> web/ (React)
+                              download, parse, compare,                                           └─> saved copy if no API
+                              AI checks and OCR (optional)
 ```
-Python 3 standard library only. Raw downloads go to `data/raw/` (not committed).
 
-### Daily update (12:00)
-`pipeline/daily.sh` runs the whole pipeline once and only adds what is new: `fetch_all.py --reports` (new bills and files; bills still in progress are refreshed once a day, finished ones never), `ocr.py` (new scanned bills, daily cap `OCR_DAILY_USD`, default $0.50; skipped without `.env`), then `extract`, `detect`, `reports`, `auto`, `diffreport`, `eval_diff`, `build_site`. A failing step is logged and the rest still run. It holds a lock and skips the day if a `fetch_all.py`/`ocr.py` run is already going. Log: `data/raw/logs/daily-YYYY-MM-DD.log` (30 days kept).
-On macOS it is scheduled with launchd (`ops/com.codicil.daily.plist`, every day at 12:00; if the Mac is asleep, it runs on wake):
-```
-cp ops/com.codicil.daily.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.codicil.daily.plist
-launchctl kickstart gui/$(id -u)/com.codicil.daily      # run now
-launchctl bootout gui/$(id -u)/com.codicil.daily        # remove
-DRY_RUN=1 pipeline/daily.sh                              # print the steps only
-```
-The plist contains absolute paths for one checkout; edit them for another machine. macOS may block background access to `~/Desktop`: if `data/raw/logs/launchd.log` shows "Operation not permitted", give `/bin/bash` Full Disk Access (System Settings → Privacy & Security) or move the repo out of Desktop.
+1. **Download:** public GET requests only, about one per second, with an identifiable User-Agent and a cache. Bills are listed through the monthly archive.
+2. **Compare:** `pipeline/diffreport.py` splits a second-reading report into bill text, committee decision, committee text and MP proposals, and marks what it cannot place as not parsed.
+3. **Find other laws:** one shared rule (`pipeline/lawrefs.py`) counts only real amendments, not references such as "по реда на Закона за…". A law counts as added only if the bill amends it nowhere.
+4. **Serve:** the server reads the committed JSON into memory. It makes **no calls to parliament.bg and no AI calls**.
 
-### AI summary setup
-`pipeline/summarize.py` writes 1–2 Bulgarian sentences per committee change that amends another law (by default: new paragraphs the committee creates and rewritten paragraphs that add such an amendment; `--scope all` adds every routine rewrite), through OpenAI's Responses API. Input: only that paragraph's bill text and committee text (for a new paragraph: only its text). Add to the untracked `.env`:
-```
-AI_API_KEY=<your OpenAI API key>
-AI_MODEL=<a model id from developers.openai.com/api/docs/models, e.g. gpt-6-luna>
-```
-Every summary passes a gate before use (numbers, months, чл./ал./т./§ references and law names must occur in the source; forbidden words are rejected; `tests/test_summarize_gate.py`). Results are cached in `data/ai/summaries.jsonl`; only passed summaries reach the page, labelled "AI резюме — провери в оригинала". `--dry-run` shows the work and cost; `--max-usd` caps it (prices: `AI_PRICE_IN`, `AI_PRICE_OUT`, default gpt-6-luna $0.10/$0.50 per 1M). Scopes on 28 Nov: `signals` 63 paragraphs (~$0.01, changes to another law only); `focus` (default) 389 (~$0.08: signals + 52nd-Assembly rewrites whose content changed); `all` 824 (~$0.17). The daily run adds new ones with `AI_DAILY_USD` (default $0.30).
+### What AI does and does not do
 
-### OCR setup
-`pipeline/ocr.py` reads two values from an untracked `.env` file in the repo root (never commit it):
-```
-OCR_API_KEY=<your Gemini API key from aistudio.google.com>
-OCR_MODEL=<a model id from aistudio.google.com/docs/models, e.g. gemini-3.5-flash-lite>
-```
-Output goes to `data/ocr/{file}.txt` with a provenance record `data/ocr/{file}.json` (`source=ocr`, model, PDF SHA-256, tokens).
-Cost control: `--max-usd N` stops before the estimated spend passes N (prices for gemini-3.5-flash-lite: $0.30 / $2.50 per 1M input/output tokens; override with `OCR_PRICE_IN`, `OCR_PRICE_OUT`); `OCR_MIN_GAP` sets seconds between calls (default 8, free-tier friendly). Measured: ~560 input + ~570 output tokens per page. On HTTP 429 that persists, the run stops cleanly; rerun later. Gemini sometimes refuses a transcription with `code: recitation` (its filter against reproducing published text); those PDFs are logged as `ERR` and left for the offline fallback. OCR text is shown only with "прочетено автоматично от сканиран документ — провери в оригинала" and a link to the PDF.
+AI runs only while data is prepared, never when the site is used.
+- **AI check and summary (OpenAI):** judges whether a rewrite changes substance or whether a paragraph amends another law, and writes 1–2 Bulgarian sentences. It is accepted only with a certain answer and a word-for-word quote from the text. A program then rejects a summary with a number, article, month or law name that is not in the source, or with a forbidden word. A second detector reads whole bills. Summaries carry the label „AI резюме — провери в оригинала“.
+- **OCR (Gemini):** reads scanned PDFs. OCR text is marked as read automatically from a scan, to be checked in the original.
+- AI **does** affect which rewrites and additions are shown, so a real change it rejects can be missing. It never supplies numbers, names, dates or article numbers as facts, and it does not judge legality.
+- Only the text of public documents is sent. Keys live in an untracked `.env`.
 
-## Web app and API
-- **API and web server** (`backend/main.py`, the one server): FastAPI, read-only (GET/HEAD), reads the JSON the pipeline writes to `data/out/`. `/api/signals` and `/api/laws` feed every page (all signal types), `/api/bills/{sign}/text` the full first- vs second-reading comparison with proposals, `/api/feed/{law}.xml` the RSS feeds, `/api/export.csv` all signals with source link and SHA-256; after `npm run build` it also serves the site. Endpoints and protections: `backend/README.md`.
-- **Web app** (`web/`): React 19 + Vite. At startup it loads `/api/web`; if the API cannot be reached it uses the saved copy `web/public/data/web.json` and says so on the page. Details: `web/README.md`.
-```
-python3 scripts/build_web_data.py      # data/out/web.json (API) and web/public/data/web.json (saved copy). Needs the pipeline outputs (e.g. data/out/diff_all.json, not committed). In a fresh clone skip this step: both files are already committed
-cd web && npm ci && npm run build && cd ..
-cd backend && uv run fastapi run main.py --port 5080               # http://localhost:5080: the site and /api
-```
-Development with hot reload: `cd web && npm run dev` (http://localhost:5174, `/api` proxied to :5080). Without the back end: `python3 scripts/offline.py` serves `web/dist` from the saved copy.
+## Measured quality
 
-## Documentation map
-| File | What it holds |
+These are coverage and consistency figures, **not accuracy**. The parser rules were written on 2026 reports; 2025 reports are the test set (`pipeline/eval_diff.py` → `data/out/eval.json`).
+
+| | 2026 | 2025 |
+|---|---|---|
+| Second-reading reports | 114 | 125 |
+| Reports with no unit parsed | 30 | 32 |
+| Decision lines / units and proposals placed¹ | 5,861 / 5,933 | 4,995 / 4,473 |
+| Rewritten paragraphs that are structurally consistent² | 513 of 570 (90%) | 392 of 507 (77%) |
+
+¹ "Placed" also counts MP proposals, so it can exceed the number of decision lines. ² Both texts start with a paragraph number in the expected way; it is a check of form, not of correctness.
+
+**The 2025 figures are no longer fully independent:** rules were fixed after looking at 2025 reports.
+
+**Two sets of counts exist** because they were computed on different local caches. The table above is `data/out/eval.json`. The page „Как работи“ shows the counts in `data/out/web.json`: 509 of 570 (2026) and 445 of 573 (2025). Neither is an accuracy figure; do not mix them.
+
+**Manual checks of the parser (29 November, 30 rewritten paragraphs from 2025 reports, seed 7):** the first found the paragraph in all 30 and a wrong boundary in 7. After fixes, the sample was drawn again: 26 of 30 boundaries were right; 4 more cases were fixed, after which those 30 were right. The second figure is measured on the same sample used for the fix, so it does not predict accuracy on new reports.
+
+**AI summaries:** the last check recorded in this repository (28 November, 20 summaries, the **first** prompt version) found 17 accurate, 2 misleading and 1 affected by a parser error (`docs/CONCEPT.md`, section 7a). The prompt has changed since. **No check of the summaries now on the site is published here.**
+
+**Other-law detector:** 30 of 30 randomly drawn records were real amendments of another law (`docs/EVIDENCE.md`, section S; an earlier detector version, Council of Ministers bills of the 52nd Assembly only). The recorded method describes a reading by an AI assistant; the team reports that the records were also checked by hand, but who, when and with what result is not recorded. It does not measure what is missed.
+
+## Known limits and open problems
+
+- **Only explicit amendments are found.** A provision that affects another law without naming it needs legal analysis and is not covered.
+- **RSS items do not show the status** (proposal or adopted) or the OCR note. Check the status on the linked page.
+- The home page still says „10 сигнала в макета“, left from an earlier stage with 10 hand-picked signals; the site shows all signals. The help text on the Laws page names Outlook without the limit above.
+- Many bill PDFs and the sampled proposal PDFs are scans without a text layer. **OCR accuracy has no published measurement**, and some documents were refused by the OCR service.
+- Proposals made between the readings are not yet a source of signals before the committee report.
+- There is no database (JSON in memory), no accounts and no e-mail alerts.
+- Accessibility: layout and keyboard were checked in a browser (see `web/README.md`). **A screen-reader test, a print test and a Windows test are not published.**
+- The daily update depends on one team computer being on; it is not a hosted service.
+
+## Security and privacy
+
+- Read-only: GET and HEAD only, no accounts, no write endpoints, no database, no cookies, no third-party scripts.
+- Validated inputs, per-client rate limit, allowed host names, Content-Security-Policy and other headers, no interactive API docs, spreadsheet formulas neutralised in the CSV export. Details: `backend/README.md`.
+- On 29 November, `pip-audit` (back end and pipeline requirements) and `npm audit` reported no known vulnerabilities. This is a point-in-time result, not a guarantee, and no deployed server was tested.
+- Personal data: names of MPs and other proposers or signatories as they appear in the public documents.
+- API keys are kept out of the repository; `.env` is ignored by git.
+- For a public deployment, set `ALLOWED_HOSTS` and the proxy options described at the top of `backend/main.py`. Set up TLS in the proxy.
+
+## Tests
+
+```
+cd backend && uv run --with pytest python -m pytest -q test_main.py && cd ..          # API and security: 18 passed
+uv run --project backend --with pytest --with-requirements requirements.txt pytest -q tests   # pipeline: 86 passed
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs both test suites, the web build and `npm audit` on every push and pull request, with no secrets and no calls to parliament.bg or AI services.
+
+## Rebuilding the data (optional)
+
+Not needed to run the site. It downloads from parliament.bg, takes a long time, and the steps with AI or OCR cost money. Raw downloads go to `data/raw/` (not committed), so a fresh clone must run the download first. The pipeline uses the Python standard library, plus the two pinned packages in `requirements.txt` for text comparison.
+
+`pipeline/daily.sh` runs the whole pipeline and adds only what is new; `DRY_RUN=1 pipeline/daily.sh` prints the steps without running them. Read the script for the order. The main steps:
+
+| Step | Script |
 |---|---|
-| `CLAUDE.md` | Rules, stack, data sources and status for contributors and coding agents |
-| `docs/CONCEPT.md` | The concept, users, signal types, method, measured quality, stack decision, open questions |
-| `docs/EVIDENCE.md` | Every verified fact with its source (A–V) |
-| `docs/FACTS.md` | Verified facts for the gambling case and the Rules of Procedure |
-| `docs/CHECKLIST.md` | Manual verification checklist |
-| `docs/PLAN.md` | Work plan until the deadline and the demo script |
-| `docs/HANDOFF.md` | Earlier handoff; superseded by CONCEPT.md, kept for the measured findings |
-| `.claude/skills/`, `.claude/settings.json`, `.claude/hooks/` | Project skills (verify a fact, add a case, wording, parser discipline, evaluation, AI gate, Rules of Procedure, pre-submit, docs sync) and hooks (block direct parliament.bg downloads and committing keys; warn on forbidden UI words). Described in `CLAUDE.md` |
+| Download bills and reports | `pipeline/fetch_all.py --since 2025-01 --reports` |
+| OCR scanned bills (needs a key) | `pipeline/ocr.py --assembly 52 --max-usd 5` (`--dry-run` first) |
+| Extract text, find other laws | `pipeline/extract.py`, `detect.py`, `reports.py`, `auto.py` |
+| Compare and measure | `pipeline/diffreport.py --all`, `eval_diff.py` |
+| AI checks and summaries (needs a key) | `pipeline/summarize.py`, `ai_scan.py` (both take `--max-usd`) |
+| Build what the site reads | `pipeline/statuses.py`, `ai_changes.py`, `signals.py` (ends with `finalize.py`: one name per law, rounding, full quotes), and the scripts in `scripts/` |
 
-## Data and AI use
-Source: public JSON of the National Assembly (`parliament.bg/api/v1`), public GET requests only, identifiable User-Agent, cache. No personal data except MPs' names as proposers. AI is used only at ingestion, never for facts: a summary of rewritten paragraphs (checked by a program against the source text, labelled) and OCR of scanned PDFs (labelled, checked against the report text). No AI or parliament.bg calls at demo time. Keys are kept in an untracked `.env`.
+Keys go in an untracked `.env`: `AI_API_KEY`, `AI_MODEL` (optional `AI_BASE_URL`), `OCR_API_KEY`, `OCR_MODEL`. Take model names from the providers' documentation. The daily job has spending caps (`AI_DAILY_USD`, `OCR_DAILY_USD`). On macOS it can be scheduled with `ops/com.codicil.daily.plist`; replace its paths with your own first.
 
-License: MIT.
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `backend/` | The read-only API and web server, with its tests |
+| `web/` | React 19 + Vite app; `web/public/data/` holds the saved copies |
+| `pipeline/` | Offline ingestion, parsing, comparison and AI steps |
+| `data/out/` | The data the server reads |
+| `scripts/`, `ops/`, `tests/` | Build and offline scripts, daily schedule, pipeline tests |
+| `docs/CONCEPT.md` | Concept, users, method, measured quality, open questions (an early draft in parts) |
+| `docs/EVIDENCE.md`, `docs/FACTS.md` | Verified facts with sources |
+| `docs/UI_PLAN.md`, `docs/PLAN.md`, `docs/CHECKLIST.md`, `docs/HANDOFF.md`, `docs/EXAMPLES.md` | Design, plan and working notes |
+| `CLAUDE.md`, `.claude/` | Project rules, skills and hooks used with AI coding agents |
+
+## Licence and sources
+
+Code and original documentation: [MIT](LICENSE). Documents and data from parliament.bg and dv.parliament.bg are **not** relicensed; see [NOTICE.md](NOTICE.md).
