@@ -253,3 +253,15 @@ export function OpinionLine({ sign }) {
     </p>
   )
 }
+
+// A cached AI summary of one paragraph (pipeline/summarize.py). Shown only next to the quote and the diff, never alone,
+// always with its label; the data holds only summaries that passed the gate and the AI's own verdict.
+export function AiSummary({ ai }) {
+  if (!ai?.summary) return null
+  return (
+    <div className="msg msg--dashed">
+      <p className="label-line"><Chip text="AI" kind="chip--quiet" /><span>{ai.label || 'AI резюме — провери в оригинала'}</span></p>
+      <p><Nums t={ai.summary} /></p>
+    </div>
+  )
+}

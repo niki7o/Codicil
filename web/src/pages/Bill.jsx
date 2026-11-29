@@ -3,7 +3,7 @@ import { Link } from '../router.jsx'
 import { AiSection } from './BillAi.jsx'
 import { S } from '../strings.js'
 import {
-  Actions, Aligned, OpinionLine, B, D, Icon, Nums, Progress, ReportSource, SignalRow, StatusChip, TypeChip, Vote, citeText, obj, signalPath,
+  Actions, AiSummary, Aligned, OpinionLine, B, D, Icon, Nums, Progress, ReportSource, SignalRow, StatusChip, TypeChip, Vote, citeText, obj, signalPath,
 } from '../ui.jsx'
 
 const LAW = 'Закон за кредитните институции'
@@ -20,6 +20,7 @@ export function Unit102({ single }) {
         </div>
       )}
       <p className="what">Между първо и второ четене е добавен § 102, който изменя {obj(u.law)}. Параграфът е нов: във внесения текст няма съответен параграф.</p>
+      <AiSummary ai={u.ai} />
       <div>
         <div className="quote-cap"><b>{S.comText}</b><span className="muted">{S.billText}: няма, параграфът е нов</span></div>
         <blockquote className="quote"><p><Nums t={quote} /></p></blockquote>
@@ -66,6 +67,7 @@ function UnitRewrite({ u, id }) {
         Комисията предлага нова редакция на {u.label} от внесения текст: <span className="num">{u.changes}</span> промени в думите.
         Законът е обнародван ({B.stages[4].dv}); тази редакция не е сверена с обнародвания текст.
       </p>
+      <AiSummary ai={u.ai} />
       <div>
         <p className="legend"><span><del>зачеркнато</del> = изтрито от внесения текст</span><span><ins>подчертано</ins> = добавено от комисията</span></p>
         <Aligned billLines={u.billText} comLines={u.committeeText} />
