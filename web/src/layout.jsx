@@ -4,7 +4,7 @@ import { S } from './strings.js'
 
 // The one menu of the site. The not-found page is not listed: it appears only for an address that does not exist.
 const MENU = [
-  ['/', 'Начало'], ['/signali', 'Сигнали'], [`/zakonoproekt/${D.bill.sign}`, 'Законопроект'],
+  ['/', 'Начало'], ['/signali', 'Сигнали'], ['/ai-promeni', 'Важни промени'], ['/zakonoproekt', 'Законопроекти'],
   ['/zakoni', 'Закони'], ['/kak-raboti', 'Как работи'],
 ]
 

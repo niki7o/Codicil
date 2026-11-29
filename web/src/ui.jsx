@@ -157,7 +157,7 @@ export function Progress({ stages }) {
 
 /* ---------- side by side, aligned line by line ---------- */
 const norm = (t) => t.replace(/[“”„"]/g, '"').replace(/\s+/g, ' ').trim()
-function lcs(a, b) {
+export function lcs(a, b) {
   const n = a.length, m = b.length
   const T = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1))
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = a[i] === b[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1])
@@ -172,7 +172,7 @@ function lcs(a, b) {
 }
 
 // One changed line: mark only the changed words on each side.
-function WordSide({ ops, keep }) {
+export function WordSide({ ops, keep }) {
   const runs = []
   for (const [t, x, y] of ops) {
     if (t !== '=' && t !== keep) continue

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """PostToolUse hook for Edit|Write. Warns (does not block) when UI source under web/ contains words the project forbids
-(CLAUDE.md rule 2): нарушение, незаконно, корупция, измама, скрит/скрити. The generated web/index.html is skipped
+(CLAUDE.md rule 2): нарушение, незаконно, корупция, измама, скрит/скрити. The generated web/static.html is skipped
 because it embeds quotes from official documents, where such words can legitimately appear.
 The warning is returned to the model as extra context and shown to the user."""
 import json, os, re, sys
@@ -13,7 +13,7 @@ ti = data.get("tool_input") or {}
 tr = data.get("tool_response") or {}
 path = tr.get("filePath") or ti.get("file_path") or ""
 norm = path.replace("\\", "/")
-if "/web/" not in norm or os.path.basename(norm) == "index.html" or not re.search(r"\.(html|js|css)$", norm):
+if "/web/" not in norm or os.path.basename(norm) in ("static.html", "data.json") or not re.search(r"\.(html|js|jsx|css)$", norm):
     sys.exit(0)
 try:
     text = open(path, encoding="utf-8").read()

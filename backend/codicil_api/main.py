@@ -139,17 +139,66 @@ def list_examples() -> dict:
     return examples()
 
 
+# ---- AI-confirmed changes (built offline by pipeline/ai_changes.py); same responses as backend/main.py ----
+def ai_data() -> dict:
+    path = ROOT / "data/out/ai_changes.json"
+    if not path.is_file():
+        raise HTTPException(status_code=503, detail="AI data not built. Run: python3 pipeline/ai_changes.py")
+    return _load_json(path)
+
+
+@lru_cache(maxsize=4)
+def _load_json_cached(path: str, mtime: float) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _load_json(path: Path) -> dict:
+    return _load_json_cached(str(path), path.stat().st_mtime)
+
+
+@app.get("/api/ai-changes")
+def ai_changes(bill: str = Query(default="", max_length=20), law: str = Query(default="", max_length=120)) -> dict:
+    if bill and not SIGN_RE.fullmatch(bill):
+        raise HTTPException(status_code=400, detail="Invalid bill sign")
+    d = ai_data()
+    items = d["items"]
+    if bill:
+        items = [i for i in items if i["bill"] == bill]
+    if law:
+        q = law.strip().lower()
+        items = [i for i in items if any(q in l.lower() for l in i["laws"])]
+    return {**{k: v for k, v in d.items() if k != "items"}, "count": len(items), "items": items}
+
+
+@app.get("/api/bills")
+def ai_bills() -> dict:
+    d = ai_data()
+    return {"generated": d.get("generated"), "count": len(d.get("bills", [])), "bills": d.get("bills", [])}
+
+
 @app.get("/api/bills/{sign}")
 def get_bill(sign: str) -> dict:
+    """One bill with its AI-confirmed changes (the shape the web app's AI pages read)."""
     if not SIGN_RE.fullmatch(sign):
         raise HTTPException(status_code=400, detail="Invalid bill sign")
-    bill = records.by_sign.get(sign)
-    if bill is None:
-        raise HTTPException(status_code=404, detail="Bill not found")
-    return {
-        "sign": sign, "title": bill["title"], "date": bill["date"], "stage": bill["stage"], "dv": bill["dv"],
-        "source": bill["source"], "signals": [r for r in signals() if r["sign"] == sign],
-    }
+    d = ai_data()
+    b = next((x for x in d.get("bills", []) if x["sign"] == sign), None)
+    if b is None:
+        raise HTTPException(status_code=404, detail="No AI-confirmed changes for this bill")
+    items = [i for i in d["items"] if i["bill"] == sign]
+    return {"generated": d.get("generated"), "aiLabel": d.get("aiLabel"), "standing": d.get("standing"),
+            "bill": b, "count": len(items), "items": items}
+
+
+@app.get("/api/bills/{sign}/text")
+def get_bill_text(sign: str) -> dict:
+    """The whole committee report of a bill, paragraph by paragraph (data/out/bills/{sign}.json)."""
+    if not SIGN_RE.fullmatch(sign):
+        raise HTTPException(status_code=400, detail="Invalid bill sign")
+    path = ROOT / "data/out/bills" / f"{sign}.json"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="No full text for this bill")
+    return _load_json(path)
 
 
 def spreadsheet_safe(value: object) -> object:
@@ -204,9 +253,11 @@ def web_bill(sign: str) -> dict:
 
 # ---- the built frontend, if present ----
 # Page addresses are answered with index.html; the React app shows its own 404 for unknown pages.
-APP_ROUTES = ("/", "/signali", "/zakoni", "/kak-raboti", "/sastoyaniya", "/zakonoproekt/{sign}", "/signal/{signal_id}")
+APP_ROUTES = ("/", "/signali", "/ai-promeni", "/zakonoproekt", "/zakoni", "/kak-raboti", "/sastoyaniya", "/zakonoproekt/{sign}", "/signal/{signal_id}")
 if (DIST / "index.html").is_file():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+    if (DIST / "data").is_dir():   # saved copies the app falls back to (web.json, ai_changes.json, bills/*.json)
+        app.mount("/data", StaticFiles(directory=DIST / "data"), name="data")
 
     def index() -> FileResponse:
         return FileResponse(DIST / "index.html")

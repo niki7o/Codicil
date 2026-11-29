@@ -1,0 +1,243 @@
+// A bill's high-level changes confirmed by the AI, each shown in full: the paragraph as submitted and as proposed by
+// the committee, side by side, changed words highlighted, with the AI's short summary on top. Only the core signal
+// is here (the committee's text changes another law); routine redrafting of the bill's own law is not.
+import { useState } from 'react'
+import { fd, sourceNote, useAi, useBillText } from '../aidata.js'
+import { Link } from '../router.jsx'
+import { S } from '../strings.js'
+import { Aligned, Chip, Del, Ins, Nums, SourceLine, WordSide, lcs, obj } from '../ui.jsx'
+
+const lawList = (laws) => laws.map(obj).join(' и ')
+export const unitId = (c) => `ai-${c.id}`
+
+function What({ c }) {
+  if (c.kind === 'new') {
+    const label = c.label.startsWith('нов') ? c.label : `нов ${c.label}`
+    return <>Между първо и второ четене комисията предлага {label}, който изменя {lawList(c.laws)}. Във внесения текст няма такъв параграф.</>
+  }
+  return <>Комисията предлага нова редакция на {c.label}, с която се изменя и {lawList(c.laws)}. Във внесения текст на параграфа този закон не се изменя.</>
+}
+
+// ---------- full first-reading text vs full second-reading text (rows built by pipeline/fulltext.py) ----------
+// Changed words come precomputed (pipeline/textnorm.py: judged on normalized words, so "3" vs "три" is not marked);
+// the text shown is always the original. Older data without them falls back to a plain word comparison.
+function Runs({ runs, mark }) {
+  return runs.map(([t, changed], i) => {
+    const text = <Nums t={t} />, sep = i ? ' ' : ''
+    if (!changed) return <span key={i}>{sep}{text}</span>
+    return <span key={i}>{sep}{mark === 'del' ? <Del>{text}</Del> : <Ins>{text}</Ins>}</span>
+  })
+}
+function ChRow({ row, hl }) {
+  const cls = `al-row al-ch${hl ? ' al-hl' : ''}${row.minor ? ' al-minor' : ''}`
+  if (row.ls && row.rs) return <div className={cls}><div><Runs runs={row.ls} mark="del" /></div><div><Runs runs={row.rs} mark="ins" /></div></div>
+  const ops = lcs(row.l.split(' '), row.r.split(' '))
+  return <div className={cls}><div><WordSide ops={ops} keep="-" /></div><div><WordSide ops={ops} keep="+" /></div></div>
+}
+function Row({ row, hl }) {
+  if (row.t === 'ch') return <ChRow row={row} hl={hl} />
+  if (row.t === 'del') return <div className={`al-row al-ch${hl ? ' al-hl' : ''}`}><div><Del><Nums t={row.l} /></Del></div><div className="al-none">няма във второ четене</div></div>
+  return <div className={`al-row al-ch${hl ? ' al-hl' : ''}`}><div className="al-none">няма във внесения текст</div><div><Ins><Nums t={row.r} /></Ins></div></div>
+}
+function EqRun({ lines }) {
+  const [open, setOpen] = useState(false)
+  if (lines.length <= 2 || open) return lines.map((t, i) => <div key={i} className="al-row al-eq"><div><Nums t={t} /></div><div><Nums t={t} /></div></div>)
+  return <div className="al-fold"><button type="button" className="fold" aria-expanded="false" onClick={() => setOpen(true)}>… {lines.length} реда без промяна</button></div>
+}
+function SmallRun({ rows, minorOnly }) {
+  const [open, setOpen] = useState(false)
+  if (open) return <>{rows.map((r, i) => <Row key={i} row={r} />)}<div className="al-fold"><button type="button" className="fold" aria-expanded="true" onClick={() => setOpen(false)}>скрий</button></div></>
+  const n = rows.length
+  return (
+    <div className="al-fold al-small">
+      <button type="button" className="fold" aria-expanded="false" onClick={() => setOpen(true)}>
+        … {n} {minorOnly ? (n === 1 ? 'ред само с преномериране или изписване' : 'реда само с преномериране или изписване') : (n === 1 ? 'по-малка промяна' : 'по-малки промени')} (покажи)
+      </button>
+    </div>
+  )
+}
+
+function FullCompare({ report, byId, onlyImportant }) {
+  const ai = (row) => (row.u != null ? report.units[row.u]?.ai : null)
+  const blocks = []   // {eq} | {small: rows} | {hl: id, rows}
+  for (const row of report.rows) {
+    const id = row.t === 'eq' ? null : ai(row)
+    const last = blocks[blocks.length - 1]
+    if (row.t === 'eq') { blocks.push({ eq: row.lines }); continue }
+    if (id && byId[id]) {
+      if (last?.hl === id) last.rows.push(row); else blocks.push({ hl: id, rows: [row] })
+      continue
+    }
+    const hide = row.minor || onlyImportant
+    if (!hide) { blocks.push({ show: row }); continue }
+    if (last?.small && last.minorOnly === !!(row.minor && !onlyImportant)) last.small.push(row)
+    else blocks.push({ small: [row], minorOnly: !!(row.minor && !onlyImportant) })
+  }
+  const seen = new Set()
+  return (
+    <div className="aligned">
+      <div className="al-row al-head" aria-hidden="true"><div>Първо четене: внесен текст</div><div>Второ четене: текст на комисията</div></div>
+      {blocks.map((b, i) => {
+        if (b.eq) return <EqRun key={i} lines={b.eq} />
+        if (b.show) return <Row key={i} row={b.show} />
+        if (b.small) return <SmallRun key={i} rows={b.small} minorOnly={b.minorOnly} />
+        const first = !seen.has(b.hl); seen.add(b.hl)
+        return (
+          <div key={i} className="al-hl-block">
+            {first && <div className="al-card"><AiUnit c={byId[b.hl]} compact /></div>}
+            {b.rows.map((r, k) => <Row key={k} row={r} hl />)}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function WholeText({ reports, items }) {
+  const [onlyImportant, setOnly] = useState(true)
+  const byId = Object.fromEntries(items.map((c) => [c.id, c]))
+  return (
+    <>
+      <div className="activebar">
+        <label className="small"><input type="checkbox" checked={onlyImportant} onChange={(e) => setOnly(e.target.checked)} /> Само важните промени (останалите са свити)</label>
+        <p className="legend"><span><del>зачеркнато</del> = няма във второ четене</span><span><ins>подчертано</ins> = добавено от комисията</span></p>
+      </div>
+      {reports.map((r) => (
+        <div key={r.stan} className="whole">
+          <SourceLine label={`Целият доклад за второ гласуване, № ${r.stan}: ${r.units.length} параграфа`} date={fd(r.date)} url={r.reportUrl} />
+          {r.unparsed > 0 && <p className="small muted">{r.unparsed} реда от доклада не успяхме да разпределим по параграфи; вижте ги в оригинала.</p>}
+          <FullCompare report={r} byId={byId} onlyImportant={onlyImportant} />
+        </div>
+      ))}
+    </>
+  )
+}
+
+// Who found the change: code (the amendment rule + whole-bill baseline), the AI on the paragraph, the AI reading the
+// whole bill (its quote checked word for word by code). Agreement of two independent readings is the strongest signal.
+export function DetectorChips({ c }) {
+  const d = c.detectors || ['code', 'ai-paragraph']
+  return (
+    <>
+      {c.agreement === 'both' && <Chip text="кодът и AI (целият текст) откриват промяната" kind="chip--quiet" icon="check" />}
+      {c.agreement === 'code_only' && <Chip text={d.includes('ai-paragraph') ? 'открито от кода, AI потвърди параграфа' : 'открито от кода'} kind="chip--quiet" icon="check" />}
+      {c.agreement === 'code_only' && c.scanned && <Chip text="AI не го откри при четене на целия текст" kind="chip--quiet" />}
+      {c.agreement === 'ai_only' && <Chip text="открито от AI в целия текст; цитатът е проверен в документа" kind="chip--quiet" icon="check" />}
+      {c.check === 'unverifiable' && <Chip text="не може да се провери спрямо всички обединени законопроекти" kind="chip--quiet" />}
+    </>
+  )
+}
+
+function AiUnit({ c, compact }) {
+  const id = unitId(c)
+  return (
+    <section className="unit unit--ai" id={id} aria-labelledby={`h-${id}`}>
+      <div className="unit-head">
+        <h3 id={`h-${id}`}>{c.label}<span className="law">{c.laws.join(', ')}</span></h3>
+        <div className="chips">
+          <Chip text={S.type.law} kind="chip--flag" icon="law" />
+          <Chip text={S.status.committee} kind="chip--proposal" icon="dash" />
+          <DetectorChips c={c} />
+        </div>
+      </div>
+      <p className="what"><What c={c} /></p>
+
+      {c.summary && (
+        <div className="msg msg--dashed">
+          <p className="label-line"><Chip text="AI" kind="chip--quiet" /><span>AI резюме — провери в оригинала</span></p>
+          <p><Nums t={c.summary} /></p>
+        </div>
+      )}
+
+      {!compact && (
+        <div>
+          <p className="legend"><span><del>зачеркнато</del> = изтрито от внесения текст</span><span><ins>подчертано</ins> = добавено от комисията</span></p>
+          <Aligned billLines={c.billText} comLines={c.committeeText} />
+          <SourceLine label={`Доклад за второ гласуване, № ${c.stan}`} date={fd(c.reportDate)} url={c.reportUrl} />
+        </div>
+      )}
+
+      <dl className="facts">
+        {c.proposers.length > 0 && <><dt>{S.proposedBy}</dt><dd>{c.proposers.map((p) => p.who).join('; ')}</dd></>}
+        <dt>{S.statusL}</dt>
+        <dd>
+          {S.statusNote.committee}
+          {c.billStage && <> Законопроектът е {c.billStage}{c.dv ? `, ДВ бр. ${c.dv}` : ''}; параграфът не е сверен с обнародвания текст.</>}
+        </dd>
+        {c.quote && <><dt>Цитат от текста на комисията, проверен дума по дума</dt><dd>„<Nums t={c.quote.length > 400 ? `${c.quote.slice(0, 400)}…` : c.quote} />“</dd></>}
+      </dl>
+    </section>
+  )
+}
+
+// The section, for any bill page (also appended to the hand-checked page of 52-602-01-13).
+export function AiSection({ sign, heading = true }) {
+  const state = useAi('bill', sign)
+  const text = useBillText(sign)
+  if (state.status === 'loading') return <p aria-live="polite">Зареждане на промените…</p>
+  if (state.status === 'notfound') return heading ? null : <div className="msg"><h3>Няма важни промени за този законопроект</h3><p>Няма промяна в друг закон, потвърдена от AI с цитат. Това не значи, че законопроектът няма промени между четенията. <Link to="/zakonoproekt">Законопроекти с важни промени</Link>.</p></div>
+  if (state.status === 'error') return <div className="msg"><h3>Данните не могат да се заредят</h3><p>Нито сървърът, нито запазеното копие отговарят.</p></div>
+  const { d } = state
+  return (
+    <section className="section" aria-labelledby="h-ai">
+      <div className="section-head">
+        <h2 id="h-ai">{d.count} {d.count === 1 ? 'важна промяна, потвърдена' : 'важни промени, потвърдени'} от AI</h2>
+        <span className="small muted">{S.dataDate} {fd(d.generated)} · {sourceNote(d)}</span>
+      </div>
+      <p className="muted small">Целият законопроект, ред по ред: първо четене (внесеният текст) до второ четене (текстът на комисията). Отбелязани и отворени са промените от най-високо ниво: текстът на комисията изменя друг закон, който внесеният законопроект не изменя никъде; откриват ги кодът и AI, който чете целия законопроект, и всяка е доказана с цитат, проверен дума по дума. Всички останали промени са свити и могат да се отворят.</p>
+      {text.status === 'ok'
+        ? <WholeText reports={text.d.reports} items={d.items} />
+        : text.status === 'loading'
+          ? <p aria-live="polite">Зареждане на целия текст…</p>
+          : d.items.map((c) => <AiUnit key={c.id} c={c} />)}
+    </section>
+  )
+}
+
+// /zakonoproekt/{sign} for a bill without a hand-checked page.
+export default function BillAi({ sign }) {
+  const state = useAi('bill', sign)
+  const b = state.d?.bill
+  return (
+    <div className="wrap"><div className="read">
+      <div className="page-head">
+        <h1 tabIndex={-1}>{b?.title || `Законопроект ${sign}`}</h1>
+        <p className="idline">
+          <span className="mono">{sign}</span>
+          {b?.stage && <span>{b.stage}{b.dv ? `, ДВ бр. ${b.dv}` : ''}</span>}
+          {b?.url && <span><a href={b.url}>Страница на законопроекта в parliament.bg</a></span>}
+        </p>
+      </div>
+      <AiSection sign={sign} heading={false} />
+      <p className="standing">{S.standing}</p>
+    </div></div>
+  )
+}
+
+// /zakonoproekt: the bills that have high-level changes.
+export function BillIndex() {
+  const state = useAi('bills')
+  return (
+    <div className="wrap"><div className="read">
+      <div className="page-head">
+        <h1 tabIndex={-1}>Законопроекти с важни промени</h1>
+        <p className="lead">Законопроекти, в които между първо и второ четене текстът на комисията изменя друг закон, потвърдено от AI с дословен цитат. Отворете законопроект, за да видите внесения текст и текста на комисията един до друг.</p>
+        {state.d && <p className="datadate">{S.dataDate} {fd(state.d.generated)} · {sourceNote(state.d)}</p>}
+      </div>
+      {state.status === 'loading' && <p aria-live="polite">Зареждане…</p>}
+      {state.status === 'error' && <div className="msg"><h3>Данните не могат да се заредят</h3><p>Нито сървърът, нито запазеното копие отговарят.</p></div>}
+      {state.d && (
+        <ol className="rows">
+          {state.d.bills.map((b) => (
+            <li className="row" key={b.sign}>
+              <div className="row-title"><h3><Link to={`/zakonoproekt/${b.sign}`}>{b.title}</Link></h3></div>
+              <p className="row-what">{b.count} {b.count === 1 ? 'важна промяна' : 'важни промени'}: изменя {lawList(b.laws)}.</p>
+              <p className="row-bill"><span className="mono">{b.sign}</span> · последен доклад от {fd(b.lastReport)}{b.stage ? ` · ${b.stage}` : ''}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="standing">{S.standing}</p>
+    </div></div>
+  )
+}

@@ -1,0 +1,64 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stowaway — закони, променени през друг закон</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+:root{--bg:#0f1115;--fg:#ecebe6;--mut:#9a9a94;--acc:#ffd23f;--card:#171a20;--line:#2a2e37;--ok:#7bd88f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 80px}h1{font-size:2.3rem;margin:.2em 0}h2{margin:2.2em 0 .4em;border-top:2px solid var(--acc);padding-top:.6em}
+.lead{color:var(--mut);max-width:60ch}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);padding:14px;border-radius:8px}.stat b{display:block;font-size:2rem;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.tag{display:inline-block;font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--mut);margin-right:6px}.ok{color:var(--ok);border-color:var(--ok)}
+a{color:var(--acc)}blockquote{margin:.6em 0;padding:.3em .9em;border-left:3px solid var(--acc);color:#cfcec8;font-size:.92rem}
+details{margin:.5em 0}summary{cursor:pointer}.law{border-bottom:1px solid var(--line);padding:6px 0}.law.hit{background:#2a2410;border-left:3px solid var(--acc);padding-left:8px}
+.ins{background:#12341c;color:#9be8ad;text-decoration:none;padding:0 2px;border-radius:3px}.del{background:#3a1717;color:#f0a0a0;text-decoration:line-through;padding:0 2px;border-radius:3px}
+.diff{font-size:.93rem;line-height:1.8;margin:.5em 0}.warn{color:#ffb86b;border-color:#ffb86b}.flag{color:var(--acc);border-color:var(--acc)}select,label{font:inherit;color:var(--fg)}select{background:var(--card);border:1px solid var(--line);padding:6px;border-radius:6px;max-width:100%}
+small,.mut{color:var(--mut)}code{color:var(--acc)}
+</style></head><body><main>
+<h1>Stowaway</h1>
+<p class="lead">Закони, променени през друг закон: в преходните и заключителните разпоредби на законопроект или чрез предложение между първо и второ четене. Всичко тук е извлечено автоматично от публични документи на Народното събрание и има връзка към източника. Това са сигнали за проверка, не оценка на законосъобразността.</p>
+<div class="stats" id="stats"></div>
+<h2>Сравнение между първо и второ четене</h2>
+<p class="mut">Избери законопроект. Текстът на вносителя е сравнен с текста, предложен от комисията в доклада за второ гласуване, параграф по параграф. <span class="del">зачертано</span> = в текста на вносителя, <span class="ins">зелено</span> = предложено от комисията. Това е сигнал за проверка, не оценка на законосъобразността.</p>
+<div class="card"><select id="cb"></select> <label><input type="checkbox" id="onlyflag"> само параграфи, които изменят друг закон</label><div id="cres"></div></div>
+<div class="card" id="evalcard"></div>
+<h2>Бюджетът за 2026 г. изменя най-малко 20 други закона</h2><div id="budget"></div>
+<h2>Рейтинг: законопроекти, които изменят най-много други закони</h2><p class="mut">В <b id="ts"></b> от <b id="tn"></b> законопроекта с такива параграфи заглавието не споменава нито един от изменените закони (автоматично сравнение). Заглавията по правило назовават само основния закон, така че това не е пропуск на вносителя, а обяснява защо търсенето по име на закон не ги намира.</p><div id="rank"></div>
+<h2>Добавено между първо и второ четене</h2>
+<p class="mut">Предложения, подкрепени от комисията, които добавят закон, невключен в текста на вносителя. Статусът „приет в пленарна зала“ е само ако намерим реда с гласуването в стенограмата.</p><div id="added"></div>
+<h2>Рядко ли е това?</h2>
+<div class="card">В 51-вото Народно събрание при <b>17 от 93</b> законопроекта (около 1 от 5), стигнали до окончателен доклад за второ гласуване, комисията подкрепя предложение, което създава параграф в друг закон. В 52-рото до 28 ноември 2026 г. това са <b>5 от 49</b> (около 1 от 10), като събранието още заседава.<br><small>Това са кандидати, не са проверени един по един. Не показва дали практиката расте или намалява, нито дали е уместна. Сравнението е по еднакво правило за двете събрания.</small></div>
+<h2>Как работи и какво не твърдим</h2>
+<div class="card"><ul>
+<li>Данни: <code>parliament.bg/api/v1</code> (публични GET заявки, ~1 заявка/сек). Няма ръчно въвеждане на факти.</li>
+<li>„Пътник“ = параграф от вида „§ N. В Закона за … (обн., ДВ …)“ в преходните и заключителните разпоредби. Параграфи, които изменят по-стари изменителни закони, не се броят.</li>
+<li>„Приет в пленарна зала“ ≠ „в сила“. Обнародвания текст в Държавен вестник не сверяваме автоматично.</li>
+<li>Предложение не е приет текст. Когато гласуването е блоково, го показваме като блоково.</li>
+<li>Според Правилника на НС (чл. 79, ал. 3) предложения за други закони не се разглеждат по същество, освен редакционни и правно-технически. Това показва къде да се провери; не е извод за законосъобразност.</li>
+<li>Точността още не е измерена върху нови законопроекти.</li></ul></div>
+</main><script>
+const D=/*DATA*/null;const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=d=>d?d.split("-").reverse().join("."):"";
+$("#stats").innerHTML=[[D.stats.bills,"законопроекта с прочетен текст"],[D.stats.withPassengers,"изменят друг закон"],[D.stats.passengerLaws,"изменени закона общо"],[D.stats.addedBetween,"добавки между четенията, приети в зала"]].map(x=>`<div class="stat"><b>${x[0]}</b>${esc(x[1])}</div>`).join("");
+function bill(b,open){return `<div class="card"><b>${esc(b.title)}</b><br><span class="tag">${esc(b.sign)}</span><span class="tag">${fd(b.date)}</span>${b.dv?`<span class="tag ok">ДВ бр. ${esc(b.dv)}</span>`:""}<span class="tag">изменя ${b.n} други закона</span><span class="tag ${b.inTitle==0?"ok":""}">заглавието споменава ${b.inTitle} от ${b.n}</span>${b.url?` <a href="${b.url}" rel="noopener">страница в parliament.bg</a>`:""}
+<details ${open?"open":""}><summary>Изменени закони (сигнал за проверка)</summary>${b.laws.map(l=>`<div class="law ${/хазарта/.test(l.law)?"hit":""}"><b>${esc(l.law)}</b> <small>${esc(l.par)}</small><blockquote>${esc(l.quote)}…</blockquote></div>`).join("")}</details></div>`}
+$("#budget").innerHTML=bill(D.budget,true)+`<div class="card"><b>Хазартът:</b> § 34 създава нов лицензиран вид дейност — афилиейт оператори, които рекламират хазарт, срещу €6 000 годишна такса и 10% от комисионата (чл. 30а). Обнародван в ДВ бр. 69/2026. На 11 ноември правителството внася законопроект <a href="${D.gambling66}" rel="noopener">№ 52-602-01-66</a>, който прекратява тези лицензи от 1 януари 2027 г. (§ 77).</div>`;
+$("#ts").textContent=D.titleSilent;$("#tn").textContent=D.stats.withPassengers;$("#rank").innerHTML=D.ranking.map(b=>bill(b,false)).join("");
+const stat={adopted_plenary:["приет в пленарна зала","ok"],vote_line_not_found:["подкрепен от комисията; гласуване не е намерено",""],stenogram_not_published:["подкрепен от комисията; стенограмата още не е публикувана",""],rejected_plenary:["отхвърлен в пленарна зала",""]};
+$("#added").innerHTML=D.added.map(a=>{const s=stat[a.status]||[a.status,""];return `<div class="card"><b>${esc(a.addedLaws.join(", "))}</b><br><small>през законопроект: ${esc(a.billTitle)}</small><br><span class="tag">${esc(a.bill)}</span>${a.committeeParagraph?`<span class="tag">нов § ${esc(a.committeeParagraph)}</span>`:""}<span class="tag ${s[1]}">${s[0]}</span>${a.vote?`<span class="tag">${a.vote.for} за · ${a.vote.against} против · ${a.vote.abstained} въздържали се</span>`:""}${a.blockVote?`<span class="tag">блоково гласуване</span>`:""}<br><small>предложение, подписано от: ${esc(a.proposers)}</small>
+${a.quote?`<blockquote>${esc(a.quote)}</blockquote>`:""}<a href="${a.reportUrl}" rel="noopener">доклад на комисията</a>${a.stenogramUrl?` · <a href="${a.stenogramUrl}" rel="noopener">стенограма</a>`:""}</div>`}).join("");
+
+const dl={supported:"подкрепен без промяна",rewritten:"нова редакция от комисията",new:"нов параграф от комисията",dropped:"предложен за отпадане",pending:"чернова: комисията още не е решила",not_supported:"не се подкрепя"};
+const sl={supported:"подкрепено от комисията",rejected:"не е подкрепено",inadmissible:"недопустимо по решение на комисията",withdrawn:"оттеглено",unclear:"решението не е разчетено"};
+function dif(ops){return ops.map(o=>o[0]=="="?esc(o[1]):o[0]=="-"?`<span class="del">${esc(o[1])}</span>`:`<span class="ins">${esc(o[1])}</span>`).join(" ")}
+function unit(u){return `<div class="law ${u.added.length?"hit":""}"><b>${esc(u.label)}</b> <span class="tag">${dl[u.dec]||u.dec}</span>${u.added.map(l=>`<span class="tag flag">комисията добавя изменение на: ${esc(l)}</span>`).join("")}${u.check==="unverifiable"?`<span class="tag warn">не може да се провери: част от обединените законопроекти нямат прочетен текст</span>`:""}${!u.added.length?u.inBill.map(l=>`<span class="tag">изменя друг закон: ${esc(l)}</span>`).join(""):""}${!u.ok?`<span class="tag warn">неясна структура: сравнение не е показано</span>`:""}
+${u.diff?`<div class="diff">${dif(u.diff)}</div>`:""}${u.text?`<blockquote>${esc(u.text)}…</blockquote>`:""}${(u.diff||u.text)&&u.ai?`<p class="ai"><small><b>AI резюме — провери в оригинала</b></small><br>${esc(u.ai)}</p>`:""}${u.aiFlag?u.aiFlag.notes.map(n=>`<span class="tag warn">${esc(n)} — отхвърлено</span>`).join("")+(u.aiFlag.otherLaws&&u.aiFlag.otherLaws.length?`<br><small>кодът откри: ${esc(u.aiFlag.otherLaws.join(", "))}; AI не го доказа с цитат</small>`:"")+(u.aiFlag.reason?`<br><small>${esc(u.aiFlag.reason)}</small>`:""):""}
+${u.props.map(p=>`<div><small>предложение, подписано от: ${esc(p.who)}${p.no?` (№ ${esc(p.no)})`:""} · <b>${sl[p.stance]||p.stance}</b>${p.laws.length?` · изменя друг закон: ${esc(p.laws.join(", "))}`:""}</small>${p.text?`<blockquote>${esc(p.text)}…</blockquote>`:""}</div>`).join("")}</div>`}
+const cb=$("#cb");cb.innerHTML=D.compare.map((c,i)=>`<option value="${i}">${esc(c.bill)} · ${c.nChanged} променени, ${c.nAdded} с друг закон · ${esc((c.title||"").slice(0,90))}</option>`).join("");
+function showCmp(){const c=D.compare[cb.value];if(!c)return;const f=$("#onlyflag").checked;const us=c.units.filter(u=>!f||u.added.length||u.inBill.length||u.props.some(p=>p.laws.length));
+$("#cres").innerHTML=`<p><b>${esc(c.title||"")}</b><br><span class="tag">${esc(c.bill)}</span><span class="tag">доклад от ${fd(c.date)}</span> ${c.url?`<a href="${c.url}" rel="noopener">страница в parliament.bg</a> · `:""}<a href="${c.report}" rel="noopener">доклад на комисията (източник)</a><br><small>сравнено с: ${c.baseline.type==="originals"?`обединените законопроекти ${esc(c.baseline.originals.join(", "))} (с прочетен текст: ${c.baseline.withText} от ${c.baseline.total})`:"внесения законопроект (целия текст)"}</small>${c.addedInConsolidation.length?`<br>${c.addedInConsolidation.map(l=>`<span class="tag flag">добавено при обединяването, няма го в нито един от обединените законопроекти: ${esc(l)}</span>`).join("")}`:""}</p>`+(us.map(unit).join("")||"<p class='mut'>Няма параграфи за показване.</p>")}
+cb.onchange=showCmp;$("#onlyflag").onchange=showCmp;showCmp();
+const E=D.eval,pc=(a,b)=>b?Math.round(100*a/b)+"%":"–";
+$("#evalcard").innerHTML=`<b>Колко точно е сравнението (измерено, не обещано)</b><br><small>Правилата са писани върху доклади от 2026 г. (52-ро НС). Доклади от 2025 г. (51-во НС) са тестът. Параграфи със структурно съгласуван текст: 2026 — ${E["2026"].consistent} от ${E["2026"].rewritten} (${pc(E["2026"].consistent,E["2026"].rewritten)}); 2025 — ${E["2025"].consistent} от ${E["2025"].rewritten} (${pc(E["2025"].consistent,E["2025"].rewritten)}). При несъгласуваните не показваме сравнение. Една корекция на правилата е направена след първия тест върху 2025 г., затова второто число не е напълно независимо. Не е правена ръчна проверка на случайна извадка. Част от докладите са чернови без решения на комисията, там няма какво да сравним.</small>`;
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+ "source": "ocr",
+ "label": "прочетено автоматично от сканиран документ — провери в оригинала",
+ "bill": "52-654-01-165",
+ "pdf": "52-654-01-165.pdf",
+ "pdf_url": "https://www.parliament.bg/bills/52/52-654-01-165.pdf",
+ "pdf_sha256": "91600dac64139ed3c87f8632f412b05baeb353625bda269ff35f7dabb056c1e9",
+ "pages_estimated": 10,
+ "calls": 1,
+ "chars": 10497,
+ "model": "gemini-3.5-flash-lite",
+ "prompt": "ocr-v1",
+ "api": "interactions 2026-05-20",
+ "tokens_in": 5466,
+ "tokens_out": 3612,
+ "created": "2026-11-28T19:45:54+00:00"
+}

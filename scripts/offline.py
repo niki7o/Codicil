@@ -10,7 +10,7 @@ import functools, http.server, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIST = os.path.join(ROOT, "web", "dist")
-PAGES = {"/", "/signali", "/zakoni", "/kak-raboti", "/sastoyaniya"}
+PAGES = {"/", "/signali", "/ai-promeni", "/zakonoproekt", "/zakoni", "/kak-raboti", "/sastoyaniya"}
 PREFIXES = ("/zakonoproekt/", "/signal/")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 

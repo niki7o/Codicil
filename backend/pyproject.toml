@@ -1,13 +1,10 @@
 [project]
-name = "codicil-read-api"
+name = "backend"
 version = "0.1.0"
-description = "Read-only API for the Codicil public data snapshot"
-requires-python = ">=3.9"
-dependencies = ["fastapi>=0.115", "uvicorn>=0.32"]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.165.0",
+]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["codicil_api"]
+[tool.fastapi]
+entrypoint = "main:app"

@@ -40,6 +40,8 @@ export const S = {
 export const TITLES = {
   home: 'Codicil: виж кои други закони се променят вътре',
   signals: 'Сигнали за проверка · Codicil',
+  ai: 'Важни промени, потвърдени от AI · Codicil',
+  bills: 'Законопроекти с важни промени · Codicil',
   laws: 'Следете закон · Codicil',
   how: 'Как работи и какво не твърдим · Codicil',
   states: 'Състояния и общи елементи · Codicil',
