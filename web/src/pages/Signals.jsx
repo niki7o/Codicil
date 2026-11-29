@@ -1,40 +1,49 @@
 import { useState } from 'react'
+import { fd, sourceNote, useSignals } from '../aidata.js'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
-import { D, SignalRow } from '../ui.jsx'
+import { SignalRow } from '../ui.jsx'
 
 const LABEL = { q: 'търсене', type: 'вид', law: 'закон', status: 'статус' }
 const STATUS = { adopted_plenary: 'прието в пленарна зала', proposal: 'подкрепено от комисията, гласуването не е проверено' }
-const LAWS = [...new Set(D.signals.map((s) => s.law))].sort((a, b) => a.localeCompare(b, 'bg'))
 const EMPTY = { q: '', type: '', law: '', status: '' }
+const PER = 25
+const HIGH = ['law', 'passenger']   // "Важни": another law changed (between readings, or already in the submitted bill)
 
 const match = (s, f) => {
   const q = f.q.trim().toLowerCase()
   return (!q || `${s.bill} ${s.law} ${s.billTitle}`.toLowerCase().includes(q))
-    && (!f.type || s.type === f.type) && (!f.law || s.law === f.law)
+    && (!f.type || (f.type === 'high' ? HIGH.includes(s.type) : s.type === f.type)) && (!f.law || (s.laws || [s.law]).includes(f.law))
     && (!f.status || (f.status === 'adopted_plenary' ? s.status === f.status : s.status !== 'adopted_plenary'))
 }
 const plural = (n) => `${n} ${n === 1 ? 'сигнал' : 'сигнала'}`
 
 export default function Signals() {
+  const state = useSignals()
   const [f, setF] = useState(() => {
     const p = new URLSearchParams(window.location.search)
-    return { q: p.get('q') ?? '', type: p.get('type') ?? '', law: p.get('law') ?? '', status: p.get('status') ?? '' }
+    return { q: p.get('q') ?? '', type: p.get('type') ?? (p.get('law') || p.get('q') ? '' : 'high'), law: p.get('law') ?? '', status: p.get('status') ?? '' }
   })
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
-  const rows = D.signals.filter((s) => match(s, f))
-  const shown = { q: f.q.trim() && `„${f.q.trim()}“`, type: S.type[f.type], law: f.law, status: STATUS[f.status] }
+  const all = state.d?.signals || []
+  const LAWS = [...new Set(all.flatMap((s) => s.laws || [s.law]))].sort((a, b) => a.localeCompare(b, 'bg'))
+  const [pgState, setPg] = useState(1)
+  const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setPg(1) }
+  const rows = all.filter((s) => match(s, f))
+  const pages = Math.max(1, Math.ceil(rows.length / PER)), pg = Math.min(pgState, pages)
+  const shown = { q: f.q.trim() && `„${f.q.trim()}“`, type: f.type === 'high' ? 'важни' : S.type[f.type], law: f.law, status: STATUS[f.status] }
   const active = Object.keys(EMPTY).filter((k) => f[k])
   // which single filter, if removed, brings results back
-  const back = active.map((k) => [k, D.signals.filter((s) => match(s, { ...f, [k]: '' })).length]).filter(([, c]) => c > 0)
+  const back = active.map((k) => [k, all.filter((s) => match(s, { ...f, [k]: '' })).length]).filter(([, c]) => c > 0)
   const clear = () => setF(EMPTY)
+  if (state.status === 'loading') return <div className="wrap"><div className="read"><p aria-live="polite">Зареждане на сигналите…</p></div></div>
+  if (state.status === 'error') return <div className="wrap"><div className="read"><div className="msg"><h3>Сигналите не могат да се заредят</h3><p>Нито сървърът, нито запазеното копие отговарят.</p></div></div></div>
 
   return (
     <div className="wrap"><div className="read">
       <div className="page-head">
         <h1 tabIndex={-1}>Сигнали за проверка</h1>
         <p className="lead">Промени между първо и второ четене, които човек трябва да прочете. Всеки ред води към цитата и документа.</p>
-        <p className="datadate">{S.dataDate} {D.dataDate}</p>
+        <p className="datadate">{S.dataDate} {fd(state.d.generated)} · {sourceNote(state.d)} · {all.length} сигнала общо</p>
       </div>
 
       <form className="filters" role="search" aria-label="Филтри на сигналите" onSubmit={(e) => e.preventDefault()}>
@@ -46,7 +55,8 @@ export default function Signals() {
         <div className="field">
           <label htmlFor="t">Вид сигнал</label>
           <select className="select" id="t" value={f.type} onChange={set('type')}>
-            <option value="">Всички</option>
+            <option value="high">Важни: изменя друг закон</option>
+            <option value="">Всички видове</option>
             {Object.entries(S.type).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
@@ -78,11 +88,11 @@ export default function Signals() {
 
       {rows.length > 0 ? (
         <>
-          <ol className="rows">{rows.map((s) => <SignalRow key={s.id} s={s} />)}</ol>
+          <ol className="rows">{rows.slice((pg - 1) * PER, pg * PER).map((s) => <SignalRow key={s.id} s={s} />)}</ol>
           <nav className="pager" aria-label="Страници">
-            <span className="off">Страница 1 от 1</span>
-            <ol><li><span className="cur" aria-current="page">1</span></li></ol>
-            <span className="off">Следваща</span>
+            {pg > 1 ? <button type="button" className="linkbtn" onClick={() => setPg(pg - 1)}>Предишна</button> : <span className="off">Предишна</span>}
+            <span>Страница {pg} от {pages}</span>
+            {pg < pages ? <button type="button" className="linkbtn" onClick={() => setPg(pg + 1)}>Следваща</button> : <span className="off">Следваща</span>}
           </nav>
         </>
       ) : (

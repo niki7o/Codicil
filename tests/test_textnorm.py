@@ -48,3 +48,11 @@ def test_word_marking_keeps_the_original_text():
 
 def test_normalized_form_is_not_for_display():
     assert norm("в срок до 3 месеца") == "в срок до три месеца"
+
+
+def test_thousand_separator_stays_one_token():
+    # EVIDENCE V.1: budget row 1.2 "10 346,7" -> "10 397,8"
+    left, right = word_segments("ред 1.2 10 346,7 хил. евро", "ред 1.2 10 397,8 хил. евро")
+    assert ["10 346,7", True] in left and ["10 397,8", True] in right
+    from diffreport import diff
+    assert ["-", "10 346,7"] in diff(["ред 1.2 10 346,7"], ["ред 1.2 10 397,8"])

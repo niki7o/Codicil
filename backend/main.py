@@ -32,19 +32,24 @@ app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET"],
 
 
 # --- data: loaded once, reloaded when the daily job rewrites the file -------------------------------------------
-_cache = {"mtime": None, "data": None}
+SIGNALS = Path(os.environ.get("SIGNALS_FILE", ROOT / "data" / "out" / "signals.json"))
+_cache: dict = {}
 _lock = threading.Lock()
 
-def data():
+def load(path):
     try:
-        mtime = DATA.stat().st_mtime
+        mtime = path.stat().st_mtime
     except OSError:
         raise HTTPException(503, "Данните още не са изградени.")
     with _lock:
-        if _cache["mtime"] != mtime:
-            _cache["data"] = json.loads(DATA.read_text(encoding="utf-8"))
-            _cache["mtime"] = mtime
-        return _cache["data"]
+        hit = _cache.get(path)
+        if not hit or hit[0] != mtime:
+            hit = (mtime, json.loads(path.read_text(encoding="utf-8")))
+            _cache[path] = hit
+        return hit[1]
+
+def data():
+    return load(DATA)
 
 
 # --- per-client rate limit (sliding one-minute window) and security headers -------------------------------------
@@ -109,6 +114,35 @@ def bill(sign: str):
     items = [i for i in d["items"] if i["bill"] == sign]
     return {"generated": d.get("generated"), "aiLabel": d.get("aiLabel"), "standing": d.get("standing"),
             "bill": b, "count": len(items), "items": items}
+
+
+TYPES = {"law", "passenger", "numbers", "rewrite"}
+
+@app.get("/api/signals")
+def signals(type: str | None = Query(None, max_length=40), law: str | None = Query(None, max_length=200),
+            bill: str | None = Query(None, max_length=20)):
+    """Every signal of every type (pipeline/signals.py). type: one type or a comma list (law,passenger,numbers,rewrite)."""
+    d = load(SIGNALS)
+    items = d["signals"]
+    if type:
+        want = set(type.split(","))
+        if not want <= TYPES:
+            raise HTTPException(422, "Непознат вид сигнал.")
+        items = [s for s in items if s["type"] in want]
+    if bill:
+        if not SIGN_RE.match(bill):
+            raise HTTPException(422, "Номерът на законопроекта трябва да е във вида 52-602-01-13.")
+        items = [s for s in items if s["bill"] == bill]
+    if law:
+        items = [s for s in items if law in s.get("laws", [s.get("law")])]
+    return {"generated": d["generated"], "counts": d["counts"], "count": len(items), "signals": items}
+
+
+@app.get("/api/laws")
+def laws():
+    """Every law with signals, how many and of which types."""
+    d = load(SIGNALS)
+    return {"generated": d["generated"], "count": len(d["laws"]), "laws": d["laws"]}
 
 
 TEXTS = Path(os.environ.get("BILL_TEXTS_DIR", ROOT / "data" / "out" / "bills"))

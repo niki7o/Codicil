@@ -54,7 +54,8 @@ def laws_in(lines):
         if n and n not in out: out.append(n)
     return out
 
-def toks(lines): return re.findall(r"\S+", " ".join(lines).replace("„", '"').replace("“", '"').replace("”", '"'))
+# numbers with thousand separators stay one token: "10 346,7" (was split, so a diff showed "346,7" alone)
+def toks(lines): return re.findall(r"\d{1,3}(?:[ \u00a0]\d{3})+(?:,\d+)?(?=[\s.,;:)\"]|$)|\S+", " ".join(lines).replace("„", '"').replace("“", '"').replace("”", '"'))
 
 def diff(a, b):
     A, B = toks(a), toks(b)

@@ -1,16 +1,13 @@
 import { useState } from 'react'
+import { useSignals } from '../aidata.js'
 import { Link } from '../router.jsx'
-import { Actions, D, Icon } from '../ui.jsx'
+import { Actions, Icon } from '../ui.jsx'
 
 const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sht', ъ: 'a', ь: 'y', ю: 'yu', я: 'ya' }
 const slug = (s) => s.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-const BY = {}
-D.signals.forEach((s) => { (BY[s.law] = BY[s.law] || []).push(s) })
-const LAWS = Object.keys(BY).sort((a, b) => a.localeCompare(b, 'bg'))
-
-function LawRow({ law }) {
-  const n = BY[law].length, url = `/api/feed/${slug(law)}.xml`
+function LawRow({ law, n }) {
+  const url = `/api/feed/${slug(law)}.xml`
   return (
     <li className="row law-row">
       <h3 className="row-title">{law}</h3>
@@ -25,6 +22,10 @@ function LawRow({ law }) {
 
 export default function Laws() {
   const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
+  const state = useSignals()
+  const BY = {}
+  ;(state.d?.signals || []).forEach((s) => (s.laws || [s.law]).forEach((l) => { BY[l] = (BY[l] || 0) + 1 }))
+  const LAWS = Object.keys(BY).sort((a, b) => a.localeCompare(b, 'bg'))
   const list = LAWS.filter((l) => !q.trim() || l.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <div className="wrap"><div className="read">
@@ -41,7 +42,7 @@ export default function Laws() {
       </form>
       <p className="small muted" aria-live="polite">{list.length} {list.length === 1 ? 'закон' : 'закона'} със сигнали.</p>
       {list.length > 0
-        ? <ol className="rows">{list.map((l) => <LawRow key={l} law={l} />)}</ol>
+        ? <ol className="rows">{list.map((l) => <LawRow key={l} law={l} n={BY[l]} />)}</ol>
         : <div className="msg"><h3>Няма закон с „{q.trim()}“ в името</h3><p>Опитайте с една дума от името, например „осигуряване“. Тук са само законите, по които има сигнали.</p></div>}
     </div></div>
   )

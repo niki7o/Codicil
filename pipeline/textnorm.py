@@ -62,11 +62,15 @@ def same(a, b, drop_paragraph_number=True):
     return norm(a, drop_paragraph_number) == norm(b, drop_paragraph_number)
 
 
+# a number with thousand separators ("10 346,7", "1 127 159,0") is one token, everything else splits on spaces
+TOKEN = re.compile(r"\d{1,3}(?:[ \u00a0]\d{3})+(?:,\d+)?(?=[\s.,;:)“”\"]|$)|\S+")
+
+
 def word_segments(a, b):
     """Word-level comparison of two ORIGINAL lines on normalized words. Returns (left, right): lists of
     [text, changed] runs in the original spelling, ready to display."""
     import difflib
-    wa, wb = a.split(), b.split()
+    wa, wb = TOKEN.findall(a), TOKEN.findall(b)     # "10 346,7" stays one token
     ka = [norm_word(w) for w in wa]; kb = [norm_word(w) for w in wb]
     sm = difflib.SequenceMatcher(None, ka, kb, autojunk=False)
     left, right = [], []

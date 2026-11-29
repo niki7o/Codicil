@@ -69,5 +69,22 @@ export function useBillText(sign) {
   return state
 }
 
-export const fd =(d) => (d ? d.slice(0, 10).split('-').reverse().join('.') : '')
+// Every signal of every type (pipeline/signals.py): the one data source for Signals, Laws and the bill pages.
+let signalsSaved = null
+export function useSignals() {
+  const [state, setState] = useState({ status: 'loading' })
+  useEffect(() => {
+    let live = true
+    const get = async () => {
+      try { return { ...(await api('/api/signals')), source: 'api' } } catch { /* saved copy */ }
+      signalsSaved ??= fetch('/data/signals.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error('no data'))))
+      return { ...(await signalsSaved), source: 'saved' }
+    }
+    get().then((d) => live && setState({ status: 'ok', d })).catch(() => live && setState({ status: 'error' }))
+    return () => { live = false }
+  }, [])
+  return state
+}
+
+export const fd = (d) => (d ? d.slice(0, 10).split('-').reverse().join('.') : '')
 export const sourceNote = (d) => (d.source === 'api' ? 'от сървъра' : 'запазено копие на данните')

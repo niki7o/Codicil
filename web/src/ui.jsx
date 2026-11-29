@@ -13,6 +13,7 @@ export const signalPath = (id) => `/signal/${id}`
 
 const ICONS = {
   law: 'M4 2.5h5.5L12 5v8.5H4z M9.5 2.5V5H12 M6.5 8h3M6.5 10.5h3',
+  passenger: 'M4 2.5h5.5L12 5v8.5H4z M9.5 2.5V5H12 M6.5 8h3M6.5 10.5h3',
   numbers: 'M6 2.5 4.5 13.5M11.5 2.5 10 13.5M2.5 6h11M2 10h11',
   rewrite: 'M2.5 13.5h3l7-7-3-3-7 7z M8.5 4.5l3 3',
   check: 'm3 8.5 3 3 7-7',
@@ -64,6 +65,7 @@ export const Ins = ({ children }) => <ins><span className="vh">{S.ins}</span>{ch
 
 /* ---------- one plain sentence per signal, from structured fields only ---------- */
 function What({ s }) {
+  if (s.what) return <Nums t={s.what} />          // built by pipeline/signals.py from structured fields, not AI
   if (s.type === 'law') return <>Между първо и второ четене е добавен {s.label}, който изменя {obj(s.law)}.</>
   if (s.type === 'rewrite') return <>Комисията предлага нова редакция на {s.label} от внесения текст: <span className="num">{s.changes}</span> промени в думите.</>
   if (s.type === 'numbers') return <>Предложение № <span className="num">{s.no}</span> променя суми в {s.label}, ал. 1 и добавя нов ред в таблицата.</>
@@ -71,19 +73,20 @@ function What({ s }) {
 }
 
 export function SignalRow({ s, hideBill }) {
-  const local = s.bill === B.sign
-  const anchor = `#u${s.label.replace(/\D/g, '')}`
+  const anchor = s.anchor ? `#${s.anchor}` : (s.bill === B.sign ? `#u${s.label.replace(/\D/g, '')}` : '')
   const title = `${s.label} · ${s.law}`
   return (
     <li className="row" id={s.id}>
       <div className="row-title">
-        <h3>{local ? <Link to={billPath(s.bill) + anchor}>{title}</Link> : <a href={s.billUrl}>{title}</a>}</h3>
+        <h3><Link to={billPath(s.bill) + anchor}>{title}</Link></h3>
       </div>
       <div className="chips">
         <TypeChip type={s.type} /><StatusChip status={s.status} />
         {s.linked && <Chip text={S.linked} kind="chip--quiet" />}
       </div>
       <p className="row-what"><What s={s} /></p>
+      {s.quote && s.type === 'passenger' && <blockquote className="quote"><p><Nums t={s.quote.length > 400 ? `${s.quote.slice(0, 400)}…` : s.quote} /></p></blockquote>}
+      {s.summary && <p className="row-note"><b>AI резюме — провери в оригинала:</b> <Nums t={s.summary} /></p>}
       {s.linked && <p className="row-note">{s.linked}</p>}
       <p className="row-note">
         {s.who && `${S.proposedBy} ${s.who}. `}
@@ -93,7 +96,9 @@ export function SignalRow({ s, hideBill }) {
       </p>
       {!hideBill && (
         <p className="row-bill">
-          {s.billTitle} · <a href={s.billUrl} className="mono">{s.bill}</a> · <a href={s.reportUrl}>{S.report} от {s.reportDate}</a>
+          {s.billTitle} · {s.billUrl ? <a href={s.billUrl} className="mono">{s.bill}</a> : <span className="mono">{s.bill}</span>} · {s.reportUrl
+            ? <a href={s.reportUrl}>{S.report} от {s.reportDate}</a>
+            : <a href={s.sourceUrl}>{s.sourceLabel || 'внесен законопроект'}{s.reportDate ? ` от ${s.reportDate}` : ''}</a>}
         </p>
       )}
     </li>
