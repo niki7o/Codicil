@@ -198,6 +198,12 @@ def text_laws(sign):
         laws.update({lkey(a["name"]): law_name(a["name"]) or a["name"] for a in amendments(open(p, encoding="utf-8").read().split("\n"))})
     return laws   # {key: display name}
 
+def title_law(title):
+    """The law a bill amends, from its title: "…за изменение и допълнение на Закона за X" -> "Закона за X"."""
+    title = (title or "").translate(str.maketrans("aeopcxAEOPCX", "аеорсхАЕОРСХ"))   # Latin look-alikes ("изменениe")
+    m = re.search(r"(?:изменени[ея]|допълнени[ея]|отмяна)(?:\s+и\s+допълнение)?\s+на\s+(.+?)\s*$", title, re.I)
+    return law_name(m.group(1)) or m.group(1) if m else None
+
 def apply_baseline(r):
     b = bills_index().get(r.get("bill")) or {}
     merged = b.get("mergedFrom") or []
@@ -221,6 +227,11 @@ def apply_baseline(r):
         base = dict(bill_wide)
         r["baseline"] = {"type": "bill", "complete": True}
         r["addedInConsolidation"] = []
+    # the bill's own law, from its title ("Законопроект за изменение и допълнение на Изборния кодекс"), is never
+    # "another law", also when the committee reaches it through an earlier amending act ("В Закона за изменение и
+    # допълнение на Изборния кодекс (обн. ДВ, бр. 104 от 2022 г.)", 51-654-01-10 § 4): law_name() drops that wrapper
+    own = title_law(b.get("title") or r.get("title") or "")
+    if own: base.setdefault(lkey(own), own)
     for u in r["units"]:
         # also not "added" if the submitted text of the same paragraph already names that law, in a form the strict
         # rule does not count as amending (52-602-01-44 § 19: "В Заключителните разпоредби на Закона за … се правят")

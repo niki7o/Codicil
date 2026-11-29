@@ -30,3 +30,10 @@ def test_a_committee_text_with_several_different_paragraphs_stays_whole():
              "1. В чл. 5 ал. 2 се отменя.", "§ 45. Законът влиза в сила от 1 януари 2027 г."]
     units = parse(lines)["units"]
     assert len(units[0]["committee_text"]) == 3
+
+
+def test_the_bills_own_law_comes_from_its_title():
+    from diffreport import title_law
+    assert title_law("Законопроект за изменение и допълнение на Изборния кодекс") == "Изборния кодекс"
+    assert title_law("Законопроект за изменениe и допълнениe на Закона за отбраната") == "Закон за отбраната"   # Latin "e"
+    assert title_law("Законопроект за държавния бюджет на Република България за 2026 г.") is None

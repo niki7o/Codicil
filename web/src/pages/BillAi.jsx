@@ -125,6 +125,7 @@ export function DetectorChips({ c }) {
       {c.agreement === 'code_only' && c.scanned && <Chip text="AI не го откри при четене на целия текст" kind="chip--quiet" />}
       {c.agreement === 'ai_only' && <Chip text="открито от AI в целия текст; цитатът е проверен в документа" kind="chip--quiet" icon="check" />}
       {c.check === 'unverifiable' && <Chip text="не може да се провери спрямо всички обединени законопроекти" kind="chip--quiet" />}
+      {c.linked && <Chip text={S.linked} kind="chip--quiet" />}
     </>
   )
 }
@@ -142,6 +143,7 @@ function AiUnit({ c, compact }) {
         </div>
       </div>
       <p className="what"><What c={c} /></p>
+      {c.linked && <p className="row-note">{c.linked}</p>}
 
       {c.summary && (
         <div className="msg msg--dashed">

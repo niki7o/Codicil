@@ -129,6 +129,14 @@ def build():
             "summary": public_summary(conf.get("summary")) if conf and code_laws else None,
             "proposers": [{"who": p["proposers"][:200], "stance": p.get("stance")} for p in u.get("proposals") or [] if p.get("otherLaws")],
         })
+    # "thematically linked" notes (rule 2) come from the team's hand-checked signals (data/out/web.json), matched by
+    # bill and paragraph number; nothing is written here by hand
+    wp = os.path.join(ROOT, "data", "out", "web.json")
+    if os.path.exists(wp):
+        num = lambda l: (re.search(r"\d+[а-я]?", l or "") or [None])[0]
+        linked = {(t["bill"], num(t["label"])): t["linked"] for t in json.load(open(wp, encoding="utf-8")).get("signals", []) if t.get("linked")}
+        for i in items:
+            if (i["bill"], num(i["label"])) in linked: i["linked"] = linked[(i["bill"], num(i["label"]))]
     items.sort(key=lambda x: (x["reportDate"] or "", x["bill"], x["label"]), reverse=True)
     models = sorted({r.get("model") for r in confirmed.values() if r.get("model")})
     by_bill = {}

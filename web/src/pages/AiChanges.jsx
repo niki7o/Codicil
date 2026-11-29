@@ -36,6 +36,7 @@ function Change({ c }) {
         <DetectorChips c={c} />
       </div>
       <p className="row-what"><What c={c} /></p>
+      {c.linked && <p className="row-note">{c.linked}</p>}
       {c.quote && (
         <>
           <p className="quote-cap"><b>Цитат от текста на комисията</b><a href={safe(c.reportUrl)}>{S.report} от {fd(c.reportDate)}</a></p>
