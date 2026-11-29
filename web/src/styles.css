@@ -259,9 +259,10 @@ details > .body { padding: 0 0 var(--s4) calc(1ch + var(--s2)); font-size: var(-
 
 /* ---------- bill page layout ---------- */
 .bill-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s7); align-items: start; }
-.bill-grid aside { position: sticky; top: var(--s4); display: grid; gap: var(--s6); font-size: var(--t-s); }
+/* sticks below the sticky site header (64px + 1px border); scrolls on its own when taller than the window */
+.bill-grid aside { --aside-top: calc(65px + var(--s4)); position: sticky; top: var(--aside-top); max-height: calc(100vh - var(--aside-top) - var(--s4)); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--s6); align-content: start; font-size: var(--t-s); }
 .bill-grid aside h2 { font: 600 var(--t-s)/1.4 var(--sans); margin-bottom: var(--s3); }
-@media (max-width: 980px) { .bill-grid { grid-template-columns: 1fr; } .bill-grid aside { position: static; border-top: 1px solid var(--rule); padding-top: var(--s6); } }
+@media (max-width: 980px) { .bill-grid { grid-template-columns: 1fr; } .bill-grid aside { position: static; max-height: none; overflow: visible; border-top: 1px solid var(--rule); padding-top: var(--s6); } }
 .idline { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--t-s); color: var(--ink-2); }
 .idline .mono { color: var(--ink); font-size: var(--t-s); }
 
