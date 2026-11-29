@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { fd, sourceNote, useAi, useBillText, useSignals, useStatus } from '../aidata.js'
 import { Link } from '../router.jsx'
 import { S } from '../strings.js'
-import { Aligned, Chip, Del, Ins, Nums, SignalRow, SourceLine, WordSide, lcs, obj } from '../ui.jsx'
+import { Aligned, Chip, Del, Ins, Nums, SignalRow, SourceLine, StatusText, WordSide, lcs, obj } from '../ui.jsx'
 
 const lawList = (laws) => laws.map(obj).join(' и ')
 export const unitId = (c) => `ai-${c.id}`
@@ -164,8 +164,7 @@ function AiUnit({ c, compact }) {
         {c.proposers.length > 0 && <><dt>{S.proposedBy}</dt><dd>{c.proposers.map((p) => p.who).join('; ')}</dd></>}
         <dt>{S.statusL}</dt>
         <dd>
-          {S.statusNote.committee}
-          {c.billStage && <> Законопроектът е {c.billStage}{c.dv ? `, ДВ бр. ${c.dv}` : ''}; параграфът не е сверен с обнародвания текст.</>}
+          <StatusText s={{ ...c, type: 'law' }} />
         </dd>
         {c.quote && <><dt>Цитат от текста на комисията, проверен дума по дума</dt><dd>„<Nums t={c.quote.length > 400 ? `${c.quote.slice(0, 400)}…` : c.quote} />“</dd></>}
       </dl>

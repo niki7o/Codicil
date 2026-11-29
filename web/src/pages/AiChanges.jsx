@@ -5,7 +5,7 @@ import { safe } from '../safe.js'
 import { useEffect, useState } from 'react'
 import { S } from '../strings.js'
 import { Link } from '../router.jsx'
-import { Chip, Nums, obj } from '../ui.jsx'
+import { Chip, Nums, StatusText, obj } from '../ui.jsx'
 import { DetectorChips, unitId } from './BillAi.jsx'
 
 async function load() {
@@ -51,8 +51,7 @@ function Change({ c }) {
       )}
       {c.proposers.length > 0 && <p className="row-note">{c.proposers.map((p) => `${S.proposedBy} ${p.who}.`).join(' ')}</p>}
       <p className="row-note">
-        {S.statusNote.committee}
-        {c.billStage && <> Законопроектът е {c.billStage}{c.dv ? `, ДВ бр. ${c.dv}` : ''}; параграфът не е сверен с обнародвания текст.</>}
+        <StatusText s={{ ...c, type: 'law' }} />
       </p>
       <p className="row-bill">
         {c.billTitle} · {c.billUrl ? <a href={safe(c.billUrl)} className="mono">{c.bill}</a> : <span className="mono">{c.bill}</span>}

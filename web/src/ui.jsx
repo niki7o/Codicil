@@ -74,6 +74,34 @@ function What({ s }) {
   return null
 }
 
+// The status of a signal, from data only (rule 3: a proposal is not an adopted text; adopted is not in force):
+// the vote on this very paragraph where the stenogram was read; otherwise the bill's real stage (parliament.bg).
+const dmy = (d) => (d ? d.slice(0, 10).split('-').reverse().join('.') : '')
+export function StatusText({ s }) {
+  if (s.status === 'adopted_plenary' && s.vote) {
+    return <>Прието в пленарна зала: <Vote v={s.vote} block={s.block} />.{s.stenogram && <> <a href={safe(s.stenogram)}>Стенограма</a>.</>}</>
+  }
+  const b = s.billStatus
+  const specific = s.status && S.statusNote[s.status] && s.status !== 'committee' ? `${S.statusNote[s.status]} ` : ''
+  if (!b) return specific || S.statusNote.committee
+  const sten = b.vote2Stenogram ? <> <a href={safe(b.vote2Stenogram)}>Стенограма</a>.</> : null
+  const v2 = b.vote2 ? ` на ${dmy(b.vote2)}` : ''
+  if (s.type === 'passenger') {
+    if (b.current === 'promulgated') return <>Законопроектът е приет{v2} и обнародван в ДВ бр. {b.dv}; параграфът не е сверен с обнародвания текст.{sten}</>
+    if (b.current === 'vote2_ok' || b.current === 'readopted') return <>Законопроектът е приет на второ гласуване{v2}; още не е обнародван.{sten}</>
+    return <>Текст на внесения законопроект. Законопроектът: {b.label}.</>
+  }
+  if (b.current === 'promulgated') {
+    return <>{specific}Законопроектът е приет на второ гласуване{v2} и обнародван в ДВ бр. {b.dv}. Гласуването на този параграф не е проверено в стенограмата; текстът не е сверен с обнародвания.{sten}</>
+  }
+  if (b.current === 'vote2_ok' || b.current === 'readopted') {
+    return <>{specific}Законопроектът е приет на второ гласуване{v2}; още не е обнародван. Гласуването на този параграф не е проверено в стенограмата.{sten}</>
+  }
+  if (b.current === 'vote2_no') return <>Законопроектът е отхвърлен на второ гласуване{b.vote2 ? '' : ''}.</>
+  if (b.current === 'withdrawn') return <>Законопроектът е оттеглен от вносителя.</>
+  return <>{specific}Предложение на комисията за второ гласуване; гласуването още не е проведено. Законопроектът: {b.label}.</>
+}
+
 export function SignalRow({ s, hideBill }) {
   const anchor = s.anchor ? `#${s.anchor}` : (s.bill === B.sign ? `#u${s.label.replace(/\D/g, '')}` : '')
   const title = `${s.label} · ${s.law}`
@@ -92,10 +120,7 @@ export function SignalRow({ s, hideBill }) {
       {s.linked && <p className="row-note">{s.linked}</p>}
       <p className="row-note">
         {s.who && `${S.proposedBy} ${s.who}. `}
-        {s.billStatus && <>Законопроектът: <b>{s.billStatus.label}</b>{s.billStatus.dv ? `, ДВ бр. ${s.billStatus.dv}` : ''}. </>}
-        {s.status === 'adopted_plenary'
-          ? <>Гласуване в пленарна зала: <Vote v={s.vote} block={s.block} />. <a href={safe(s.stenogram)}>Стенограма</a>.</>
-          : S.statusNote[s.status] || S.statusNote.committee}
+        <StatusText s={s} />
       </p>
       {!hideBill && (
         <p className="row-bill">

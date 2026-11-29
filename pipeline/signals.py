@@ -203,7 +203,10 @@ def build():
     st = json.load(open(sp, encoding="utf-8"))["bills"] if os.path.exists(sp) else {}
     for s in out:
         b = st.get(s["bill"])
-        if b: s["billStatus"] = {"current": b["current"], "label": b["label"], "date": b.get("date"), "dv": b.get("dv")}
+        if b:
+            v2 = next((x for x in b["steps"] if x["key"] in ("readopted", "vote2_ok")), None)
+            s["billStatus"] = {"current": b["current"], "label": b["label"], "date": b.get("date"), "dv": b.get("dv"),
+                               "vote2": v2.get("date") if v2 else None, "vote2Stenogram": v2.get("stenogram") if v2 else None}
     out.sort(key=lambda s: (s.get("reportIso") or "", s["bill"], s["label"]), reverse=True)
     laws = collections.Counter(l for s in out for l in s["laws"])
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "prompt": PROMPT_VERSION,

@@ -129,6 +129,22 @@ def build():
             "summary": public_summary(conf.get("summary")) if conf and code_laws else None,
             "proposers": [{"who": p["proposers"][:200], "stance": p.get("stance")} for p in u.get("proposals") or [] if p.get("otherLaws")],
         })
+    # status: the bill's stage from parliament.bg's records (pipeline/statuses.py, run before this step) and, where the
+    # stenogram was read (pipeline/auto.py -> auto_cases.json), the vote on this very paragraph
+    sp = os.path.join(ROOT, "data", "out", "statuses.json")
+    st = json.load(open(sp, encoding="utf-8"))["bills"] if os.path.exists(sp) else {}
+    ap = os.path.join(ROOT, "data", "out", "auto_cases.json")
+    votes = {(a["bill"], a.get("committeeParagraph")): a for a in (json.load(open(ap, encoding="utf-8")) if os.path.exists(ap) else [])}
+    for i in items:
+        b = st.get(i["bill"])
+        if b:
+            done = {x["key"]: x for x in b["steps"]}
+            v2 = done.get("readopted") or done.get("vote2_ok")
+            i["billStatus"] = {"current": b["current"], "label": b["label"], "dv": b.get("dv"),
+                               "vote2": v2.get("date") if v2 else None, "vote2Stenogram": v2.get("stenogram") if v2 else None}
+        v = votes.get((i["bill"], (re.search(r"\d+[а-я]?", i["label"]) or [None])[0]))
+        if v:
+            i.update({"status": v.get("status"), "vote": v.get("vote"), "block": v.get("blockVote"), "stenogram": v.get("stenogramUrl")})
     # "thematically linked" notes (rule 2) come from the team's hand-checked signals (data/out/web.json), matched by
     # bill and paragraph number; nothing is written here by hand
     wp = os.path.join(ROOT, "data", "out", "web.json")
