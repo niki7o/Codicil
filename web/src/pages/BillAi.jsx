@@ -174,14 +174,17 @@ function AiUnit({ c, compact }) {
 }
 
 // The section, for any bill page (also appended to the hand-checked page of 52-602-01-13).
-export function AiSection({ sign, heading = true }) {
+// shownAbove: labels of paragraphs whose AI summary the page already shows (the hand-checked 52-602-01-13 page),
+// so the same summary is not repeated here.
+export function AiSection({ sign, heading = true, shownAbove = [] }) {
   const state = useAi('bill', sign)
   const text = useBillText(sign)
   if (state.status === 'loading' || text.status === 'loading') return <p aria-live="polite">Зареждане на сравнението…</p>
   if (state.status === 'error') return <div className="msg"><h3>Данните не могат да се заредят</h3><p>Нито сървърът, нито запазеното копие отговарят.</p></div>
   // a bill without a high-level change still gets the full comparison (every bill with a second-reading report)
   if (state.status === 'notfound' && text.status !== 'ok') return heading ? null : <div className="msg"><h3>Няма доклад за второ четене</h3><p>За този законопроект няма разчетен доклад на комисията за второ гласуване, затова няма сравнение между четенията. <Link to="/zakonoproekt">Законопроекти с важни промени</Link>.</p></div>
-  const d = state.status === 'ok' ? state.d : { count: 0, items: [], generated: text.d.generated, source: 'saved' }
+  const raw = state.status === 'ok' ? state.d : { count: 0, items: [], generated: text.d.generated, source: 'saved' }
+  const d = { ...raw, items: raw.items.map((c) => (shownAbove.includes(c.label) ? { ...c, summary: null } : c)) }
   return (
     <section className="section" aria-labelledby="h-ai">
       <div className="section-head">

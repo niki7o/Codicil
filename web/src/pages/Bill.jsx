@@ -135,7 +135,7 @@ export default function Bill() {
             </div>
           </details>
         </section>
-        <AiSection sign={B.sign} />
+        <AiSection sign={B.sign} shownAbove={['нов § 102']} />
         <OpinionLine sign={B.sign} />
         <p className="standing">{S.standing}</p>
       </div>
