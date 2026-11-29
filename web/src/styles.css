@@ -856,3 +856,8 @@ th { border-bottom-color: var(--pen); }
   .site-head .site-nav { width: 100%; margin-left: 0; overflow-x: auto; }
   .site-head .site-nav a { padding-block: 12px; }
 }
+
+/* loading screen and the saved-data notice */
+.boot { max-width: 60ch; margin: 20vh auto; padding: 0 var(--s5); font: 400 var(--t-m)/1.6 var(--sans); color: var(--ink-2); }
+.boot h1 { font: 400 var(--t-xl)/1.2 var(--serif); color: var(--ink); margin-bottom: var(--s3); }
+.saved-note { margin: 0; padding: var(--s2) var(--s5); background: var(--paper-2); border-bottom: 1px solid var(--rule); font-size: var(--t-s); color: var(--ink); text-align: center; }

@@ -5,14 +5,14 @@ no database, no outbound calls. After `npm run build` it also serves the React a
 
 ## Run
 ```
-python3 scripts/build_web_data.py   # writes web/src/data.json
+python3 scripts/build_web_data.py   # writes data/out/web.json (served at /api/web)
 cd web && npm ci && npm run build && cd ..
 cd backend && python3 -m venv .venv && .venv/bin/pip install fastapi uvicorn && .venv/bin/python -m uvicorn codicil_api.main:app --port 5080
 ```
-Development with hot reload: `cd web && npm run dev` (http://localhost:5174, `/api` proxied to :5080). Without the server: `python3 scripts/offline.py` (http://127.0.0.1:8080). The app reads `web/src/data.json`; it does not call `/api` yet.
+Development with hot reload: `cd web && npm run dev` (http://localhost:5174, `/api` proxied to :5080). Without the server: `python3 scripts/offline.py` (http://127.0.0.1:8080). The app loads its data from `/api/web`; without the server it falls back to the saved copy `web/public/data/web.json` and shows a notice.
 
 ## Endpoints
-`/api/health`, `/api/stats`, `/api/laws`, `/api/signals?law=&type=all|bill_text|added&limit=&offset=`,
+`/api/health`, `/api/web` (everything the web app shows), `/api/web/bills/{sign}`, `/api/stats`, `/api/laws`, `/api/signals?law=&type=all|bill_text|added&limit=&offset=`,
 `/api/examples`, `/api/bills/{sign}`, `/api/export.csv`, `/api/export/snapshot`
 
 ## Protections

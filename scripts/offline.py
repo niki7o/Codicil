@@ -4,7 +4,7 @@
     python3 scripts/offline.py            # http://127.0.0.1:8080
 
 Use it when the backend cannot run (for example at the demo). The app reads its data from the
-build (web/src/data.json). Page addresses such as /signali are answered with index.html.
+saved copy (web/public/data/web.json) and says so on the page. Page addresses such as /signali are answered with index.html.
 """
 import functools, http.server, os, sys
 
