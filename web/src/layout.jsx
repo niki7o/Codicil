@@ -48,7 +48,7 @@ export function Footer() {
       <div className="wrap">
         <div>
           <h2>Данни</h2>
-          <p><span className="datadate">{S.dataDate} {D.dataDate}</span></p>
+          <p>Примерите на началната страница и сравнението на 52-602-01-13 са към <span className="datadate">{D.dataDate}</span>. Списъците със сигнали показват своята дата.</p>
           <p>Публични документи на Народното събрание: законопроекти, доклади на комисиите, стенограми; Държавен вестник.</p>
           <p>{S.mockTitle}. {S.mockNote}</p>
         </div>

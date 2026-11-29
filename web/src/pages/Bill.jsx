@@ -19,10 +19,10 @@ export function Unit102({ single }) {
           <div className="chips"><TypeChip type="law" /><StatusChip status="adopted_plenary" /></div>
         </div>
       )}
-      <p className="what">Между първо и второ четене е добавен § 102, който изменя {obj(u.law)}. Параграфът е нов: във внесения текст няма съответен параграф.</p>
+      <p className="what">Между първо и второ четене комисията предлага да се създаде нов § 102, който изменя {obj(u.law)}. Внесеният законопроект има свой § 102, който става § 103.</p>
       <AiSummary ai={u.ai} />
       <div>
-        <div className="quote-cap"><b>{S.comText}</b><span className="muted">{S.billText}: няма, параграфът е нов</span></div>
+        <div className="quote-cap"><b>{S.comText}</b><span className="muted">нов параграф по предложение на комисията</span></div>
         <blockquote className="quote"><p><Nums t={quote} /></p></blockquote>
         <ReportSource permalink={single ? null : signalPath(`${B.sign}-p102`)} />
       </div>
@@ -131,7 +131,7 @@ export default function Bill() {
                   <tbody>{B.otherRewritten.map((r) => <tr key={r.label}><td>{r.label}</td><td className="n">{r.changes}</td><td>{r.proposer ? `н.п. ${r.proposer}` : '—'}</td></tr>)}</tbody>
                 </table>
               </div>
-              <p className="small muted">В макета сравнението е отворено само за § 4 и § 75. <a href={safe(B.report.url)}>Докладът в parliament.bg</a>.</p>
+              <p className="small muted">Тук сравнението дума по дума е отворено само за § 4 и § 75. <a href={safe(B.report.url)}>Докладът в parliament.bg</a>.</p>
             </div>
           </details>
         </section>
@@ -149,7 +149,7 @@ export default function Bill() {
             <li><a href={safe(B.pdf)}>Внесен законопроект (PDF)</a><span className="mono">{B.stages[0].date} · SHA-256 {B.pdfSha.slice(0, 12)}…</span><span className="small muted">сканиран документ без текстов слой</span></li>
             <li><a href={safe(B.report.url)}>Доклад за второ гласуване</a><span className="mono">{B.report.date} · № {B.report.stan} · SHA-256 {B.report.sha.slice(0, 12)}…</span></li>
             <li><a href={safe(B.stenogram.url)}>Стенограма № {B.stenogram.id}</a><span className="mono">{B.stenogram.date} · SHA-256 {B.stenogram.sha.slice(0, 12)}…</span></li>
-            <li><span>{B.stages[4].dv}</span><span className="small muted">обнародван закон; текстът не е сверен в макета</span></li>
+            <li><span>{B.stages[4].dv}</span><span className="small muted">обнародван закон; текстът не е сверен с обнародвания</span></li>
           </ul>
         </section>
         <section className="no-print"><h2>Следете закона</h2><p><Link to="/zakoni?q=кредитните"><Icon name="rss" /> Абонамент за Закона за кредитните институции</Link></p></section>

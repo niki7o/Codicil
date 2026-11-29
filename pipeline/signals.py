@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import diffreport  # noqa: E402
+import finalize  # noqa: E402
 from lawrefs import amendments  # noqa: E402
 from summarize import PROMPT_VERSION  # noqa: E402
 from ai_changes import public_summary as public_summary_ok  # noqa: E402  (hides summaries with the prompt's А/Б labels)
@@ -207,13 +208,11 @@ def build():
             v2 = next((x for x in b["steps"] if x["key"] in ("readopted", "vote2_ok")), None)
             s["billStatus"] = {"current": b["current"], "label": b["label"], "date": b.get("date"), "dv": b.get("dv"),
                                "vote2": v2.get("date") if v2 else None, "vote2Stenogram": v2.get("stenogram") if v2 else None}
+    # the same last step for every path: rounding is not a signal, complete quotes, one name per law
+    out, laws, _ = finalize.finalize(out)
     out.sort(key=lambda s: (s.get("reportIso") or "", s["bill"], s["label"]), reverse=True)
-    laws = collections.Counter(l for s in out for l in s["laws"])
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "prompt": PROMPT_VERSION,
-            "counts": dict(collections.Counter(s["type"] for s in out)), "signals": out,
-            "laws": [{"law": l, "count": n, "types": dict(collections.Counter(s["type"] for s in out if l in s["laws"]))}
-                     for l, n in sorted(laws.items(), key=lambda x: x[0])]}
-
+            "counts": dict(collections.Counter(s["type"] for s in out)), "signals": out, "laws": laws}
 
 if __name__ == "__main__":
     data = build()

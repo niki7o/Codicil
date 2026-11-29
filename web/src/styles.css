@@ -876,3 +876,10 @@ th { border-bottom-color: var(--pen); }
 .al-minor { opacity: .75; }
 
 .opinion { margin-top: 1.5rem; color: var(--soft, #45455C); }
+
+/* old and new lines of a number signal */
+.num-changes { display: grid; gap: var(--s3); overflow-wrap: anywhere; }
+.num-changes dl { margin: 0; display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: var(--s1) var(--s4); padding: var(--s3); border: 1px solid var(--rule); background: var(--sheet); }
+.num-changes dt { font-size: var(--t-xs); color: var(--ink-2); }
+.num-changes dd { margin: 0; }
+@media (max-width: 600px) { .num-changes dl { grid-template-columns: minmax(0, 1fr); } }
