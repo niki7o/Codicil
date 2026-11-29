@@ -67,6 +67,44 @@ def diff(a, b):
             if j2 > j1: ops.append(["+", " ".join(B[j1:j2])])
     return ops
 
+# --- boundaries between units (manual 30-paragraph check, 29 Nov 2026; see tests/test_diffreport.py) -------------
+# Lines at the END of a committee text that belong to the NEXT unit: a "Вариант N:" label, a part/section heading
+# ("Раздел III", "Глава втора", "ДОПЪЛНИТЕЛНА РАЗПОРЕДБА") with its short title, or the title of the next article
+# ("Съдействие от длъжника") right before "Чл. N." Quoted lines („…) are never moved: they are the committee's text.
+VARIANT = re.compile(r"^Вариант\s+\d+\s*:?$")
+SECTION = re.compile(r"^(?:Раздел|Глава|Част|РАЗДЕЛ|ГЛАВА|ЧАСТ)\s+(?:[IVXLC]+|\d+|[А-Яа-я]+)\b\.?$")
+SIGNATURE = re.compile(r"^(?:Председател|ПРЕДСЕДАТЕЛ|Зам\.?\s*-?\s*председател|ЗАМ\.?\s*-?\s*ПРЕДСЕДАТЕЛ|Докладчик|ДОКЛАДЧИК)\b")
+NAME = re.compile(r"^[А-Я][а-я]+(?:[ -][А-Я][а-я]+){1,2}$|^[А-Я]\.\s*[А-Я][а-я]+$")
+
+def _caps(l):
+    return not l.startswith(("„", '"')) and len(re.findall(r"[А-Я]{2,}", l)) >= 2 and not re.search(r"[а-я]", l)
+
+def _title(l):
+    return (len(l.split()) <= 8 and not re.search(r"[.;:“\"”]$", l) and not re.match(r"^(?:\d|\(|„|\"|§|Чл\.)", l))
+
+def _trailing_next(ctext, ended_by_start):
+    """Pop lines from the end of a committee text that belong to the next unit; returns them in report order."""
+    moved = []
+    while len(ctext) > 1:
+        last, prev = ctext[-1], ctext[-2]
+        if VARIANT.match(last) or SECTION.match(last) or _caps(last):
+            moved.insert(0, ctext.pop()); continue
+        if (SECTION.match(prev) or _caps(prev)) and _title(last) and len(ctext) > 2:
+            moved[:0] = [ctext.pop(-2), ctext.pop()]; continue
+        if _title(last) and (ended_by_start or moved):
+            moved.insert(0, ctext.pop()); continue
+        break
+    return moved
+
+def _signature(ctext):
+    """Pop the report's closing signature (name + "Председател на …", either order) from the end of a text."""
+    k, sig = len(ctext), False
+    while k > 1 and (SIGNATURE.match(ctext[k - 1]) or NAME.match(ctext[k - 1])):
+        sig = sig or bool(SIGNATURE.match(ctext[k - 1])); k -= 1
+    if not sig: return []
+    out = ctext[k:]; del ctext[k:]
+    return out
+
 def parse(lines):
     units, unparsed = [], []
     title = next((l for l in lines[:25] if re.match(r"^(З\s?А\s?К\s?О\s?Н|ЗА ИЗМЕНЕНИЕ|ЗА ДОПЪЛНЕНИЕ)", l) and "ЗА " in l), None)
@@ -80,6 +118,7 @@ def parse(lines):
     prop = None
     allowed = set()
     seen = set()        # paragraph numbers already used in the current committee text
+    edit_unit, quote_open = None, 0   # "…подкрепя текста на вносителя за § 9, като ал. 4 се изменя така:" + „…“
 
     def close_prop(dec_line):
         nonlocal prop, mode
@@ -100,7 +139,20 @@ def parse(lines):
                 cur["committee_text"].append(l)
                 if m: seen.add(m.group(2))
                 continue
+            moved = _trailing_next(cur["committee_text"], ended_by_start=bool(m))
+            if moved:
+                cur["movedToNext"] = moved; buf = moved + buf
             mode = "bill"; cur = None
+        if mode == "edit":
+            # the quoted edit text after a "supported, with …:" decision belongs to that unit, not to the next one
+            # a new paragraph, a decision or a proposal always ends it (unbalanced quotes must not swallow the
+            # rest of the report: report 21979 lost everything after § 17 that way)
+            boundary = START.match(l) or l.startswith("Комисията") or PROP.match(l)
+            if not boundary and (l.startswith("„") or quote_open > 0):
+                edit_unit["edit_text"].append(l)
+                quote_open += l.count("„") - l.count("“") - l.count("”")
+                continue
+            mode = "bill"; edit_unit = None
         if mode == "prop":
             if l.startswith("Комисията"):
                 if re.match(r"^Комисията (не )?подкрепя(?: по принцип)? предложението|^Комисията.*(недопустимост|не допусне)|^Комисията.*оттегл", l):
@@ -122,7 +174,10 @@ def parse(lines):
             units.append(mk(m.group(1), buf, props, "dropped", None, l[:200])); buf, props = [], []; continue
         m = DEC_SUPPORT.match(l)
         if m:
-            units.append(mk(m.group(1), buf, props, "supported", None, m.group(2))); buf, props = [], []; continue
+            u = mk(m.group(1), buf, props, "supported", None, m.group(2)); units.append(u); buf, props = [], []
+            if m.group(2) and l.rstrip().endswith(":"):
+                u["edit_text"] = []; edit_unit, quote_open, mode = u, 0, "edit"
+            continue
         m = DEC_REWRITE.match(l)
         if m:
             cur = mk(m.group(1), buf, props, "rewritten", [], None); units.append(cur); buf, props = [], []
@@ -138,7 +193,12 @@ def parse(lines):
             unparsed.append(l[:160]); continue
         buf.append(l)
     if prop: close_prop("")
-    return {"mainLaw": mainlaw, "units": units, "unparsed": unparsed}
+    trailer = []
+    if mode == "ctext" and cur and cur["committee_text"]:
+        trailer = _signature(cur["committee_text"])
+    elif buf:
+        trailer = _signature(buf)
+    return {"mainLaw": mainlaw, "units": units, "unparsed": unparsed, "trailer": trailer}
 
 def num(label):
     m = re.search(r"\d+[а-я]?", label); return m.group(0) if m else None
@@ -161,10 +221,12 @@ def finish(parsed):
              "diff": diff(bill, com) if (com and bill) else None,
              "proposals": [{"proposers": p["proposers"], "number": p["number"], "text": p["text"], "decision": p["decision"], "stance": p["stance"],
                             "otherLaws": other(p["text"])} for p in u["proposals"]]}
+        if u.get("movedToNext"): r["movedToNext"] = u["movedToNext"]     # lines handed to the next unit (shown, not lost)
+        if u.get("edit_text"): r["editText"] = u["edit_text"]            # quoted edit after "supported, като …:"
         r["otherLawsBill"] = other(bill); r["otherLawsCommittee"] = other(com or [])
         r["otherLawsAddedByCommittee"] = [n for n in r["otherLawsCommittee"] if n not in r["otherLawsBill"]]
         out.append(r)
-    return {"mainLaw": parsed["mainLaw"], "units": out, "unparsed": parsed["unparsed"]}
+    return {"mainLaw": parsed["mainLaw"], "units": out, "unparsed": parsed["unparsed"], "trailer": parsed.get("trailer", [])}
 
 # --- baseline: what counts as "already in the bill" -------------------------------------------------------------
 # A law is "added by the committee" only if the bill does not amend it ANYWHERE (not just in the same paragraph).

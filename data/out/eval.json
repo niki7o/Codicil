@@ -5,14 +5,14 @@
   "decisionLines": 5861,
   "placed": 5928,
   "rewritten": 570,
-  "consistent": 509
+  "consistent": 511
  },
  "2025": {
   "reports": 125,
   "noUnits": 32,
   "decisionLines": 4995,
   "placed": 4463,
-  "rewritten": 506,
-  "consistent": 389
+  "rewritten": 507,
+  "consistent": 390
  }
 }
