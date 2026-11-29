@@ -24,6 +24,9 @@ def clean(t):
 DEC_SUPPORT = re.compile(r"^Комисията подкрепя текста на вносителя за (.+?)(?:,\s*като\s+(.*?))?\.?$")
 DEC_REWRITE = re.compile(r"^Комисията подкрепя(?: по принцип)? текста на вносителя.*?предлага следната редакция на (.+?)[:.]?\s*$")
 DEC_DROP = re.compile(r"^Комисията (?:не )?подкрепя(?: по принцип)? текста на вносителя.*?предлага\s+((?:§|чл\.)\s*\d+[а-я]?).*?(?:отхвърлен|отпадне)")
+# "Комисията подкрепя по принцип текста на вносителя за § 29, но предлага да бъде отхвърлен …" (report 20428)
+DEC_DROP2 = re.compile(r"^Комисията (?:не )?подкрепя(?: по принцип)? текста на вносителя за ((?:§|чл\.)\s*\d+[а-я]?)\s*,?\s*(?:но|и)\s+предлага\s+(?:да\s+бъде\s+отхвърлен|да\s+отпадне)", re.I)
+ANNEX = re.compile(r"^Приложение\s*№\s*\d+[а-я]?\s*$")
 DEC_TEMPLATE = re.compile(r"^Комисията подкрепя\s*/\s*не подкрепя(?:\s*/\s*подкрепя по принцип)?\s*текста на вносителя за (.+?)\.?$")
 DEC_NEW = re.compile(r"^Комисията предлага да се създад(?:е|ат)\s+(.*?):?\s*$")
 DEC_OTHER_BILL = re.compile(r"^Комисията не подкрепя текста на вносителя за (.+?)\.?$")
@@ -97,10 +100,18 @@ def _trailing_next(ctext, ended_by_start):
     return moved
 
 def _signature(ctext):
-    """Pop the report's closing signature (name + "Председател на …", either order) from the end of a text."""
+    """Pop the report's closing signature from the end of a text: name + "Председател на …" in either order, also a
+    block in capitals over several lines ("ПРЕДСЕДАТЕЛ НА / КОМИСИЯТА ПО / ТРАНСПОРТ И СЪОБЩЕНИЯ / КИРИЛ ДОБРЕВ")."""
     k, sig = len(ctext), False
     while k > 1 and (SIGNATURE.match(ctext[k - 1]) or NAME.match(ctext[k - 1])):
         sig = sig or bool(SIGNATURE.match(ctext[k - 1])); k -= 1
+    if not sig:
+        # the last "ПРЕДСЕДАТЕЛ…" line within the last 6, followed only by short capital lines or a name
+        for j in range(len(ctext) - 1, max(0, len(ctext) - 7), -1):
+            if SIGNATURE.match(ctext[j]) and j > 0 and all(
+                    (len(x.split()) <= 5 and not re.search(r"[а-я\d]", x)) or NAME.match(x) for x in ctext[j + 1:]):
+                k, sig = j, True
+                break
     if not sig: return []
     out = ctext[k:]; del ctext[k:]
     return out
@@ -118,6 +129,7 @@ def parse(lines):
     prop = None
     allowed = set()
     seen = set()        # paragraph numbers already used in the current committee text
+    quote_depth = quote_from = 0   # open quotation in the current committee text, and where it opened
     edit_unit, quote_open = None, 0   # "…подкрепя текста на вносителя за § 9, като ал. 4 се изменя така:" + „…“
 
     def close_prop(dec_line):
@@ -134,10 +146,25 @@ def parse(lines):
             # "§ 52. В Закона за енергетиката …" (52-602-01-22); without this it was read as committee text, the next
             # paragraph lost its submitted text and the committee looked as if it added the Energy Act
             dup = bool(m and m.group(2) in seen)
-            ends = dup or l.startswith("Комисията") or PROP.match(l) or (m and m.group(2) not in allowed and (m.group(1) == cur["kind"]))
+            # C1: a "§ N." line inside a quotation the committee opened ("„§ 1б. … / § 1в. …“", report 21952) is part
+            # of the committee's text; capped at 30 lines so an unclosed quote cannot swallow the report
+            # only for a line that looks like a paragraph OF THE AMENDED LAW, i.e. a lettered number ("§ 1в"): quotes are
+            # often unbalanced in reports, so an open quote alone swallowed the next bill paragraph in 104 units, and
+            # "the line ends with a closing quote" still did in ~20 ("§ 23. … думите „…“ се заменят с „…“")
+            inner = bool(m) and re.search(r"[а-я]$", m.group(2)) is not None   # "§ 1в", "§ 2г": not a bill paragraph
+            in_quote = quote_depth > 0 and len(cur["committee_text"]) - quote_from <= 30 and inner
+            # C3: a unit without a number (a title: "наименованието на раздел IV") ends at any § / Чл. line
+            title_unit = not allowed
+            annex = (ANNEX.match(l) and cur["committee_text"] and not in_quote                         # C2: the next annex,
+                     and "приложение" not in cur["label"].lower())                                    # not the unit's own
+            ends = (l.startswith("Комисията") or PROP.match(l) or annex
+                    or (not in_quote and (dup or (m and (title_unit or (m.group(2) not in allowed and m.group(1) == cur["kind"]))))))
             if not ends:
                 cur["committee_text"].append(l)
                 if m: seen.add(m.group(2))
+                opened = l.count("„") - l.count("“") - l.count("”")
+                if quote_depth <= 0 and opened > 0: quote_from = len(cur["committee_text"])
+                quote_depth = max(0, quote_depth + opened)
                 continue
             moved = _trailing_next(cur["committee_text"], ended_by_start=bool(m))
             if moved:
@@ -169,7 +196,7 @@ def parse(lines):
         m = DEC_TEMPLATE.match(l)
         if m:   # draft report, decision not made yet: 'Комисията подкрепя / не подкрепя текста на вносителя за § N'
             units.append(mk(m.group(1), buf, props, "pending", None, None)); buf, props = [], []; continue
-        m = DEC_DROP.match(l)
+        m = DEC_DROP.match(l) or DEC_DROP2.match(l)
         if m:
             units.append(mk(m.group(1), buf, props, "dropped", None, l[:200])); buf, props = [], []; continue
         m = DEC_SUPPORT.match(l)
@@ -181,11 +208,11 @@ def parse(lines):
         m = DEC_REWRITE.match(l)
         if m:
             cur = mk(m.group(1), buf, props, "rewritten", [], None); units.append(cur); buf, props = [], []
-            allowed = set(re.findall(r"\d+[а-я]?", m.group(1))); seen = set(); mode = "ctext"; continue
+            allowed = set(re.findall(r"\d+[а-я]?", m.group(1))); seen = set(); quote_depth = quote_from = 0; mode = "ctext"; continue
         m = DEC_NEW.match(l)
         if m:
             cur = mk(m.group(1), [], props, "new", [], None); cur["bill_text_lines"] = []; units.append(cur); props = []
-            allowed = set(re.findall(r"\d+[а-я]?", m.group(1))); seen = set(); mode = "ctext"; continue
+            allowed = set(re.findall(r"\d+[а-я]?", m.group(1))); seen = set(); quote_depth = quote_from = 0; mode = "ctext"; continue
         m = DEC_OTHER_BILL.match(l)
         if m:
             units.append(mk(m.group(1), buf, props, "not_supported", None, None)); buf, props = [], []; continue

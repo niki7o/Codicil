@@ -3,16 +3,16 @@
   "reports": 114,
   "noUnits": 30,
   "decisionLines": 5861,
-  "placed": 5928,
+  "placed": 5933,
   "rewritten": 570,
-  "consistent": 511
+  "consistent": 513
  },
  "2025": {
   "reports": 125,
   "noUnits": 32,
   "decisionLines": 4995,
-  "placed": 4463,
+  "placed": 4473,
   "rewritten": 507,
-  "consistent": 390
+  "consistent": 392
  }
 }
