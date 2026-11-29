@@ -1,3 +1,4 @@
+import { safe } from './safe.js'
 // Shared components. Every fact comes from the API (/api/web) or its saved copy; see data.js.
 import { Fragment, useState } from 'react'
 import { getData, getSource } from './data.js'
@@ -78,7 +79,7 @@ export function SignalRow({ s, hideBill }) {
   return (
     <li className="row" id={s.id}>
       <div className="row-title">
-        <h3>{local ? <Link to={billPath(s.bill) + anchor}>{title}</Link> : <a href={s.billUrl}>{title}</a>}</h3>
+        <h3>{local ? <Link to={billPath(s.bill) + anchor}>{title}</Link> : <a href={safe(s.billUrl)}>{title}</a>}</h3>
       </div>
       <div className="chips">
         <TypeChip type={s.type} /><StatusChip status={s.status} />
@@ -89,12 +90,12 @@ export function SignalRow({ s, hideBill }) {
       <p className="row-note">
         {s.who && `${S.proposedBy} ${s.who}. `}
         {s.status === 'adopted_plenary'
-          ? <>Гласуване в пленарна зала: <Vote v={s.vote} block={s.block} />. <a href={s.stenogram}>Стенограма</a>.</>
+          ? <>Гласуване в пленарна зала: <Vote v={s.vote} block={s.block} />. <a href={safe(s.stenogram)}>Стенограма</a>.</>
           : S.statusNote[s.status] || S.statusNote.committee}
       </p>
       {!hideBill && (
         <p className="row-bill">
-          {s.billTitle} · <a href={s.billUrl} className="mono">{s.bill}</a> · <a href={s.reportUrl}>{S.report} от {s.reportDate}</a>
+          {s.billTitle} · <a href={safe(s.billUrl)} className="mono">{s.bill}</a> · <a href={safe(s.reportUrl)}>{S.report} от {s.reportDate}</a>
         </p>
       )}
     </li>
@@ -107,7 +108,7 @@ export function SourceLine({ label, date, url, sha, permalink }) {
     <p className="source">
       <span>{label}</span>
       {date && <span>{date}</span>}
-      <span><a href={url}>{host(url)}</a></span>
+      <span><a href={safe(url)}>{host(url)}</a></span>
       {sha && (
         <span className="sha" tabIndex={0} title={sha}>
           {S.sha} <span className="sha-short">{sha.slice(0, 12)}…</span><span className="sha-full">{sha}</span>

@@ -1,3 +1,4 @@
+import { safe } from '../safe.js'
 // High-level changes confirmed by the AI: the committee's text changes another law (found by code, confirmed by
 // the AI with a verbatim quote). Data: GET /api/ai-changes (backend/main.py); if the API is not running, the copy
 // saved with the build (public/data/ai_changes.json, written by pipeline/ai_changes.py).
@@ -37,7 +38,7 @@ function Change({ c }) {
       <p className="row-what"><What c={c} /></p>
       {c.quote && (
         <>
-          <p className="quote-cap"><b>Цитат от текста на комисията</b><a href={c.reportUrl}>{S.report} от {fd(c.reportDate)}</a></p>
+          <p className="quote-cap"><b>Цитат от текста на комисията</b><a href={safe(c.reportUrl)}>{S.report} от {fd(c.reportDate)}</a></p>
           <blockquote className="quote"><p><Nums t={c.quote.length > 600 ? `${c.quote.slice(0, 600)}…` : c.quote} /></p></blockquote>
         </>
       )}
@@ -53,8 +54,8 @@ function Change({ c }) {
         {c.billStage && <> Законопроектът е {c.billStage}{c.dv ? `, ДВ бр. ${c.dv}` : ''}; параграфът не е сверен с обнародвания текст.</>}
       </p>
       <p className="row-bill">
-        {c.billTitle} · {c.billUrl ? <a href={c.billUrl} className="mono">{c.bill}</a> : <span className="mono">{c.bill}</span>}
-        {' · '}<a href={c.reportUrl}>{S.report} от {fd(c.reportDate)}</a>
+        {c.billTitle} · {c.billUrl ? <a href={safe(c.billUrl)} className="mono">{c.bill}</a> : <span className="mono">{c.bill}</span>}
+        {' · '}<a href={safe(c.reportUrl)}>{S.report} от {fd(c.reportDate)}</a>
       </p>
     </li>
   )
