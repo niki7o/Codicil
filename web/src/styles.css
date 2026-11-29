@@ -305,7 +305,7 @@ details > .body { padding: 0 0 var(--s4) calc(1ch + var(--s2)); font-size: var(-
 /* ---------- laws ---------- */
 .law-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s5); align-items: baseline; }
 .law-row .feed { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; }
-.law-row .feed code { font-family: var(--mono); font-size: var(--t-xs); padding: 4px 8px; background: var(--paper-2); border-radius: var(--radius); overflow-wrap: anywhere; }
+.law-row .feed-link { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; }
 @media (max-width: 560px) { .law-row { grid-template-columns: 1fr; } }
 
 /* ---------- messages (empty / error / partial) ---------- */
@@ -781,7 +781,6 @@ body[data-page="signal"] .read > p.small:first-child a { color: var(--pen); }
 .rows > li:last-child { border-bottom: 0; }
 .rows > li:hover { background: var(--pen-wash); }
 .row-title h3 a, .law-row h3, .law-row h3 a { color: var(--pen); }
-.law-row .feed code { background: var(--pen-wash); color: var(--pen); }
 @media (max-width: 480px) { .rows > li { padding-inline: var(--s4); } }
 
 /* 4. sections: heading gets a short blue rule instead of a full-width line */

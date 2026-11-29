@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import { useSignals } from '../aidata.js'
 import { Link } from '../router.jsx'
+import { safe } from '../safe.js'
 import { Actions, Icon } from '../ui.jsx'
 
 const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sht', ъ: 'a', ь: 'y', ю: 'yu', я: 'ya' }
 const slug = (s) => s.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 function LawRow({ law, n }) {
-  const url = `/api/feed/${slug(law)}.xml`
+  // the full address: an RSS program cannot use a path without the site name
+  const url = `${window.location.origin}/api/feed/${slug(law)}.xml`
   return (
     <li className="row law-row">
       <h3 className="row-title">{law}</h3>
       <Link to={`/signali?law=${encodeURIComponent(law)}`}>{n} {n === 1 ? 'сигнал' : 'сигнала'}</Link>
       <div className="feed">
-        <Icon name="rss" /><code>{url}</code>
-        <Actions cite={url} copyLabel="Копирай адреса" print={false} />
+        <a className="feed-link" href={safe(url.slice(window.location.origin.length))}><Icon name="rss" />RSS лента<span className="vh"> за {law}</span></a>
+        <Actions cite={url} copyLabel="Копирай RSS адреса" print={false} doneText="Адресът е копиран."
+          failText="Копирането не сработи. Натиснете с десен бутон върху „RSS лента“ и копирайте адреса на връзката." />
       </div>
     </li>
   )

@@ -158,12 +158,13 @@ export const ReportSource = ({ permalink }) => (
 export const citeText = (label, quote) =>
   `${label}. ${quote} Източник: ${S.report} на ${B.committee} от ${B.report.date}, ${B.report.url}. SHA-256 ${B.report.sha}.`
 
-export function Actions({ cite, children, copyLabel = S.copy, print = true }) {
+export function Actions({ cite, children, copyLabel = S.copy, print = true, doneText = S.copied, failText = 'Копирането не сработи.' }) {
   const [done, setDone] = useState('')
   function copy() {
-    const ok = () => setDone(S.copied)
-    if (navigator.clipboard) navigator.clipboard.writeText(cite).then(ok, ok)
-    else ok()
+    const ok = () => setDone(doneText)
+    const failed = () => setDone(failText)  // never say "copied" when nothing was copied
+    if (navigator.clipboard) navigator.clipboard.writeText(cite).then(ok, failed)
+    else failed()
   }
   return (
     <div className="actions no-print">
