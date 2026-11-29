@@ -289,7 +289,7 @@ class OpenAI:
         else:
             body = {"model": self.model, "instructions": INSTRUCTIONS, "max_output_tokens": 1500,
                     "input": f"{ctx}А) Текст на вносителя:\n{u['billText']}\n\nБ) Текст на комисията:\n{u['committeeText']}"}
-        body["text"] = {"format": {"type": "json_schema", "name": "stowaway_summary", "schema": SCHEMA, "strict": True}}
+        body["text"] = {"format": {"type": "json_schema", "name": "codicil_summary", "schema": SCHEMA, "strict": True}}
         if self.effort: body["reasoning"] = {"effort": self.effort}
         return self._post(body)
 

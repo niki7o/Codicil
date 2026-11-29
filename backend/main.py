@@ -51,7 +51,7 @@ MAX_CLIENTS = 10000
 # Requests that cost more count as several: the full report text of a bill is about 650 KB.
 COST = {"text": 5}
 
-app = FastAPI(title="Stowaway API", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Codicil API", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET"], allow_headers=[], allow_credentials=False)
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)  # a request for another host name gets 400

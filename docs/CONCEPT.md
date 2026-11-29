@@ -1,4 +1,4 @@
-# Concept: Stowaway — flag changes between first and second reading (DRAFT FOR REVIEW)
+# Concept: Codicil — flag changes between first and second reading (DRAFT FOR REVIEW)
 Status: draft written 28 Nov 2026 for the team to review. Nothing here is published. Facts marked **[verified]** are in `docs/EVIDENCE.md` (section letters in brackets); everything else is a proposal or an open question.
 **Language rule:** this document, code, comments and commits are in English. The product UI is in Bulgarian.
 
@@ -49,13 +49,14 @@ For the final second-reading comparison the source of truth is the report text, 
 
 ### 5a. Future bills, not only past ones
 The software is meant for bills in progress, not only history. Coverage by stage: (1) bill submitted: other-law paragraphs in the bill text are detected today; (2) proposals after the first vote: scanned PDFs in the public register, **not covered yet; needs OCR (planned, section 5)**; (3) draft second-reading report (placeholders "подкрепя / не подкрепя"): shown without a decision; (4) final report: full comparison; (5) plenary vote / State Gazette: adoption checked only partly by hand.
-Needs: scheduled ingestion (cron) so new reports appear; the demo runs from a committed snapshot. Parsing was measured on a different assembly (2025) at 91% of decision lines and 75% structural consistency, so new formats may break parts; the parser must mark "not read" rather than guess. Rules of Procedure edition checked: ДВ 50/2026, изм. ДВ 57/2026.
+Needs: scheduled ingestion (cron) so new reports appear; the demo runs from a committed snapshot. Parsing was measured on a different assembly (2025): 91% of decision lines placed and 78% structural consistency (coverage, not accuracy), so new formats may break parts; the parser must mark "not read" rather than guess. Rules of Procedure edition checked: ДВ 50/2026, изм. ДВ 57/2026.
 What is not shown: when a draft report becomes public (open question 3), so "days of warning" is not claimed.
 
-## 6. Measured quality (honest numbers)
+## 6. Measured quality (honest numbers: coverage and consistency, not accuracy)
 Rules were developed on 2026 reports (52nd Assembly, 116 second-reading reports); 2025 reports (51st Assembly, 149) were the test. `pipeline/diffreport.py`, `pipeline/eval_diff.py`, `data/out/eval.json`.
-- Committee decision lines placed in a unit or proposal: 2026 ≈ 97%, 2025 ≈ 91% (after one rule fix made following the first 2025 run, so the 2025 figure is not fully independent).
-- Rewritten paragraphs whose bill text starts with its own number and whose committee text starts with a paragraph number ("structurally consistent"): 2026 89%, 2025 75%. For the rest the UI shows no diff, only a link.
+- Committee decision lines against placed units and proposals (rerun 29 Nov 2026): 2026 5,878 lines, 5,945 placed (101%: "placed" also counts MP proposals, so it can pass 100%); 2025 6,036 lines, 5,522 placed (91%). One rule fix was made after the first 2025 run, so the 2025 figure is not fully independent.
+- Reports from which no unit was parsed at all: 30 of 116 in 2026, 36 of 149 in 2025 (about one in four). For these the UI shows a link to the original, not a diff.
+- Rewritten paragraphs whose bill text starts with its own number and whose committee text starts with a paragraph number ("structurally consistent"): 2026 509 of 570 (89%), 2025 445 of 573 (78%). For the rest the UI shows no diff, only a link.
 - No manual random-sample check yet (planned: 30 paragraphs from 2025, compared by eye with the report). Many 2025 "reports" are drafts with placeholders ("подкрепя / не подкрепя"): nothing to compare.
 - Three examples were checked verbatim against the report text (EVIDENCE V).
 

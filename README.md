@@ -4,7 +4,7 @@ LiberHack Edition 2 (Burgas, 27–29 Nov 2026). The user interface is in Bulgari
 
 Between the first and the second plenary vote, MPs may propose changes and the committee writes the second-reading report. That report repeats the bill text paragraph by paragraph and records the committee's decision, but it does not show **what exactly differs from the submitted text**, and a paragraph that amends *another* law is easy to miss.
 
-Stowaway compares the bill as submitted with the text the committee proposes, **flags** what a person should look at, and shows the quote, the change and the source:
+Codicil compares the bill as submitted with the text the committee proposes, **flags** what a person should look at, and shows the quote, the change and the source:
 - another law is amended or added (e.g. a new paragraph in the Social Security Code inside a Credit Institutions bill);
 - numbers, amounts or deadlines change (e.g. +51,1 хил. евро in four rows of the 2026 budget);
 - a paragraph is rewritten (word-level diff, plus a labelled AI summary in plain language).
@@ -14,11 +14,11 @@ It has two purposes: **prevention** (an early flag for people who follow a law: 
 ## What is evidenced, and what is not
 - Verified in primary documents (committee reports, stenograms, State Gazette, Rules of Procedure): `docs/EVIDENCE.md` (sections A–V), `docs/FACTS.md`. Three examples were checked verbatim against the report text (EVIDENCE V).
 - **Not evidenced:** harm to people, that the practice is growing, that it is improper. Many additions are thematically linked to their bill, and the product says so. No real user has been asked yet.
-- Measured parser quality (rules written on 2026 reports, tested on 2025 reports): decision lines placed 97% / 91%; structurally consistent rewritten paragraphs 89% / 75%. One rule fix followed the first 2025 run, so the 2025 figure is not fully independent. No manual random sample yet. Details: `docs/CONCEPT.md` section 6.
+- Parser coverage and consistency, not accuracy (counts from `pipeline/eval_diff.py` → `data/out/eval.json`, rerun 29 Nov 2026; rules written on 2026 reports, tested on 2025 reports): second-reading reports with no units parsed 30 of 116 (2026) and 36 of 149 (2025); decision lines 5,878 against 5,945 placed in 2026 (placed also counts MP proposals, so it can pass 100%) and 6,036 against 5,522 in 2025 (91%); structurally consistent rewritten paragraphs 509 of 570 (89%) and 445 of 573 (78%). One rule fix followed the first 2025 run, so 2025 is not fully independent. No manual random sample yet. `docs/CONCEPT.md` section 6 still holds earlier figures.
 
-## Status (28 Nov 2026)
-Built: data fetchers (public GET, ~1 req/s, cached), bill-text extraction (docx/rtf), detector for paragraphs amending other laws, committee-report parser and diff, held-out evaluation, plenary-vote lookup, static page generator.
-Not built yet: read-only API server, SQLite load, per-law RSS, signal classification, manual accuracy checks (the AI summary with OpenAI and OCR with Gemini are built: `pipeline/summarize.py`, `pipeline/ocr.py`). See `docs/PLAN.md`.
+## Status (29 Nov 2026)
+Built: data fetchers (public GET, ~1 req/s, cached), bill-text extraction (docx/rtf), detector for paragraphs amending other laws, committee-report parser and diff, held-out evaluation, plenary-vote lookup, AI summary (OpenAI, `pipeline/summarize.py`) and OCR (Gemini, `pipeline/ocr.py`), a daily update job, a read-only API (`backend/`, GET only, data held in memory from committed JSON) and the React web app (`web/`, with a saved offline copy).
+Not built yet: SQLite load (the API keeps JSON in memory), per-law RSS (the Laws page shows feed addresses, but `/api/feed/…` does not exist), signal classification into types, manual accuracy checks (30 paragraphs; 10-document OCR check). First-reading signals exist in the API (`/api/signals?type=bill_text`, e.g. budget § 34 amending the Gambling Act) but the web app shows only 10 curated signals. See `docs/PLAN.md`.
 
 ## Run what exists
 ```
@@ -36,11 +36,11 @@ Python 3 standard library only. Raw downloads go to `data/raw/` (not committed).
 
 ### Daily update (12:00)
 `pipeline/daily.sh` runs the whole pipeline once and only adds what is new: `fetch_all.py --reports` (new bills and files; bills still in progress are refreshed once a day, finished ones never), `ocr.py` (new scanned bills, daily cap `OCR_DAILY_USD`, default $0.50; skipped without `.env`), then `extract`, `detect`, `reports`, `auto`, `diffreport`, `eval_diff`, `build_site`. A failing step is logged and the rest still run. It holds a lock and skips the day if a `fetch_all.py`/`ocr.py` run is already going. Log: `data/raw/logs/daily-YYYY-MM-DD.log` (30 days kept).
-On macOS it is scheduled with launchd (`ops/com.stowaway.daily.plist`, every day at 12:00; if the Mac is asleep, it runs on wake):
+On macOS it is scheduled with launchd (`ops/com.codicil.daily.plist`, every day at 12:00; if the Mac is asleep, it runs on wake):
 ```
-cp ops/com.stowaway.daily.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.stowaway.daily.plist
-launchctl kickstart gui/$(id -u)/com.stowaway.daily      # run now
-launchctl bootout gui/$(id -u)/com.stowaway.daily        # remove
+cp ops/com.codicil.daily.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.codicil.daily.plist
+launchctl kickstart gui/$(id -u)/com.codicil.daily      # run now
+launchctl bootout gui/$(id -u)/com.codicil.daily        # remove
 DRY_RUN=1 pipeline/daily.sh                              # print the steps only
 ```
 The plist contains absolute paths for one checkout; edit them for another machine. macOS may block background access to `~/Desktop`: if `data/raw/logs/launchd.log` shows "Operation not permitted", give `/bin/bash` Full Disk Access (System Settings → Privacy & Security) or move the repo out of Desktop.
@@ -66,7 +66,7 @@ Cost control: `--max-usd N` stops before the estimated spend passes N (prices fo
 - **API and web server** (`backend/main.py`, the one server): FastAPI, read-only (GET/HEAD), reads the JSON the pipeline writes to `data/out/`. `/api/signals` and `/api/laws` feed every page (all signal types), `/api/bills/{sign}/text` the full first- vs second-reading comparison with proposals, `/api/feed/{law}.xml` the RSS feeds, `/api/export.csv` all signals with source link and SHA-256; after `npm run build` it also serves the site. Endpoints and protections: `backend/README.md`.
 - **Web app** (`web/`): React 19 + Vite. At startup it loads `/api/web`; if the API cannot be reached it uses the saved copy `web/public/data/web.json` and says so on the page. Details: `web/README.md`.
 ```
-python3 scripts/build_web_data.py      # data/out/web.json (API) and web/public/data/web.json (saved copy)
+python3 scripts/build_web_data.py      # data/out/web.json (API) and web/public/data/web.json (saved copy). Needs the pipeline outputs (e.g. data/out/diff_all.json, not committed). In a fresh clone skip this step: both files are already committed
 cd web && npm ci && npm run build && cd ..
 cd backend && uv run fastapi run main.py --port 5080               # http://localhost:5080: the site and /api
 ```

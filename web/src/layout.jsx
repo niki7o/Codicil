@@ -61,7 +61,7 @@ export function Footer() {
           <ul>
             <li><Link to="/kak-raboti">Как работи и какво не твърдим</Link></li>
             <li><Link to="/kak-raboti#dostapnost">Декларация за достъпност</Link></li>
-            <li><a href="https://github.com/niki7o/Stowaway">Хранилище с отворен код</a>, лиценз MIT</li>
+            <li><a href="https://github.com/niki7o/codicil">Хранилище с отворен код</a>, лиценз MIT</li>
           </ul>
         </div>
       </div>
